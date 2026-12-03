@@ -29,6 +29,7 @@ h1{font-size:20px;font-weight:600;margin:0;text-wrap:balance}
 .tile .v{font-size:19px;white-space:nowrap;font-weight:500;margin-top:2px}
 .tile .d{font-size:12.5px;margin-top:4px;color:var(--muted)}
 .tile.wide{grid-column:1/-1}
+.cv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.cv .v{font-size:17px}
 .up{color:var(--up)}.down{color:var(--down)}
 section h2{font-size:15px;font-weight:600;margin:0 0 2px;display:flex;align-items:center;gap:8px}
 section h2 i{width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -182,8 +183,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
         ${C.avg_cost?`<div class="d avgPct" data-a="${C.avg_cost}" data-s="1" style="white-space:nowrap"></div>`:''}
         ${da!=null?`<div class="d">직전 공시 대비 <span class="num">${sign(da)}${fmtUsd(Math.abs(da))}</span></div>`:''}
         ${ya!=null?`<div class="d">1년 전 대비 <span class="num">${sign(ya)}${fmtUsd(Math.abs(ya))}</span>${Y.avg_src==='calc'?'*':''}</div>`:''}</div>
-      <div class="tile wide"><div class="k">총 매입액 · 기준일</div><div class="d" style="color:var(--fg);font-size:14px">
-        <span class="num">${C.total_cost?fmtB(C.total_cost):'—'}</span>${old&&C.total_cost?` (${krDate(C.date)} ${C.form||''})`:''} · 최신 공시 ${krDate(L.date)} · 기록 ${rows.length}건</div>
+      <div class="tile wide"><div class="cv">
+        <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div></div>
+        <div><div class="k">Value</div><div class="v num cvV" data-h="${C.holdings}" data-c="${C.total_cost||''}">—</div></div>
+        <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div>
+        <div class="d"><span class="num">${fmtInt(C.holdings)}</span> ${U}${old?` · ${krDate(C.date)} ${C.form||''}`:''} · 최신 공시 ${krDate(L.date)} · 기록 ${rows.length}건</div>
         ${L.eth_price?`<div class="d">최신 공시의 ETH 가격 <span class="num">${fmtUsd(L.eth_price)}</span>${L.total_usd?` · 코인과 현금 합계 <span class="num">${fmtB(L.total_usd)}</span>`:''}</div>`:''}</div>`+goalTile(L);
   }
 
@@ -341,7 +345,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   const nwS='style="white-space:nowrap"';
   const LQ={mstr:{c:'BTC',s:'NASDAQ:MSTR'},bmnr:{c:'ETH',s:'NYSE:BMNR'}};
   const LP={};
-  function fillPct(){const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
+  function fillCV(){const p=LP[tab];document.querySelectorAll('.cvV').forEach(e=>{const h=+e.dataset.h,c=+e.dataset.c,t=e.closest('.cv');if(!p||!h){e.textContent='—';return}const v=h*p;e.textContent=fmtB(v);if(!c)return;const d=v-c,g=v/c-1;
+    t.querySelector('.cvP').innerHTML=`<span class="${cls(d)}">${sign(d)}${fmtB(Math.abs(d))}</span>`;t.querySelector('.cvQ').innerHTML=`<span class="${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`})}
+  function fillPct(){fillCV();const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
     e.innerHTML=e.dataset.s?`평단 대비 현재가 ${v}`:`<br><span class="muted">현재가</span> <span class="num">${fmtUsd(p)}</span> <span class="muted">(평단 대비</span> ${v}<span class="muted">)</span>`})}
   const LV={},setLV=(t,id,h)=>{LV[t+id]=h;if(t===tab){const e=$(id);if(e)e.innerHTML=h}};
   const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide" style="text-align:center"><div class="k">${LQ[tab].c} Live</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div><div class="d" id="lvM" ${nwS}>${g('lvM')}</div></div>`};
