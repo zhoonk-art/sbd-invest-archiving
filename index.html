@@ -180,7 +180,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
         ${yh!=null?`<div class="d">1년 전 대비 <span class="num ${cls(yh)}">${sign(yh)}${fmtInt(Math.abs(yh))}</span></div>`:''}</div>
       <div class="tile"><div class="k">평단 (1 ${U}당)</div><div class="v num">${C.avg_cost?fmtUsd(C.avg_cost)+(C.avg_src==='calc'?'*':''):'—'}</div>
         ${old&&C.avg_cost?`<div class="d">${krDate(C.date)} ${C.form||''} 기준</div>`:''}
-        ${C.avg_cost?`<div class="d avgPct" data-a="${C.avg_cost}" data-s="1" style="white-space:nowrap"></div>`:''}
         ${da!=null?`<div class="d">직전 공시 대비 <span class="num">${sign(da)}${fmtUsd(Math.abs(da))}</span></div>`:''}
         ${ya!=null?`<div class="d">1년 전 대비 <span class="num">${sign(ya)}${fmtUsd(Math.abs(ya))}</span>${Y.avg_src==='calc'?'*':''}</div>`:''}</div>
       <div class="tile wide"><div class="cv">
