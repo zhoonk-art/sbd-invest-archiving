@@ -42,7 +42,12 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .ranges{display:flex;gap:6px;flex-wrap:wrap}
 .ranges button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
 
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px -8px rgba(0,0,0,.35)}
+.tabs button{position:relative}.tabs button.nwd::after{content:"";position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--up)}
+.nw{box-shadow:inset 3px 0 0 var(--up)}
+.lvg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.lvg>div{min-width:0}.lvg>div+div{border-left:1px solid var(--line);padding-left:10px}
+.lvg .v{font-size:19px}.lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 2s infinite}
+@keyframes lvp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.lvdot{animation:none}}
 .tabs button{font:inherit;font-weight:500;font-size:14px;padding:10px 4px;white-space:nowrap;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .tabs button:focus-visible{outline:2px solid var(--btc);outline-offset:-3px}
@@ -163,7 +168,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   </div>
 
-  <div id="vs" hidden><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
+  <div id="vs" hidden><div class="chips" id="vsP" role="group" aria-label="기간" style="margin-bottom:10px"></div><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
 
   <div id="thl" hidden>
     <div id="t13"></div>
@@ -176,7 +181,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.36';
+  const PAGE='v261229.1';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -271,7 +276,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     let h=list.map(r=>{const i=rows.indexOf(r),p=prevOf(i,rows),d=r.acquired!=null?r.acquired:(p?r.holdings-p.holdings:r.holdings);
       const cost=r.acq_cost?` · $${(Math.abs(r.acq_cost)/1e6).toLocaleString('en-US',{maximumFractionDigits:0})}M`:'';
       const dt=r.url?`<a href="${r.url}" target="_blank" rel="noopener">${krDate(r.date)}</a>`:krDate(r.date);
-      return `<div class="row"><div class="dt">${dt}${r.period_end?`<span class="tag">${r.form}</span>`:''}</div><div class="r num">${fmtInt(r.holdings)} ${U}</div>
+      return `<div class="row${isNew(tab,r.date)?' nw':''}"><div class="dt">${dt}${r.period_end?`<span class="tag">${r.form}</span>`:''}</div><div class="r num">${fmtInt(r.holdings)} ${U}</div>
         <div class="s num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}${cost}</div><div class="s r num">${r.avg_cost?fmtUsd(r.avg_cost):''}</div></div>`}).join('');
     if(rows.length>shown)h+=`<button class="more" id="more" type="button">More</button>`;
     $('ledger').innerHTML=h;
@@ -383,7 +388,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function renderTL(){
     let ev=tlEvents();if(tSel==='new')ev=ev.filter(e=>e.hot);
     let yr='';
-    let html=ev.slice(0,tShown).map(e=>{const y=e.d.slice(0,4),h=y!==yr?`<div class="yr">${y}</div>`:'';yr=y;return h+`<div class="pos ${e.c}"><div><span class="tk">${esc(e.k)}</span>${e.tag?`<span class="tag ${e.c}">${esc(e.tag)}</span>`:''}</div><div class="r num">${e.right}</div>
+    let html=ev.slice(0,tShown).map(e=>{const y=e.d.slice(0,4),h=y!==yr?`<div class="yr">${y}</div>`:'';yr=y;return h+`<div class="pos ${e.c}${isNew('thl',e.d)?' nw':''}"><div><span class="tk">${esc(e.k)}</span>${e.tag?`<span class="tag ${e.c}">${esc(e.tag)}</span>`:''}</div><div class="r num">${e.right}</div>
       <div class="nm">${lnk(e.url,krDate(e.d).slice(5))} · ${esc(e.form)}${e.sub?' · '+esc(e.sub):''}</div><div class="s r num">${e.right2}</div></div>`}).join('');
     if(ev.length>tShown)html+='<button type="button" class="more" id="tMore">More</button>';
     $('tList').classList.add('tl');$('tList').innerHTML=html||'<div class="state">—</div>';const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderTL()};
@@ -401,23 +406,27 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     return `<i style="left:0;width:${Math.min(100,v*100)}%;background:${col}"></i>`}
   function vsMax(kind,vals){const a=vals.filter(v=>v!=null).map(Math.abs);if(kind==='x')return Math.max(1.5,...a.map(v=>v*1.1));return Math.max(...a,1e-9)}
   function vsBlock(l,R,key,kind,fmt,idp){
-    const v=t=>key==='live'?(LM[t]??null):(R[t]?R[t][key]:null),vals=['mstr','bmnr'].map(v),mx=vsMax(kind,vals);
+    const v=t=>key==='live'?(LM[t]??null):(R[t]?R[t][key]:null),vals=['mstr','bmnr'].map(v),mx=vsMax(kind,vals);if(key!=='live'&&vals.every(x=>x==null))return '';
     return `<div class="vb"><div class="l">${l}</div>${['mstr','bmnr'].map((t,i)=>`<div class="vr"><span class="tk">${t.toUpperCase()}</span>${kind?`<span class="trk"${idp?` id="${idp}b_${t}"`:''}>${vsBar(kind,vals[i],mx,VC[t])}</span>`:'<span></span>'}<span class="num"${idp?` id="${idp}_${t}"`:''}>${R[t]?fmt(R[t]):'—'}</span></div>`).join('')}</div>`}
   function fillVS(){const ks=['mstr','bmnr'],mx=vsMax('x',ks.map(t=>LM[t]??null));
     for(const t of ks){const e=$('vsL_'+t),b=$('vsLb_'+t);if(e&&LM[t])e.innerHTML=`<span class="${LM[t]<1?'down':''}">${LM[t].toFixed(2)}x</span>`;if(b&&LM[t])b.innerHTML=vsBar('x',LM[t],mx,VC[t])}}
+  const VSP={'1W':7,'1M':30,'3M':91,'1Y':365};let VL='3M';try{VL=localStorage.getItem('vsP')||'3M';if(!VSP[VL])VL='3M'}catch(e){}
   function renderVS(){
+    const vsD=VSP[VL];
+    $('vsP').innerHTML=Object.keys(VSP).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===VL}">${k}</button>`).join('');
+    $('vsP').querySelectorAll('button').forEach(b=>b.onclick=()=>{VL=b.dataset.p;try{localStorage.setItem('vsP',VL)}catch(e){}renderVS()});
     const T=['mstr','bmnr'],C={mstr:'BTC',bmnr:'ETH'},R={};
     for(const t of T){const P=(mh[t]&&mh[t].pts)||[],L=P[P.length-1],ps0=(ps[t]||[]).filter(r=>r.mnav!=null),c=ps0[ps0.length-1];if(!L){R[t]=null;continue}
       const cps=d=>{const h=holdAt(t,d),s=shAt(t,d);return h&&s?h/s:null};
       const g=days=>{const a=ptAgo(t,days);if(!a)return null;const x=cps(L[0]),y=cps(a[0]);return x&&y?x/y-1:null};
       const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
-      R[t]={d:L[0],px:L[2],p3:pc(91),m:L[1],m3:(ptAgo(t,91)||[])[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-30*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(91),g1:g(365),
+      R[t]={d:L[0],px:L[2],p3:pc(vsD),m:L[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-vsD*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(vsD),
         lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
     const P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
     $('vsT').innerHTML=`<div class="vleg"><span><i class="lg" style="background:var(--btc)"></i>MSTR</span><span><i class="lg" style="background:var(--eth)"></i>BMNR</span></div>`+
-      vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock('Price 3M',R,'p3','div',r=>P(r.p3))+
-      vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock('EV mNAV 1M ago',R,'ev1','x',r=>X(r.ev1))+
-      vsBlock('Coin / share 3M',R,'g3','div',r=>P(r.g3))+vsBlock('Coin / share 1Y',R,'g1','div',r=>P(r.g1))+
+      vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock(`EV mNAV ${VL} ago`,R,'ev1','x',r=>X(r.ev1))+
+      vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock(`Price ${VL}`,R,'p3','div',r=>P(r.p3))+
+      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+
       vsBlock('Debt + Pref / coin',R,'lev','pct',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     fillVS();live();
     const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
@@ -434,12 +443,12 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function fillPct(){fillCV();const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
     e.innerHTML=e.dataset.s?`평단 대비 현재가 ${v}`:`<br><span class="muted">현재가</span> <span class="num">${fmtUsd(p)}</span> <span class="muted">(평단 대비</span> ${v}<span class="muted">)</span>`})}
   const LV={},setLV=(t,id,h)=>{LV[t+id]=h;if(t===tab){const e=$(id);if(e)e.innerHTML=h}};
-  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide" style="text-align:center"><div class="k">${LQ[tab].c} Live</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div><div class="d" id="lvM" ${nwS}>${g('lvM')}</div><div class="d" id="lvE" ${nwS}>${g('lvE')}</div></div>`};
+  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide lvg"><div><div class="k"><i class="lvdot"></i>${LQ[tab].c}</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div></div><div><div class="k">${TK2[tab]}</div><div class="v num" id="lvM" ${nwS}>${g('lvM')}</div></div><div><div class="k">EV mNAV</div><div class="v num" id="lvE" ${nwS}>${g('lvE')}</div></div></div>`};
   const LS={},LM={};
   function liveEV(t){const c=(ps[t]||[]).filter(r=>r.mnav!=null).pop(),p=LP[t],s=LS[t];if(!c||!p||!s)return;
     const sh=t==='mstr'?c.basic_shares:c.shares,cash=t==='mstr'?c.usd_reserve:c.cash;if(!sh||!c.holdings)return;
     const m=(s*sh+(c.debt||0)+(c.pref||0)-(cash||0))/(c.holdings*p);LM[t]=m;
-    setLV(t,'lvE',`EV mNAV <span class="num ${m<1?'down':''}">${m.toFixed(2)}x</span>`)}
+    setLV(t,'lvE',`<span class="${m<1?'down':''}">${m.toFixed(2)}x</span>`)}
   const jget=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
   async function live(){
     if(tab==='vs'){await Promise.all(['mstr','bmnr'].map(t=>liveFor(t,1)));if(tab==='vs')fillVS();return}
@@ -457,7 +466,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})),wd=ny.getDay(),m=ny.getHours()*60+ny.getMinutes(),open=wd>0&&wd<6;
       let px=cl;
       if(open&&m>=240&&m<570&&pre!=null)px=pre;else if(open&&m>=960&&m<1200&&post!=null)px=post;
-      setLV(t,'lvM',`${TK2[t]} <span class="num">$${(+px).toFixed(2)}</span>`);LS[t]=+px}catch(e){}
+      setLV(t,'lvM',`$${(+px).toFixed(2)}`);LS[t]=+px}catch(e){}
     liveEV(t);
   }
   setInterval(live,30000);
@@ -530,6 +539,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
 
   function render(){
+    if(thl)marks();
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
     $('coin').hidden=tab==='thl'||tab==='vs';$('thl').hidden=tab!=='thl';$('vs').hidden=tab!=='vs';
     if(tab==='thl'){renderT();return}
@@ -549,10 +559,19 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     ledger();
   }
   let failed='';
+  // 마지막으로 본 뒤 새로 생긴 것: 탭에 초록 점, 줄 왼쪽에 초록 선 (이 기기에만 저장)
+  let SEEN={},PSEEN={};try{SEEN=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
+  function latest(t){if(t==='thl')return thl&&thl.length?thl.map(d=>d.tx_date||d.filed).sort().pop():null;const r=data[t];return r&&r.length?r[r.length-1].date:null}
+  function marks(){for(const t of ['mstr','bmnr','thl']){const L=latest(t),b=document.querySelector(`.tabs [data-t=${t}]`);if(!L)continue;if(!SEEN[t])SEEN[t]=L;
+      if(t===tab){if(!(t in PSEEN))PSEEN[t]=SEEN[t];SEEN[t]=L}if(b)b.classList.toggle('nwd',L>SEEN[t])}
+    try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
+  const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
   document.querySelectorAll('.ranges button').forEach(b=>b.addEventListener('click',()=>{
     range=+b.dataset.r;document.querySelectorAll('.ranges button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render()}));
+  const SY={};
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
-    tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render()}));
+    if(b.dataset.t===tab){scrollTo({top:0,behavior:'smooth'});return}
+    SY[tab]=scrollY;tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render();scrollTo(0,SY[tab]||0)}));
   try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'||s==='vs'))tab=s}catch(e){}
   render();
 
