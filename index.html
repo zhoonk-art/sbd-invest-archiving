@@ -42,7 +42,7 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .ranges{display:flex;gap:6px;flex-wrap:wrap}
 .ranges button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .tabs button{font:inherit;font-weight:500;font-size:14px;padding:10px 4px;white-space:nowrap;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .tabs button:focus-visible{outline:2px solid var(--btc);outline-offset:-3px}
@@ -58,7 +58,7 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .note{font-size:12.5px;color:var(--muted)}
 .state{padding:24px 14px;color:var(--muted);text-align:center}
 .more{font:inherit;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-#coin,#pf,#thl{display:flex;flex-direction:column;gap:22px}
+#coin,#vs,#thl{display:flex;flex-direction:column;gap:22px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -75,6 +75,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .spark svg{height:56px;margin-top:6px}
 #cM .one{stroke:#e0312b;stroke-width:1.5}#cM .one-t{fill:#e0312b}#cM .sd{fill:var(--muted)}
 .pfbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pfbar i{display:block;height:100%}
+.vt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.vt:first-child{border-top:0}.vt>div:not(:first-child){text-align:right}.vt .h{font-weight:600}.vt .l{color:var(--muted);font-size:13px}
 .gi{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px}
 </style>
 
@@ -87,6 +88,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-mstr" data-t="mstr" aria-selected="true">MSTR</button>
     <button type="button" role="tab" id="tab-bmnr" data-t="bmnr" aria-selected="false">BMNR</button>
+    <button type="button" role="tab" id="tab-vs" data-t="vs" aria-selected="false">VS</button>
     <button type="button" role="tab" id="tab-thl" data-t="thl" aria-selected="false">zeroto1</button>
   </div>
 
@@ -122,6 +124,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   </div>
 
+  <div id="vs" hidden><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
+
   <div id="thl" hidden>
     <div class="chips" id="tChips" role="group" aria-label="공시 종류"></div>
     <div class="ledger" id="tList"></div>
@@ -131,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.17';
+  const PAGE='v261228.19';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -237,8 +241,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---- zeroto1 (Thiel SEC filings) ----
-  let thl=null, tSel='stake', tShown=30;const tOpen={};
-  const TK={stake:'13D/G',insider:'Form 4',formd:'Form D'};
+  let thl=null, tSel='new', tShown=30;const tOpen={};
+  const TK={new:'New · Add',all:'All',stake:'13D/G',insider:'Form 4',formd:'Form D'};
   const CODE={S:['Sell','cut'],P:['Buy','add'],C:['Convert',''],A:['Grant',''],M:['Exercise',''],G:['Gift',''],F:['Tax','']};
   const lnk=(u,x)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`:x;
   const pct=v=>v==null||v===''?'':(+v).toFixed(1)+'%';
@@ -248,6 +252,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     $('tChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{tSel=b.dataset.k;tShown=30;renderT()});
     $('tList').innerHTML='';
     if(!thl||!thl.length){$('tList').innerHTML='<div class="state">'+(thl===null?(failed||'…'):'—')+'</div>';return}
+    if(tSel==='new'||tSel==='all'){renderTL();return}
     const sk=d=>(tSel==='insider'&&d.tx_date)||d.filed;const rs=thl.filter(d=>d.kind===tSel).sort((a,b)=>sk(a)<sk(b)?1:sk(a)>sk(b)?-1:0);
     if(!rs.length){$('tList').innerHTML='<div class="state">—</div>';return}
     let html='';
@@ -281,6 +286,52 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     $('tList').innerHTML=html;$('tList').querySelectorAll('details.co').forEach(d=>d.addEventListener('toggle',()=>{tOpen[d.dataset.k]=d.open}));const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderT()};
   }
 
+
+  // zeroto1 timeline: 모든 공시를 날짜순으로. New·Add = 첫 지분 공시, 주식 수 +10% 이상, 내부자 매수
+  function tlEvents(){
+    const ev=[],subs={};
+    thl.filter(d=>d.kind==='stake').sort((a,b)=>a.filed<b.filed?-1:1).forEach(r=>{const k=r.ticker||r.subject,o=subs[k];subs[k]=r;
+      let tag='',c='',chg=null;
+      if(!o){tag='New';c='add'}
+      else if(+r.percent===0){tag='Exited';c='cut'}
+      else if(o.shares&&r.shares!=null){chg=(r.shares-o.shares)/o.shares*100;if(Math.abs(chg)>=0.05){tag=(chg>0?'+':'−')+Math.abs(chg).toFixed(Math.abs(chg)<10?1:0)+'%';c=chg>0?'add':'cut'}}
+      const PX=(goals.thl_px&&goals.thl_px.px)||{},x=PX[k],v=x&&x.p&&r.shares&&+r.percent>0?r.shares*x.p:null;
+      ev.push({d:r.filed,k,sub:r.ticker?r.subject:'',tag,c,form:r.form,url:r.url,right:+r.percent>0?pct(r.percent):'',right2:v!=null?'$'+fM(v):'',hot:tag==='New'||(chg!=null&&chg>=10)})});
+    thl.filter(d=>d.kind==='insider').forEach(r=>{const c=r.code?(CODE[r.code]||[r.code,'']):['Form '+r.form,''],a=(r.shares||0)*(r.price||0);
+      ev.push({d:r.tx_date||r.filed,k:r.ticker||r.issuer,sub:r.price?'$'+(+r.price).toFixed(2):'',tag:c[0],c:c[1],form:'Form '+r.form,url:r.url,right:sh(r.shares),right2:a?'$'+fM(a):'',hot:r.code==='P'})});
+    thl.filter(d=>d.kind==='formd').forEach(r=>ev.push({d:r.filed,k:r.entity||'',sub:'',tag:'',c:'',form:'Form D',url:r.url,right:r.sold?'$'+fM(r.sold):'',right2:'',hot:false}));
+    return ev.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  }
+  function renderTL(){
+    let ev=tlEvents();if(tSel==='new')ev=ev.filter(e=>e.hot);
+    let html=ev.slice(0,tShown).map(e=>`<div class="pos"><div><span class="tk">${esc(e.k)}</span>${e.tag?`<span class="tag ${e.c}">${esc(e.tag)}</span>`:''}</div><div class="r num">${e.right}</div>
+      <div class="nm">${lnk(e.url,krDate(e.d))} · ${esc(e.form)}${e.sub?' · '+esc(e.sub):''}</div><div class="s r num">${e.right2}</div></div>`).join('');
+    if(ev.length>tShown)html+='<button type="button" class="more" id="tMore">More</button>';
+    $('tList').innerHTML=html||'<div class="state">—</div>';const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderTL()};
+  }
+
+  // ---- VS: MSTR · BMNR 나란히 (모두 페이지에 이미 있는 확인된 숫자로 계산)
+  function holdAt(t,d){let v=null;for(const r of (data[t]||[]))if(r.date<=d)v=r.holdings;return v}
+  function shAt(t,d){const sp=(mh[t]&&mh[t].shares_pts)||[];let b=null,a=null;for(const p of sp){if(p[0]<=d)b=p;else{a=p;break}}
+    if(!b)return null;if(!a)return b[1];const t0=+toD(b[0]),t1=+toD(a[0]);return b[1]+(a[1]-b[1])*(+toD(d)-t0)/(t1-t0)}
+  function ptAgo(t,days){const P=(mh[t]&&mh[t].pts)||[];if(!P.length)return null;const cut=+toD(P[P.length-1][0])-days*864e5;let x=null;for(const p of P)if(+toD(p[0])<=cut)x=p;return x}
+  function renderVS(){
+    const T=['mstr','bmnr'],C={mstr:'BTC',bmnr:'ETH'},R={};
+    for(const t of T){const P=(mh[t]&&mh[t].pts)||[],L=P[P.length-1],ps0=(ps[t]||[]).filter(r=>r.mnav!=null),c=ps0[ps0.length-1];if(!L){R[t]=null;continue}
+      const cps=d=>{const h=holdAt(t,d),s=shAt(t,d);return h&&s?h/s:null};
+      const g=days=>{const a=ptAgo(t,days);if(!a)return null;const x=cps(L[0]),y=cps(a[0]);return x&&y?x/y-1:null};
+      const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
+      R[t]={d:L[0],px:L[2],p3:pc(91),m:L[1],m3:(ptAgo(t,91)||[])[1],ev:c?c.mnav:null,g3:g(91),g1:g(365),
+        lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
+    const f=(t,fn)=>R[t]?fn(R[t]):'—', P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
+    const row=(l,fn)=>`<div class="vt"><div class="l">${l}</div><div class="num">${f('mstr',fn)}</div><div class="num">${f('bmnr',fn)}</div></div>`;
+    $('vsT').innerHTML=`<div class="vt"><div></div><div class="h">MSTR</div><div class="h">BMNR</div></div>`+
+      row('Price',r=>'$'+(+r.px).toFixed(2))+row('Price 3M',r=>P(r.p3))+
+      row('Mcap mNAV',r=>X(r.m))+row('Mcap mNAV 3M ago',r=>X(r.m3))+row('EV mNAV',r=>X(r.ev))+
+      row('Coin / share 3M',r=>P(r.g3))+row('Coin / share 1Y',r=>P(r.g1))+
+      row('Debt + Pref / coin',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
+    const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);$('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close':'';
+  }
 
   // ---- live quotes (browser, no key) ----
   const nwS='style="white-space:nowrap"';
@@ -382,8 +433,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   function render(){
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
-    $('coin').hidden=tab==='thl';$('thl').hidden=tab!=='thl';
+    $('coin').hidden=tab==='thl'||tab==='vs';$('thl').hidden=tab!=='thl';$('vs').hidden=tab!=='vs';
     if(tab==='thl'){renderT();return}
+    if(tab==='vs'){renderVS();return}
     const T=TABS[tab]; U=T.unit; rows=data[tab]||[];
     $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('hI').style.background=T.color;
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
@@ -403,7 +455,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     range=+b.dataset.r;document.querySelectorAll('.ranges button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render()}));
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
     tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render()}));
-  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'))tab=s}catch(e){}
+  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'||s==='vs'))tab=s}catch(e){}
   render();
 
   async function load(){
@@ -436,7 +488,7 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
   const h1=document.querySelector('header h1'),tabs=document.querySelector('.tabs');
   if(!h1||!tabs)return;
   h1.classList.add('vlp');
-  const P=['coin','pf','thl'].map(i=>document.getElementById(i)).filter(Boolean);
+  const P=['coin','pf','thl','vs'].map(i=>document.getElementById(i)).filter(Boolean);
   const panel=document.createElement('div');panel.id='vrecp';panel.hidden=true;
   tabs.after(panel);
   let btn=null,on=false,frame=null,prev=null;

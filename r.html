@@ -178,8 +178,6 @@ function switchView(){
   const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
      <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
   $("#v").innerHTML=`<h2>FST</h2>${steps}
-   <h2>MSTR · BMNR</h2>
-   <div class="tiles">${coin("mstr","MSTR")}${coin("bmnr","BMNR")}</div>
    <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
    <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
    <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
@@ -240,22 +238,34 @@ function decView(){
   $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>
    <form id="nd"><div class="row2"><label>Date<input type="date" name="date" value="${today}" required></label>
    <label>Side<select name="side"><option>BUY</option><option>SELL</option><option>SWITCH</option><option>HOLD</option></select></label></div>
-   <div class="row2"><label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20"></label>
-   <label>Size<input name="size" placeholder="20% / ₩30M" maxlength="60"></label></div>
+   <label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20"></label>
+   <div id="pre"></div>
    <label>Why<textarea name="why" maxlength="600" required></textarea></label>
    <label>Wrong if<textarea name="wrong_if" maxlength="600" required></textarea></label>
-   <div class="row2"><label>Target price<input name="target" inputmode="decimal"></label>
-   <label>Ref price<input name="ref_price" inputmode="decimal"></label></div>
+   <label>Ref price<input name="ref_price" inputmode="decimal"></label>
    <label>Price code (optional)<input name="sym" maxlength="20" placeholder="036810"></label>
    <button class="pri">Save</button></form></details>
    ${list||`<p class="note">No decisions yet</p>`}`;
   $("#nd").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"add"};
-    ["date","side","ticker","size","why","wrong_if","target","ref_price","sym"].forEach(k=>b[k]=f.elements[k].value);
+    ["date","side","ticker","why","wrong_if","ref_price","sym"].forEach(k=>b[k]=f.elements[k]?f.elements[k].value:"");
     const r=await api("decisions",b);if(r.ok){D=r.j;render()}};
+  const tk=$("#nd").elements.ticker;tk.oninput=()=>preCheck(tk.value);preCheck("");
   $("#v").querySelectorAll("form.rv").forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();
     const r=await api("decisions",{action:"note",id:f.dataset.id,review:f.elements.t.value});if(r.ok){D=r.j;render()}});
   $("#v").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("이 기록을 지울까요?"))return;
     const r=await api("decisions",{action:"delete",id:b.dataset.del});if(r.ok){D=r.j;render()}});
+}
+
+/* 새 결정을 적기 전에: 규칙 상태 + 관련 Lessons (티커가 나오는 카드, 없으면 규칙을 어긴 실수 카드) */
+function preCheck(t){
+  const st=(D.stats&&D.stats.status)||{},q=t.trim().toLowerCase();
+  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small ${x.ok?"ok":"bad"}"><span class="dot"></span><span style="color:var(--fg)">${esc(r.title)}</span></div>`}).join("");
+  const hit=c=>q&&[c.title,c.result,c.lesson,JSON.stringify(c.facts||"")].join(" ").toLowerCase().includes(q);
+  let ls=D.lessons.filter(hit);
+  if(!ls.length){const bad=new Set(D.rules.filter(r=>!(st[r.id]||{}).ok).map(r=>r.id));
+    ls=D.lessons.filter(c=>c.tone!=="good"&&(c.rules||[]).some(id=>bad.has(id)));if(!ls.length)ls=D.lessons.filter(c=>c.tone!=="good")}
+  ls=ls.slice(0,3);
+  $("#pre").innerHTML=`<div class="card" style="gap:4px">${rules}${ls.map(c=>`<div class="small tone-${c.tone==="good"?"good":"bad"}" style="padding-left:8px"><b>${esc(c.title)}</b>${c.lesson?` <span class="muted">${esc(c.lesson)}</span>`:""}</div>`).join("")}</div>`;
 }
 
 /* ---------------- Lessons */
