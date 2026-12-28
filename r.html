@@ -275,12 +275,12 @@ function decView(){
   $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>
    <form id="nd"><div class="row2"><label>Date<input type="date" name="date" value="${today}" required></label>
    <label>Side<select name="side"><option>BUY</option><option>SELL</option><option>SWITCH</option><option>HOLD</option></select></label></div>
-   <label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20"></label>
+   <label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20" list="tks" autocapitalize="characters"></label><datalist id="tks"><option value="FST"><option value="MSTR"><option value="BMNR"></datalist>
    <div id="pre"></div>
    <label>Why<textarea name="why" maxlength="600" required></textarea></label>
    <label>Wrong if<textarea name="wrong_if" maxlength="600" required></textarea></label>
-   <label>Ref price<input name="ref_price" inputmode="decimal"></label>
-   <label>Price code (optional)<input name="sym" maxlength="20" placeholder="036810"></label>
+   <details class="small"><summary class="muted">More</summary><label>Ref price<input name="ref_price" inputmode="decimal"></label>
+   <label>Price code<input name="sym" maxlength="20" placeholder="036810"></label></details>
    <button class="pri">Save</button></form></details>
    ${list||`<p class="note">No decisions yet</p>`}`;
   $("#nd").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"add"};
