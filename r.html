@@ -119,13 +119,12 @@ async function staticLogin(msg){
   let ls=lockState();
   if(ls.epoch!=null&&ls.epoch!==blob.epoch){ls={};localStorage.removeItem("vlock")}  // 집 노트북에서 풀면 epoch 가 바뀜
   const locked=(ls.n||0)>=5;
-  $("#app").innerHTML=`<div class="gate card"><h1>IA Private</h1>
-  <p class="note">Read-only copy · ${esc((blob.at||"").slice(0,16).replace("T"," "))}</p>
+  $("#app").innerHTML=`<div class="gate card">
   <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required ${locked?"disabled":""}></label>
-  <p class="err" id="e">${locked?"5번 연속 틀려서 잠겼어요. 집 노트북에서 localhost:8504/vault 로 열고 비밀번호를 넣으면 풀려요.":esc(msg||"")}</p>
+  <p class="err" id="e">${locked?"잠김 · 집 노트북에서 풀기":esc(msg||"")}</p>
   <button class="pri" ${locked?"disabled":""}>Unlock</button></form></div>`;
   if(locked)return;
-  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;$("#e").textContent="확인 중…";
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;$("#e").textContent="…";
     try{
       const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(ev.target.p.value),"PBKDF2",false,["deriveKey"]);
       const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(blob.salt),iterations:blob.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
@@ -133,12 +132,13 @@ async function staticLogin(msg){
       localStorage.removeItem("vlock");D=JSON.parse(new TextDecoder().decode(pt));D._at=blob.at;render();
     }catch(e){
       const s=lockState();s.n=(s.n||0)+1;s.epoch=blob.epoch;localStorage.setItem("vlock",JSON.stringify(s));
-      staticLogin(s.n>=5?"":`비밀번호가 맞지 않아요. (${5-s.n}번 남음)`);
+      staticLogin(s.n>=5?"":`틀림 (${5-s.n}번 남음)`);
     }};
 }
 function readOnly(){
   document.querySelectorAll("#pw,[data-edit],[data-toggle],[data-del],#nd,#nl").forEach(el=>{const d=el.closest("details.card");(el.id==="pw"||el.id==="nd"||el.id==="nl")&&d?d.remove():el.remove()});
-  document.querySelectorAll("form.rv").forEach(f=>{const p=document.createElement("p");p.className="small";p.style.margin="0";p.textContent=f.elements.t.value||"–";f.replaceWith(p)});
+  document.querySelectorAll("form.rv").forEach(f=>{const v=f.elements.t.value,d=f.closest("details");
+    if(!v){d.remove();return}const p=document.createElement("div");p.className="small muted";p.textContent=v;d.replaceWith(p)});
 }
 
 async function load(){
@@ -148,32 +148,28 @@ async function load(){
 }
 
 function render(){
-  $("#app").innerHTML=`<div class="top"><div><h1>IA Private</h1><p class="sub">Only on this laptop · statement as of <span class="num">${esc(D.stats.as_of||"–")}</span></p></div>
-  <button class="link" id="lo">Lock</button></div>
-  <div class="tabs" role="tablist">${["rules","decisions","lessons"].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
+  $("#app").innerHTML=`<div class="tabs" role="tablist">${["rules","decisions","lessons"].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
   <div id="v"></div>
+  <div class="top"><span></span><button class="link" id="lo">Lock</button></div>
   <details class="card"><summary>Change password</summary>
   <form id="pw"><label>Current<input type="password" name="c" autocomplete="current-password" required></label>
-  <label>New (8+ chars, no birthdate)<input type="password" name="n" autocomplete="new-password" required minlength="8"></label>
+  <label>New<input type="password" name="n" autocomplete="new-password" required minlength="8"></label>
   <p class="err" id="pe"></p><button>Change</button></form></details>`;
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.setItem("vtab",tab);render()});
   $("#lo").onclick=async()=>{await api("logout",{});boot()};
   $("#pw").onsubmit=async ev=>{ev.preventDefault();const r=await api("password",{current:ev.target.c.value,new:ev.target.n.value});
     $("#pe").textContent=r.ok?"바뀌었어요.":(r.j.error||"실패했어요.");if(r.ok)ev.target.reset();};
   ({rules:rulesView,decisions:decView,lessons:lessonView})[tab]();
-  if(STATIC){$("#lo").onclick=()=>{D=null;staticLogin()};readOnly();
-    const sub=document.querySelector(".top .sub");if(sub)sub.innerHTML=`Read-only encrypted copy · ${esc((D._at||"").slice(0,16).replace("T"," "))}`;}
+  if(STATIC){$("#lo").onclick=()=>{D=null;staticLogin()};readOnly()}
 }
 
 /* ---------------- Rules */
 function rulesView(){
   const s=D.stats,st=s.status||{},v=s.viol||{};
   const tiles=s.empty?"":`<div class="tiles">
-   <div class="tile"><div class="k">Largest position</div><div class="v num">${esc(s.holdings[0]?.name||"–")} ${Math.round(s.top_weight)}%</div></div>
+   <div class="tile"><div class="k">Top position</div><div class="v num">${esc(s.holdings[0]?.name||"–")} ${Math.round(s.top_weight)}%</div></div>
    <div class="tile"><div class="k">Cash</div><div class="v num ${s.cash<0?"bad":""}">${won(s.cash)}</div></div>
-   <div class="tile"><div class="k">Trades ${esc(s.month.this_label)}</div><div class="v num">${s.month.this}</div></div>
-   <div class="tile"><div class="k">Margin days (6y)</div><div class="v num">${s.neg_days}</div></div></div>
-   <p class="note">Trades 는 증권사 명세서(${esc(s.as_of)}까지) 기준이에요. 마지막으로 매매한 달은 ${esc(s.month.last_active)} (${s.month.last_active_n}건).</p>`;
+</div>`;
   const cards=D.rules.map(r=>{
     const x=st[r.id]||{},vl=v[r.id]||[],ed=editing===r.id;
     if(ed)return `<div class="card"><form data-id="${esc(r.id)}" class="re">
@@ -181,15 +177,11 @@ function rulesView(){
       <label>Detail<textarea name="detail" maxlength="300">${esc(r.detail)}</textarea></label>
       ${r.param!=null?`<label>Limit (${esc(r.unit||"")})<input name="param" type="number" min="1" max="100" value="${esc(r.param)}"></label>`:""}
       <div class="hd"><button class="pri">Save</button><button type="button" class="link" data-cancel>Cancel</button></div></form></div>`;
-    const recent=vl.slice(-5).reverse();
-    return `<div class="card"><div class="hd"><b>${esc(r.title)}</b><span class="badge ${r.status}">${r.status==="active"?"CONFIRMED":"DRAFT"}</span></div>
-      <p class="small muted" style="margin:0">${esc(r.detail)}</p>
-      <div class="small ${x.ok?"ok":"bad"}"><span class="dot"></span>${esc(x.now||"")}</div>
-      ${vl.length?`<details><summary>${vl.length} past breaks · last ${esc(vl[vl.length-1].d)}</summary><ul class="f small">${recent.map(e=>`<li><span class="num">${esc(e.d)}</span> ${esc(e.t)}</li>`).join("")}</ul></details>`:`<p class="small muted" style="margin:0">No past breaks</p>`}
+    return `<div class="card"><div class="hd"><b class="${x.ok?"ok":"bad"}"><span class="dot"></span><span style="color:var(--fg)">${esc(r.title)}</span></b>${r.status==="active"?"":`<span class="badge draft">DRAFT</span>`}</div>
       <div class="hd"><button class="link" data-edit="${esc(r.id)}">Edit</button>
-      <button data-toggle="${esc(r.id)}">${r.status==="active"?"Back to draft":"Confirm rule"}</button></div></div>`;
+      <button data-toggle="${esc(r.id)}">${r.status==="active"?"Draft":"Confirm"}</button></div></div>`;
   }).join("");
-  $("#v").innerHTML=`${tiles}<p class="note"><b>DRAFT</b> 규칙은 아직 제안이에요. 고치고 싶은 건 Edit, 지키기로 정한 건 Confirm 을 눌러 주세요.</p>${cards}`;
+  $("#v").innerHTML=`${tiles}${cards}`;
   $("#v").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editing=b.dataset.edit;render()});
   $("#v").querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{editing=null;render()});
   $("#v").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{
@@ -213,10 +205,8 @@ function decView(){
   const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date)}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
     ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
     ${x.wrong_if?`<div class="small"><span class="muted">Wrong if</span> ${esc(x.wrong_if)}</div>`:""}
-    <div class="small muted num">Ref ${px(x.ref_price)}${x.ref_auto?" (close)":""}${x.target!=null?` · Target ${px(x.target)}`:""}</div>
-    <div class="chips">${resChip(x,30)}${resChip(x,90)}</div>
-    ${!x.sym?`<p class="note">가격 코드가 없어 30/90일 결과는 자동으로 못 붙여요.</p>`:""}
-    <details><summary>Review${x.review?" ✓":""}</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" placeholder="어떻게 됐는지, 다시 한다면">${esc(x.review||"")}</textarea>
+    <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>
+    <details class="w"><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
     <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
   $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>
    <form id="nd"><div class="row2"><label>Date<input type="date" name="date" value="${today}" required></label>
@@ -224,12 +214,12 @@ function decView(){
    <div class="row2"><label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20"></label>
    <label>Size<input name="size" placeholder="20% / ₩30M" maxlength="60"></label></div>
    <label>Why<textarea name="why" maxlength="600" required></textarea></label>
-   <label>Wrong if (틀렸다고 볼 조건)<textarea name="wrong_if" maxlength="600" required></textarea></label>
+   <label>Wrong if<textarea name="wrong_if" maxlength="600" required></textarea></label>
    <div class="row2"><label>Target price<input name="target" inputmode="decimal"></label>
-   <label>Ref price (비우면 그날 종가)<input name="ref_price" inputmode="decimal"></label></div>
-   <label>Price code (KRX 6자리 또는 Yahoo 티커, 비우면 Ticker)<input name="sym" maxlength="20" placeholder="036810"></label>
+   <label>Ref price<input name="ref_price" inputmode="decimal"></label></div>
+   <label>Price code (optional)<input name="sym" maxlength="20" placeholder="036810"></label>
    <button class="pri">Save</button></form></details>
-   <p class="note">30일·90일 뒤 종가를 자동으로 붙여요 (기준가 대비 변화). SELL 이면 판 뒤에 얼마나 움직였는지예요.</p>${list||`<p class="note">아직 기록이 없어요.</p>`}`;
+   ${list||`<p class="note">No decisions yet</p>`}`;
   $("#nd").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"add"};
     ["date","side","ticker","size","why","wrong_if","target","ref_price","sym"].forEach(k=>b[k]=f.elements[k].value);
     const r=await api("decisions",b);if(r.ok){D=r.j;render()}};
@@ -243,13 +233,9 @@ function decView(){
 function lessonView(){
   const rt=Object.fromEntries(D.rules.map(r=>[r.id,r.title]));
   const list=D.lessons.map(c=>`<div class="card tone-${c.tone==="good"?"good":"bad"}">
-   <div class="hd"><b>${esc(c.title)}</b><span class="badge ${c.tone==="good"?"active":""}" style="${c.tone==="good"?"":"color:var(--down);border-color:var(--down)"}">${c.tone==="good"?"GOOD":"MISTAKE"}</span></div>
-   <div class="small muted num">${esc(c.period)}</div>
-   ${(c.facts||[]).length?`<ul class="f">${c.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
-   ${c.result?`<div class="small"><span class="muted">Result</span> <b>${esc(c.result)}</b></div>`:""}
-   ${c.whatif?`<div class="small"><span class="muted">What if</span> ${esc(c.whatif)}</div>`:""}
-   ${c.lesson?`<div class="small"><span class="muted">Lesson</span> ${esc(c.lesson)}</div>`:""}
-   ${(c.rules||[]).length?`<div class="chips">${c.rules.map(r=>`<span class="chip">${esc(rt[r]||r)}</span>`).join("")}</div>`:""}
+   <div class="hd"><b>${esc(c.title)}</b><span class="small muted num" style="white-space:nowrap">${esc(c.period)}</span></div>
+   ${c.result?`<div class="small"><b>${esc(c.result)}</b></div>`:""}
+   ${c.lesson?`<div class="small muted">${esc(c.lesson)}</div>`:""}
    ${c.user?`<button class="link" data-del="${esc(c.id)}">Delete</button>`:""}</div>`).join("");
   $("#v").innerHTML=`${list}<details class="card"><summary><b>+ New lesson</b></summary><form id="nl">
    <label>Title<input name="title" required maxlength="100"></label>
