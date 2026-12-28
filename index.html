@@ -97,6 +97,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"+";color:var(--muted);font-weight:400;margin-left:8px}
 .fold[open]>summary::after{content:"−"}.fold[open]>summary{border-bottom:1px solid var(--line)}.fold .ledger{border:0;border-radius:0}
 #cM .est{opacity:.45}
+.mst{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);padding:8px 2px 0}.mst b{color:var(--fg);font-weight:500}
 #cM .one{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:5 4;opacity:.55}#cM .one-t{fill:var(--fg)}#cM .sd{fill:var(--muted)}
 .pfbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pfbar i{display:block;height:100%}
 .vt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.vt:first-child{border-top:0}.vt>div:not(:first-child){text-align:right}.vt .h{font-weight:600}.vt .l{color:var(--muted);font-size:13px}
@@ -159,7 +160,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   <section id="mSec" hidden>
     <h2><i id="mI"></i><span id="mT">EV mNAV</span><span class="num" id="mE" style="margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)"></span></h2>
-    <div class="chartwrap"><svg id="cM" viewBox="0 0 360 200" role="img" aria-label="mNAV"></svg><div class="tip" id="tM"></div></div>
+    <div class="chartwrap"><svg id="cM" viewBox="0 0 360 200" role="img" aria-label="mNAV"></svg><div class="tip" id="tM"></div></div><div class="mst num" id="mS"></div>
   </section>
   <div class="card kx" id="kx" hidden></div>
 
@@ -195,7 +196,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.12';
+  const PAGE='v261229.14';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -278,9 +279,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
 
   function axisK(v){return v>=1e6?(v/1e6).toFixed(1)+'M':(v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v)))}
-  function axisUsd(v){return '$'+(v>=1e4?Math.round(v/1e3)+'K':v>=1e3?(+(v/1e3).toFixed(1))+'K':Math.round(v))}
+  function axisUsd(v){return '$'+(v>=1e3?(+(v/1e3).toFixed(1))+'K':Math.round(v))}
 
-  function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d!=null?` <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}</span>`:'')}
+  function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d?` <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}</span>`:'')}
   function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtUsd(r.avg_cost)}</span>`+(d!=null?` <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
 
   function ledger(){
@@ -536,6 +537,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const seg=e=>{let d='',pen=0;data.forEach(r=>{if(r.m==null||!!r.est!==e){pen=0;return}d+=(pen?' L':' M')+X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1);pen=1});return d};
     const dE=seg(true),dC=seg(false),c=TABS[tab].color,last=ok[ok.length-1];
     $('mE').textContent=dE?'Faded · 10-Q/10-K':'';
+    {const v=ok.map(r=>r.m).sort((a,b)=>a-b),q=f=>v[Math.min(v.length-1,Math.floor(f*(v.length-1)))],now=last.m,pc=v.filter(x=>x<=now).length/v.length;
+     $('mS').innerHTML=`<span>Low <b>${q(0).toFixed(2)}x</b></span><span>Median <b>${q(.5).toFixed(2)}x</b></span><span>High <b>${q(1).toFixed(2)}x</b></span><span>Now <b>${Math.round(pc*100)}%ile</b></span>`}
     svg.innerHTML=g+`<line class="one" x1="${ml}" x2="${W-mr}" y1="${Y(1)}" y2="${Y(1)}"/>`+marks+
       (dE?`<path class="est" d="${dE}" fill="none" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>`:'')+(dC?`<path d="${dC}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`:'')+
       `<line id="cMx" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>`+
