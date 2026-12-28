@@ -58,6 +58,15 @@ ul.f{margin:0;padding-left:18px;font-size:14px} ul.f li{margin:2px 0}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.rvb{position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:2px}.rvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fg);opacity:.7}.rvb span{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
+.chip.past{opacity:.45}.chip.nx{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stps{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.stp{position:relative;padding-left:48px}
+#v>.card+h2{margin-top:18px}
+.stp .nb{position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;font-family:var(--mono);background:var(--surface);color:var(--muted);z-index:1}
+.stp.done .nb{background:var(--up);border-color:var(--up);color:#fff}.stp.next .nb{border-color:var(--fg);color:var(--fg)}
+.stp:not(:last-child)::after{content:"";position:absolute;left:23px;top:37px;bottom:-12px;width:2px;background:var(--line)}
+.stp.done:not(:last-child)::after{background:var(--up)}
 .err{color:var(--down);font-size:13px;min-height:1em;margin:0}
 .gate{max-width:380px;margin:40px auto 0}
 .tone-good{border-left:3px solid var(--up)} .tone-bad{border-left:3px solid var(--down)}
@@ -177,15 +186,16 @@ function switchView(){
   const S=D.switch;if(!S){$("#v").innerHTML=`<p class="note">–</p>`;return}
   const md=d=>d?d.slice(5).replace("-","."):"";
   const nx=S.steps.findIndex(s=>s.state!=="done");
-  const steps=S.steps.map((s,i)=>`<div class="card"><div class="hd"><b class="${s.state==="done"?"ok":"muted"}"><span class="dot" style="${s.state==="done"?"":"background:var(--line)"}"></span><span style="color:var(--fg)">${"①②③"[i]} ${esc(s.title)}</span></b>
+  const steps=S.steps.map((s,i)=>`<div class="card stp ${s.state==="done"?"done":i===nx?"next":""}"><span class="nb">${s.state==="done"?"✓":i+1}</span><div class="hd"><b>${esc(s.title)}</b>
      <span class="small ${s.state==="done"?"ok":"muted"}">${s.state==="done"?(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">확인됨 ${esc(md(s.date))}</a>`:`확인됨 ${esc(md(s.date))}`):"대기"}</span></div>
      ${s.state!=="done"&&s.hint?`<div class="small muted">알리미 감지 ${esc(md(s.hint.date))} · 미확인</div>`:""}
      ${s.state!=="done"&&i!==nx?"":`<form class="st w" data-id="${esc(s.id)}">`}${s.state!=="done"&&i!==nx?"":s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}${s.state!=="done"&&i!==nx?"":"</form>"}</div>`).join("");
   const r=S.rates||{};
-  const fomc=(S.fomc||[]).map(f=>`<span class="chip num">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
+  const td=D.today||new Date().toISOString().slice(0,10),fn=(S.fomc||[]).findIndex(f=>f.d>=td);
+  const fomc=(S.fomc||[]).map((f,i)=>`<span class="chip num ${fn>=0&&i<fn?"past":i===fn?"nx":""}">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
   const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
      <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
-  $("#v").innerHTML=`<h2>FST</h2>${steps}
+  $("#v").innerHTML=`<h2>FST</h2><div class="stps">${steps}</div>
    <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
    <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
    <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
@@ -236,12 +246,14 @@ function resChip(x,h){
   const due=new Date(x.date);due.setDate(due.getDate()+h);
   return `<span class="chip muted">${h}D · ${due.toISOString().slice(0,10)}</span>`;
 }
+function dayBar(x){const td=D.today||new Date().toISOString().slice(0,10),n=Math.max(0,Math.round((new Date(td)-new Date(x.date))/864e5));
+  return `<div class="rvb"><i style="width:${Math.min(100,n/90*100)}%"></i><span style="left:33.3%"></span><span style="left:calc(100% - 2px)"></span></div><div class="small muted num">Day ${n} / 90</div>`}
 function decView(){
   const today=D.today;
   const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date)}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
     ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
     <div class="small"><span class="muted">Wrong if</span> ${x.wrong_if?esc(x.wrong_if):`<span class="muted">아직 안 정함</span>`}</div>
-    <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>
+    <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>${dayBar(x)}
     <details><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
     <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
   $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>

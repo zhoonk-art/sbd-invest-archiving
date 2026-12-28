@@ -77,6 +77,45 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .pfbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pfbar i{display:block;height:100%}
 .vt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.vt:first-child{border-top:0}.vt>div:not(:first-child){text-align:right}.vt .h{font-weight:600}.vt .l{color:var(--muted);font-size:13px}
 .gi{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px}
+/* v261228.36 visuals */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.card .k{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.card .v{font-size:22px;font-weight:600;line-height:1.2}
+.card .r{text-align:right}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}
+.stack i{display:block;height:100%}
+.wr{display:grid;grid-template-columns:10px 64px 1fr 52px 62px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.wl .wr:first-child,.card>.wr:first-of-type{border-top:0}
+.wr .sw{width:10px;height:10px;border-radius:3px}
+.wr .tk{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr .wb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.wr .wb i{display:block;height:100%;border-radius:4px}
+.wr .num{text-align:right}.wr .tag{justify-self:end;margin:0}
+.wr.out{color:var(--muted)}.wr.out .tk{font-weight:500}
+.wl{margin-top:10px}
+.qs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:12px}
+.qs button{font:inherit;border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 2px 4px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+.qs button[aria-pressed="true"]{border-color:var(--fg);color:var(--fg)}
+.qs .col{width:16px;height:54px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column-reverse;background:var(--line);gap:1px}
+.qs .col i{display:block;width:100%}
+.qs .col.nil{background:transparent;border:1px dashed var(--muted)}
+.qs span{font-size:11px;font-family:var(--mono)}
+.tag.add{color:var(--up);border-color:var(--up)}.tag.cut{color:var(--down);border-color:var(--down)}.tag.out{color:var(--muted)}
+.tl .pos{padding-left:34px}
+.tl .pos::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .pos::after{content:"";position:absolute;left:12px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.tl .pos.add::after{background:var(--up);border-color:var(--up)}.tl .pos.cut::after{background:var(--down);border-color:var(--down)}
+.tl .yr{padding:8px 14px 8px 34px;font-size:13px;font-weight:600;font-family:var(--mono);background:var(--bg);border-top:1px solid var(--line);position:relative}
+.vb{padding:10px 14px;border-top:1px solid var(--line)}
+.vb .l{font-size:13px;color:var(--muted);margin-bottom:4px}
+.vr{display:grid;grid-template-columns:48px 1fr 64px;align-items:center;gap:8px;font-size:14px;padding:2px 0}
+.vr .tk{font-weight:600;font-size:13px}
+.vr .num{text-align:right}
+.trk{position:relative;height:10px;border-radius:5px;background:var(--line)}
+.trk i{position:absolute;top:0;bottom:0;border-radius:5px}
+.trk .mid{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.7}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.vleg{display:flex;justify-content:flex-end;gap:12px;font-size:12px;color:var(--muted);padding:10px 14px 6px}
 </style>
 
 <main>
@@ -127,6 +166,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div id="vs" hidden><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
 
   <div id="thl" hidden>
+    <div id="t13"></div>
+    <div id="tDir"></div>
     <div class="chips" id="tChips" role="group" aria-label="공시 종류"></div>
     <div class="ledger" id="tList"></div>
   </div>
@@ -135,7 +176,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.34';
+  const PAGE='v261228.36';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -170,7 +211,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       <div class="tile wide"><div class="cv">
         <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div>${old?`<div class="d num">${fmtInt(C.holdings)} ${U}</div>`:''}</div>
         <div><div class="k">Value</div><div class="v num cvV" data-h="${C.holdings}" data-c="${C.total_cost||''}">—</div></div>
-        <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div></div>`+goalTile(L);
+        <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div><div class="trk cvB" style="margin-top:12px"></div></div>`+goalTile(L);
   }
 
   let goals={};
@@ -250,7 +291,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function renderT(){
     $('tChips').innerHTML=Object.keys(TK).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===tSel}">${TK[k]}</button>`).join('');
     $('tChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{tSel=b.dataset.k;tShown=30;renderT()});
-    $('tList').innerHTML='';
+    $('tList').innerHTML='';$('tList').classList.remove('tl');render13();renderDir();
     if(!thl||!thl.length){$('tList').innerHTML='<div class="state">'+(thl===null?(failed||'…'):'—')+'</div>';return}
     if(tSel==='new'||tSel==='all'){renderTL();return}
     const sk=d=>(tSel==='insider'&&d.tx_date)||d.filed;const rs=thl.filter(d=>d.kind===tSel).sort((a,b)=>sk(a)<sk(b)?1:sk(a)>sk(b)?-1:0);
@@ -287,6 +328,41 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
 
 
+  // ---- zeroto1 13F 비중 (Thiel Macro, 분기 말 기준) + 직접 보유 지분 (13D/G, 회사 지분율) — v261228.36
+  let f13=[],qSel=-1;
+  const PAL=['#4a86c5','#c9a227','#9065c0','#2f9e8f','#c26aa8','#8f9a3a','#6f7fa0','#a07a4a','#7a7a7a'];
+  const qLbl=p=>{const [y,m]=p.split('-');return 'Q'+Math.ceil(+m/3)+"'"+y.slice(2)};
+  const fM0=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
+  function colMap(){const tot={};f13.forEach(q=>q.pos.forEach(x=>{tot[x.t]=(tot[x.t]||0)+x.v}));const m={};Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).forEach((k,i)=>m[k]=PAL[Math.min(i,PAL.length-1)]);return m}
+  function render13(){
+    const el=$('t13');if(!f13.length){el.innerHTML='';return}
+    if(qSel<0||qSel>=f13.length)qSel=f13.length-1;
+    const q=f13[qSel],pv=f13[qSel-1],CM=colMap(),tot=q.total||0;
+    const prev={};(pv?pv.pos:[]).forEach(x=>prev[x.t]=x);
+    const chg=x=>{const o=prev[x.t];if(!pv)return '';if(!o)return '<span class="tag add">New</span>';const c=(x.s-o.s)/o.s*100;
+      return Math.abs(c)<0.5?'<span class="tag">=</span>':`<span class="tag ${c>0?'add':'cut'}">${c>0?'+':'−'}${Math.abs(c).toFixed(Math.abs(c)<10?1:0)}%</span>`};
+    const mx=Math.max(...q.pos.map(x=>x.v),1);
+    const rows=q.pos.map(x=>`<div class="wr"><span class="sw" style="background:${CM[x.t]}"></span><span class="tk">${esc(x.pc?x.t+' '+x.pc:x.t)}</span><span class="wb"><i style="width:${x.v/mx*100}%;background:${CM[x.t]}"></i></span><span class="num">${(x.v/tot*100).toFixed(1)}%</span>${chg(x)}</div>`).join('');
+    const gx=pv?pv.pos.filter(o=>!q.pos.some(x=>x.t===o.t)).map(o=>o.t):[];
+    const gone=gx.length?`<div class="wr out" style="grid-template-columns:10px 1fr 62px"><span class="sw" style="background:var(--line)"></span><span class="tk">${esc(gx.join(' · '))}</span><span class="tag cut">Exit</span></div>`:'';
+    const stack=tot?q.pos.map(x=>`<i style="flex:${x.v} 0 0;background:${CM[x.t]}"></i>`).join(''):'';
+    const qs=f13.map((z,i)=>{const T=z.total||0;return `<button type="button" data-q="${i}" aria-pressed="${i===qSel}" aria-label="${krDate(z.period)}"><span class="col${T?'':' nil'}">${T?z.pos.map(x=>`<i style="height:${x.v/T*100}%;background:${CM[x.t]}"></i>`).join(''):''}</span><span>${qLbl(z.period)}</span></button>`}).join('');
+    el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">Thiel Macro · 13F</div><div class="v num">${tot?fM0(tot):'$0'}</div></div>
+      <div class="r"><div class="k num">${lnk(q.url,krDate(q.period))}</div><div class="k num">Filed ${krDate(q.filed).slice(5)}</div></div></div>
+      <div class="stack">${stack}</div><div class="wl">${rows}${gone}</div>
+      <div class="qs">${qs}</div></div>`;
+    el.querySelectorAll('.qs button').forEach(b=>b.onclick=()=>{qSel=+b.dataset.q;render13()});
+  }
+  function renderDir(){
+    const el=$('tDir');if(!thl||!thl.length){el.innerHTML='';return}
+    const last={};thl.filter(d=>d.kind==='stake').forEach(r=>{const k=r.ticker||tc(r.subject);if(!last[k]||r.filed>last[k].filed)last[k]=r});
+    const hs=Object.entries(last).filter(([k,r])=>+r.percent>0).sort((a,b)=>b[1].percent-a[1].percent);
+    if(!hs.length){el.innerHTML='';return}
+    const mx=Math.max(...hs.map(([k,r])=>+r.percent));
+    el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">Direct stakes · 13D/G</div><div class="v num">${hs.length}</div></div><div class="r k">% of company</div></div>
+      ${hs.map(([k,r])=>`<div class="wr" style="grid-template-columns:64px 1fr 52px 62px"><span class="tk">${esc(k)}</span><span class="wb"><i style="width:${r.percent/mx*100}%;background:var(--fg);opacity:.7"></i></span><span class="num">${(+r.percent).toFixed(1)}%</span><span class="k num" style="text-align:right">${lnk(r.url,krDate(r.filed).slice(0,7))}</span></div>`).join('')}</div>`;
+  }
+
   // zeroto1 timeline: 모든 공시를 날짜순으로. New·Add = 첫 지분 공시, 주식 수 +10% 이상, 내부자 매수
   const tc=x=>x&&x===x.toUpperCase()&&/[A-Z]{4}/.test(x)?x.toLowerCase().replace(/(^|[\s(\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):x;
   function tlEvents(){
@@ -306,10 +382,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
   function renderTL(){
     let ev=tlEvents();if(tSel==='new')ev=ev.filter(e=>e.hot);
-    let html=ev.slice(0,tShown).map(e=>`<div class="pos"><div><span class="tk">${esc(e.k)}</span>${e.tag?`<span class="tag ${e.c}">${esc(e.tag)}</span>`:''}</div><div class="r num">${e.right}</div>
-      <div class="nm">${lnk(e.url,krDate(e.d))} · ${esc(e.form)}${e.sub?' · '+esc(e.sub):''}</div><div class="s r num">${e.right2}</div></div>`).join('');
+    let yr='';
+    let html=ev.slice(0,tShown).map(e=>{const y=e.d.slice(0,4),h=y!==yr?`<div class="yr">${y}</div>`:'';yr=y;return h+`<div class="pos ${e.c}"><div><span class="tk">${esc(e.k)}</span>${e.tag?`<span class="tag ${e.c}">${esc(e.tag)}</span>`:''}</div><div class="r num">${e.right}</div>
+      <div class="nm">${lnk(e.url,krDate(e.d).slice(5))} · ${esc(e.form)}${e.sub?' · '+esc(e.sub):''}</div><div class="s r num">${e.right2}</div></div>`}).join('');
     if(ev.length>tShown)html+='<button type="button" class="more" id="tMore">More</button>';
-    $('tList').innerHTML=html||'<div class="state">—</div>';const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderTL()};
+    $('tList').classList.add('tl');$('tList').innerHTML=html||'<div class="state">—</div>';const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderTL()};
   }
 
   // ---- VS: MSTR · BMNR 나란히 (모두 페이지에 이미 있는 확인된 숫자로 계산)
@@ -317,7 +394,17 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function shAt(t,d){const sp=(mh[t]&&mh[t].shares_pts)||[];let b=null,a=null;for(const p of sp){if(p[0]<=d)b=p;else{a=p;break}}
     if(!b)return null;if(!a)return b[1];const t0=+toD(b[0]),t1=+toD(a[0]);return b[1]+(a[1]-b[1])*(+toD(d)-t0)/(t1-t0)}
   function ptAgo(t,days){const P=(mh[t]&&mh[t].pts)||[];if(!P.length)return null;const cut=+toD(P[P.length-1][0])-days*864e5;let x=null;for(const p of P)if(+toD(p[0])<=cut)x=p;return x}
-  function fillVS(){for(const t of ['mstr','bmnr']){const e=$('vsL_'+t);if(e&&LM[t])e.innerHTML=`<span class="${LM[t]<1?'down':''}">${LM[t].toFixed(2)}x</span>`}}
+  const VC={mstr:'var(--btc)',bmnr:'var(--eth)'};
+  function vsBar(kind,v,mx,col){if(v==null||!kind)return '';
+    if(kind==='div'){const w=Math.min(50,Math.abs(v)/mx*50);return `<span class="mid" style="left:calc(50% - 1px)"></span><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${col}"></i>`}
+    if(kind==='x')return `<i style="left:0;width:${Math.min(100,v/mx*100)}%;background:${col}"></i><span class="mid" style="left:calc(${100/mx}% - 1px)"></span>`;
+    return `<i style="left:0;width:${Math.min(100,v*100)}%;background:${col}"></i>`}
+  function vsMax(kind,vals){const a=vals.filter(v=>v!=null).map(Math.abs);if(kind==='x')return Math.max(1.5,...a.map(v=>v*1.1));return Math.max(...a,1e-9)}
+  function vsBlock(l,R,key,kind,fmt,idp){
+    const v=t=>key==='live'?(LM[t]??null):(R[t]?R[t][key]:null),vals=['mstr','bmnr'].map(v),mx=vsMax(kind,vals);
+    return `<div class="vb"><div class="l">${l}</div>${['mstr','bmnr'].map((t,i)=>`<div class="vr"><span class="tk">${t.toUpperCase()}</span>${kind?`<span class="trk"${idp?` id="${idp}b_${t}"`:''}>${vsBar(kind,vals[i],mx,VC[t])}</span>`:'<span></span>'}<span class="num"${idp?` id="${idp}_${t}"`:''}>${R[t]?fmt(R[t]):'—'}</span></div>`).join('')}</div>`}
+  function fillVS(){const ks=['mstr','bmnr'],mx=vsMax('x',ks.map(t=>LM[t]??null));
+    for(const t of ks){const e=$('vsL_'+t),b=$('vsLb_'+t);if(e&&LM[t])e.innerHTML=`<span class="${LM[t]<1?'down':''}">${LM[t].toFixed(2)}x</span>`;if(b&&LM[t])b.innerHTML=vsBar('x',LM[t],mx,VC[t])}}
   function renderVS(){
     const T=['mstr','bmnr'],C={mstr:'BTC',bmnr:'ETH'},R={};
     for(const t of T){const P=(mh[t]&&mh[t].pts)||[],L=P[P.length-1],ps0=(ps[t]||[]).filter(r=>r.mnav!=null),c=ps0[ps0.length-1];if(!L){R[t]=null;continue}
@@ -326,13 +413,12 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
       R[t]={d:L[0],px:L[2],p3:pc(91),m:L[1],m3:(ptAgo(t,91)||[])[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-30*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(91),g1:g(365),
         lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
-    const f=(t,fn)=>R[t]?fn(R[t]):'—', P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
-    const row=(l,fn)=>`<div class="vt"><div class="l">${l}</div><div class="num">${f('mstr',fn)}</div><div class="num">${f('bmnr',fn)}</div></div>`;
-    $('vsT').innerHTML=`<div class="vt"><div></div><div class="h">MSTR</div><div class="h">BMNR</div></div>`+
-      row('Price',r=>'$'+(+r.px).toFixed(2))+row('Price 3M',r=>P(r.p3))+
-      `<div class="vt"><div class="l">EV mNAV live</div><div class="num" id="vsL_mstr">—</div><div class="num" id="vsL_bmnr">—</div></div>`+row('EV mNAV close',r=>X(r.ev))+row('EV mNAV 1M ago',r=>X(r.ev1))+
-      row('Coin / share 3M',r=>P(r.g3))+row('Coin / share 1Y',r=>P(r.g1))+
-      row('Debt + Pref / coin',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
+    const P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
+    $('vsT').innerHTML=`<div class="vleg"><span><i class="lg" style="background:var(--btc)"></i>MSTR</span><span><i class="lg" style="background:var(--eth)"></i>BMNR</span></div>`+
+      vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock('Price 3M',R,'p3','div',r=>P(r.p3))+
+      vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock('EV mNAV 1M ago',R,'ev1','x',r=>X(r.ev1))+
+      vsBlock('Coin / share 3M',R,'g3','div',r=>P(r.g3))+vsBlock('Coin / share 1Y',R,'g1','div',r=>P(r.g1))+
+      vsBlock('Debt + Pref / coin',R,'lev','pct',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     fillVS();live();
     const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
     $('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close'+(bd&&bd<ds[ds.length-1]?' · BMNR shares '+krDate(bd):''):'';
@@ -343,7 +429,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   const LQ={mstr:{c:'BTC',s:'NASDAQ:MSTR'},bmnr:{c:'ETH',s:'NYSE:BMNR'}};
   const LP={};
   function fillCV(){const p=LP[tab];document.querySelectorAll('.cvV').forEach(e=>{const h=+e.dataset.h,c=+e.dataset.c,t=e.closest('.cv');if(!p||!h){e.textContent='—';return}const v=h*p;e.textContent=fmtB(v);if(!c)return;const d=v-c,g=v/c-1;
-    t.querySelector('.cvP').innerHTML=`<span class="${cls(d)}">${sign(d)}${fmtB(Math.abs(d))}</span>`;t.querySelector('.cvQ').innerHTML=`<span class="${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`})}
+    t.querySelector('.cvP').innerHTML=`<span class="${cls(d)}">${sign(d)}${fmtB(Math.abs(d))}</span>`;t.querySelector('.cvQ').innerHTML=`<span class="${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
+    const b=t.parentElement.querySelector('.cvB'),mx=Math.max(v,c)*1.04;if(b)b.innerHTML=`<i style="left:0;width:${v/mx*100}%;background:var(--${d>=0?'up':'down'})"></i><span class="mid" style="left:calc(${c/mx*100}% - 1px);opacity:1;background:var(--fg)"></span>`})}
   function fillPct(){fillCV();const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
     e.innerHTML=e.dataset.s?`평단 대비 현재가 ${v}`:`<br><span class="muted">현재가</span> <span class="num">${fmtUsd(p)}</span> <span class="muted">(평단 대비</span> ${v}<span class="muted">)</span>`})}
   const LV={},setLV=(t,id,h)=>{LV[t+id]=h;if(t===tab){const e=$(id);if(e)e.innerHTML=h}};
@@ -478,7 +565,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
     mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
-    thl=C('thiel').filter(d=>d&&d.kind&&d.filed);
+    thl=C('thiel').filter(d=>d&&d.kind&&d.filed);f13=(J.thiel13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);
     if(J.updated_at){$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
       if((J.fails||[]).length)$('upd').innerHTML+=` · <span class="down">Failed: ${esc(J.fails.join(', '))}</span>`;
       $('upd').classList.toggle('down',Date.now()-new Date(J.updated_at)>80*36e5)}  // 토 07:20→화 07:20 = 72시간, 그보다 오래면 갱신이 멈춘 것
