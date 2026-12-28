@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.29';
+  const PAGE='v261228.30';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -168,7 +168,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       <div class="tile"><div class="k">Avg cost</div><div class="v num">${C.avg_cost?fmtUsd(C.avg_cost):'—'}</div>
         <div class="d num">${da!=null?sign(da)+fmtUsd(Math.abs(da)):''}${old&&C.avg_cost?(da!=null?' · ':'')+krDate(C.date)+' '+(C.form||''):''}</div></div>
       <div class="tile wide"><div class="cv">
-        <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div></div>
+        <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div>${old?`<div class="d num">${fmtInt(C.holdings)} ${U}</div>`:''}</div>
         <div><div class="k">Value</div><div class="v num cvV" data-h="${C.holdings}" data-c="${C.total_cost||''}">—</div></div>
         <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div></div>`+goalTile(L);
   }
@@ -334,7 +334,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       row('Coin / share 3M',r=>P(r.g3))+row('Coin / share 1Y',r=>P(r.g1))+
       row('Debt + Pref / coin',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     fillVS();live();
-    const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);$('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close':'';
+    const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
+    $('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close'+(bd&&bd<ds[ds.length-1]?' · BMNR shares '+krDate(bd):''):'';
   }
 
   // ---- live quotes (browser, no key) ----
