@@ -137,6 +137,13 @@ async function staticLogin(msg){
   let ls=lockState();
   if(ls.epoch!=null&&ls.epoch!==blob.epoch){ls={};localStorage.removeItem("vlock")}  // 집 노트북에서 풀면 epoch 가 바뀜
   const locked=(ls.n||0)>=5;
+  // 같은 창에서 30분 안에 다시 열면 비밀번호를 다시 묻지 않음 (창을 닫거나 Lock 누르면 지워짐)
+  try{const v=JSON.parse(sessionStorage.getItem("vk")||"null");
+    if(!locked&&v&&v.salt===blob.salt&&Date.now()-v.at<18e5){
+      const key=await crypto.subtle.importKey("raw",b64(v.k),{name:"AES-GCM"},false,["decrypt"]);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(blob.iv)},key,b64(blob.ct));
+      v.at=Date.now();sessionStorage.setItem("vk",JSON.stringify(v));D=JSON.parse(new TextDecoder().decode(pt));D._at=blob.at;render();return}
+  }catch(e){sessionStorage.removeItem("vk")}
   $("#app").innerHTML=`<div class="gate card">
   <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required ${locked?"disabled":""}></label>
   <p class="err" id="e">${locked?"잠김 · 집 노트북에서 풀기":esc(msg||"")}</p>
@@ -145,8 +152,9 @@ async function staticLogin(msg){
   $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;$("#e").textContent="…";
     try{
       const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(ev.target.p.value),"PBKDF2",false,["deriveKey"]);
-      const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(blob.salt),iterations:blob.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+      const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(blob.salt),iterations:blob.iter},base,{name:"AES-GCM",length:256},true,["decrypt"]);
       const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(blob.iv)},key,b64(blob.ct));
+      try{const raw=new Uint8Array(await crypto.subtle.exportKey("raw",key));sessionStorage.setItem("vk",JSON.stringify({k:btoa(String.fromCharCode(...raw)),salt:blob.salt,at:Date.now()}))}catch(e){}
       localStorage.removeItem("vlock");D=JSON.parse(new TextDecoder().decode(pt));D._at=blob.at;render();
     }catch(e){
       const s=lockState();s.n=(s.n||0)+1;s.epoch=blob.epoch;localStorage.setItem("vlock",JSON.stringify(s));
@@ -179,7 +187,7 @@ function render(){
   $("#pw").onsubmit=async ev=>{ev.preventDefault();const r=await api("password",{current:ev.target.c.value,new:ev.target.n.value});
     $("#pe").textContent=r.ok?"바뀌었어요.":(r.j.error||"실패했어요.");if(r.ok)ev.target.reset();};
   ({switch:switchView,rules:rulesView,decisions:decView,lessons:lessonView,minutes:minutesView})[tab]();
-  if(STATIC){$("#lo").onclick=()=>{D=null;staticLogin()};readOnly()}
+  if(STATIC){$("#lo").onclick=()=>{D=null;try{sessionStorage.removeItem("vk")}catch(e){}staticLogin()};readOnly()}
 }
 
 /* ---------------- Switch */
