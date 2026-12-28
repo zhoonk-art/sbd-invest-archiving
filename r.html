@@ -28,7 +28,7 @@ h2{font-size:15px;font-weight:600;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:18px;font-weight:500;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .tabs button{font:inherit;font-weight:500;padding:10px 4px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
@@ -65,7 +65,7 @@ const won=v=>v==null?"":(Math.abs(v)>=1e6?"₩"+(v/1e6).toLocaleString("en-US",{
 const px=v=>v==null||v===""?"–":Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
 const STATIC=!location.pathname.startsWith('/vault');
-let D=null,tab=localStorage.getItem("vtab")||"rules",editing=null;
+let D=null,tab=localStorage.getItem("vtab")||"switch",editing=null;
 
 async function api(path,body){
   const o=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Vault":"1"},body:JSON.stringify(body)};
@@ -136,6 +136,7 @@ async function staticLogin(msg){
     }};
 }
 function readOnly(){
+  document.querySelectorAll(".w").forEach(el=>el.remove());
   document.querySelectorAll("#pw,[data-edit],[data-toggle],[data-del],#nd,#nl").forEach(el=>{const d=el.closest("details.card");(el.id==="pw"||el.id==="nd"||el.id==="nl")&&d?d.remove():el.remove()});
   document.querySelectorAll("form.rv").forEach(f=>{const v=f.elements.t.value,d=f.closest("details");
     if(!v){d.remove();return}const p=document.createElement("div");p.className="small muted";p.textContent=v;d.replaceWith(p)});
@@ -148,7 +149,7 @@ async function load(){
 }
 
 function render(){
-  $("#app").innerHTML=`<div class="tabs" role="tablist">${["rules","decisions","lessons"].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
+  $("#app").innerHTML=`<div class="tabs" role="tablist">${["switch","rules","decisions","lessons"].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
   <div id="v"></div>
   <div class="top"><span></span><button class="link" id="lo">Lock</button></div>
   <details class="card"><summary>Change password</summary>
@@ -159,8 +160,42 @@ function render(){
   $("#lo").onclick=async()=>{await api("logout",{});boot()};
   $("#pw").onsubmit=async ev=>{ev.preventDefault();const r=await api("password",{current:ev.target.c.value,new:ev.target.n.value});
     $("#pe").textContent=r.ok?"바뀌었어요.":(r.j.error||"실패했어요.");if(r.ok)ev.target.reset();};
-  ({rules:rulesView,decisions:decView,lessons:lessonView})[tab]();
+  ({switch:switchView,rules:rulesView,decisions:decView,lessons:lessonView})[tab]();
   if(STATIC){$("#lo").onclick=()=>{D=null;staticLogin()};readOnly()}
+}
+
+/* ---------------- Switch */
+function switchView(){
+  const S=D.switch;if(!S){$("#v").innerHTML=`<p class="note">–</p>`;return}
+  const md=d=>d?d.slice(5).replace("-","."):"";
+  const steps=S.steps.map((s,i)=>`<div class="card"><div class="hd"><b class="${s.state==="done"?"ok":"muted"}"><span class="dot" style="${s.state==="done"?"":"background:var(--line)"}"></span><span style="color:var(--fg)">${"①②③"[i]} ${esc(s.title)}</span></b>
+     <span class="small ${s.state==="done"?"ok":"muted"}">${s.state==="done"?(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">확인됨 ${esc(md(s.date))}</a>`:`확인됨 ${esc(md(s.date))}`):"대기"}</span></div>
+     ${s.state!=="done"&&s.hint?`<div class="small muted">알리미 감지 ${esc(md(s.hint.date))} · 미확인</div>`:""}
+     <form class="st w" data-id="${esc(s.id)}">${s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}</form></div>`).join("");
+  const p=S.plan||{},r=S.rates||{},c=S.coins||{};
+  const pv=v=>v?esc(v):`<span class="muted">미정</span>`;
+  const coin=(k,n)=>{const x=c[k];return `<div class="tile"><div class="k">${n}</div><div class="v num">${x?"$"+Number(x.price).toFixed(2):"–"}</div><div class="small muted num">${x&&x.mnav!=null?"mNAV "+Number(x.mnav).toFixed(2):""}</div></div>`};
+  $("#v").innerHTML=`<h2>FST</h2>${steps}
+   <div class="small">매도 비율 ${pv(p.sell_ratio)}</div>
+   <h2>MSTR · BMNR</h2>
+   <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
+   <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}${r.next?` · 다음 회의 ${esc(md(r.next))}`:""}</div></div>
+   <div class="tiles">${coin("mstr","MSTR")}${coin("bmnr","BMNR")}</div>
+   <div class="small">진입가 MSTR ${pv(p.entry_mstr)} · BMNR ${pv(p.entry_bmnr)}</div>
+   <div class="small">안 옮기는 선 FST ${pv(p.no_switch_above)}</div>
+   <details class="card w" id="pl"><summary>Plan</summary><form id="plf">
+    <label>매도 비율<input name="sell_ratio" value="${esc(p.sell_ratio||"")}"></label>
+    <div class="row2"><label>MSTR 진입가<input name="entry_mstr" value="${esc(p.entry_mstr||"")}"></label><label>BMNR 진입가<input name="entry_bmnr" value="${esc(p.entry_bmnr||"")}"></label></div>
+    <label>안 옮기는 선 (FST 가격)<input name="no_switch_above" value="${esc(p.no_switch_above||"")}"></label>
+    <button class="pri">Save</button></form></details>`;
+  if(STATIC)return;
+  $("#v").querySelectorAll("form.st").forEach(f=>{
+    const u=f.querySelector("[data-undo]");
+    if(u)u.onclick=async()=>{const r=await api("switch",{action:"step",id:f.dataset.id,state:"wait"});if(r.ok){D=r.j;render()}};
+    f.onsubmit=async ev=>{ev.preventDefault();const r=await api("switch",{action:"step",id:f.dataset.id,state:"done",date:f.elements.date.value,url:f.elements.url.value});if(r.ok){D=r.j;render()}};
+  });
+  $("#plf").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"plan"};["sell_ratio","entry_mstr","entry_bmnr","no_switch_above"].forEach(k=>b[k]=f.elements[k].value);
+    const r=await api("switch",b);if(r.ok){D=r.j;render()}};
 }
 
 /* ---------------- Rules */
@@ -206,7 +241,7 @@ function decView(){
     ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
     ${x.wrong_if?`<div class="small"><span class="muted">Wrong if</span> ${esc(x.wrong_if)}</div>`:""}
     <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>
-    <details class="w"><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
+    <details><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
     <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
   $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>
    <form id="nd"><div class="row2"><label>Date<input type="date" name="date" value="${today}" required></label>
