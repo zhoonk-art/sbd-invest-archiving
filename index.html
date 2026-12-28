@@ -88,7 +88,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .sep{padding:8px 14px;font-size:12.5px;color:var(--muted);background:var(--bg);border-top:1px solid var(--line)}details.co{border-top:1px solid var(--line)}details.co:first-child{border-top:0}details.co>summary{list-style:none;cursor:pointer;border-top:0}details.co>summary::-webkit-details-marker{display:none}.chev{display:inline-block;margin-left:8px;color:var(--muted);transition:transform .15s}details.co[open] .chev{transform:rotate(90deg)}.pos.sub{background:var(--bg);padding-left:26px}.goal .bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--eth);border-radius:4px}
 .tag{font-size:12px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);margin-left:6px;font-weight:500;white-space:nowrap}
 .spark svg{height:56px;margin-top:6px}
-.kx{padding:0}.kx .kr{padding:12px 14px}.kx .kr+.kr{border-top:1px solid var(--line)}
+.kx{padding:0}.kx .k{font-size:12px;color:var(--muted)}.kx .kr{padding:12px 14px}.kx .kr+.kr{border-top:1px solid var(--line)}
 .kx .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kx .kv{font-size:19px;font-weight:500;white-space:nowrap}
 .kx .kc{display:flex;gap:12px;font-size:13px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.kx .kc b{font-weight:500}
 .kx .trk{margin-top:10px}
@@ -158,7 +158,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   </div>
 
   <section id="mSec" hidden>
-    <h2><i id="mI"></i><span id="mT">EV mNAV</span></h2>
+    <h2><i id="mI"></i><span id="mT">EV mNAV</span><span class="num" id="mE" style="margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)"></span></h2>
     <div class="chartwrap"><svg id="cM" viewBox="0 0 360 200" role="img" aria-label="mNAV"></svg><div class="tip" id="tM"></div></div>
   </section>
   <div class="card kx" id="kx" hidden></div>
@@ -175,7 +175,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     <div class="chartwrap"><svg id="cA" viewBox="0 0 360 200" role="img" aria-label="평단 추이"></svg><div class="tip" id="tA"></div></div>
   </section>
 
-  <details class="fold" id="fFold"><summary><span>Filings</span><span class="k num" id="fN"></span></summary>
+  <details class="fold" id="fFold"><summary><span>Filings <span class="num" id="fN" style="font-weight:400;margin-left:6px;color:var(--muted);font-size:13px"></span></span></summary>
     <div class="ledger" id="ledger"></div>
   </details>
 
@@ -195,7 +195,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.11';
+  const PAGE='v261229.12';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -278,7 +278,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
 
   function axisK(v){return v>=1e6?(v/1e6).toFixed(1)+'M':(v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v)))}
-  function axisUsd(v){return '$'+(v>=1e3?Math.round(v/1e3)+'K':Math.round(v))}
+  function axisUsd(v){return '$'+(v>=1e4?Math.round(v/1e3)+'K':v>=1e3?(+(v/1e3).toFixed(1))+'K':Math.round(v))}
 
   function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d!=null?` <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}</span>`:'')}
   function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtUsd(r.avg_cost)}</span>`+(d!=null?` <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
@@ -535,6 +535,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     // 빈 날은 선을 끊음, 분기 보고서 기준 구간은 옅게
     const seg=e=>{let d='',pen=0;data.forEach(r=>{if(r.m==null||!!r.est!==e){pen=0;return}d+=(pen?' L':' M')+X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1);pen=1});return d};
     const dE=seg(true),dC=seg(false),c=TABS[tab].color,last=ok[ok.length-1];
+    $('mE').textContent=dE?'Faded · 10-Q/10-K':'';
     svg.innerHTML=g+`<line class="one" x1="${ml}" x2="${W-mr}" y1="${Y(1)}" y2="${Y(1)}"/>`+marks+
       (dE?`<path class="est" d="${dE}" fill="none" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>`:'')+(dC?`<path d="${dC}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`:'')+
       `<line id="cMx" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>`+
