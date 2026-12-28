@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>IA Private</title>
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --fg:#1d1c19; --muted:#6c6a63; --line:#e3e0d8;
+  --acc:#2f5d8a; --up:#1f7a4d; --down:#b4372f; --warn:#a8650f;
+  --sans:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141412; --surface:#1d1c1a; --fg:#ecebe6; --muted:#9a978e; --line:#2f2e2a;
+  --acc:#7fb0e0; --up:#5cc08b; --down:#ec7a70; --warn:#e0a456; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:20px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub,.note{color:var(--muted);font-size:13px;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:18px;font-weight:500;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs button{font:inherit;font-weight:500;padding:10px 4px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.link{border:0;background:none;padding:2px 0;color:var(--muted);text-decoration:underline}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+textarea{min-height:64px;resize:vertical}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form{display:flex;flex-direction:column;gap:10px}
+.badge{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:4px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.badge.draft{color:var(--warn);border-color:var(--warn)} .badge.active{color:var(--up);border-color:var(--up)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hd b{font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ok{color:var(--up)} .bad{color:var(--down)} .ok .dot{background:var(--up)} .bad .dot{background:var(--down)}
+.muted{color:var(--muted)} .small{font-size:13px}
+ul.f{margin:0;padding-left:18px;font-size:14px} ul.f li{margin:2px 0}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.err{color:var(--down);font-size:13px;min-height:1em;margin:0}
+.gate{max-width:380px;margin:40px auto 0}
+.tone-good{border-left:3px solid var(--up)} .tone-bad{border-left:3px solid var(--down)}
+[hidden]{display:none!important}
+html.emb body{padding:0 0 24px;background:transparent}
+</style></head>
+<body><main id="app"><p class="note">Loading…</p></main>
+<script>
+if(window.self!==window.top)document.documentElement.classList.add('emb');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=v=>v==null?"":(Math.abs(v)>=1e6?"₩"+(v/1e6).toLocaleString("en-US",{maximumFractionDigits:1})+"M":"₩"+Math.round(v).toLocaleString("en-US"));
+const px=v=>v==null||v===""?"–":Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
+const STATIC=!location.pathname.startsWith('/vault');
+let D=null,tab=localStorage.getItem("vtab")||"rules",editing=null;
+
+async function api(path,body){
+  const o=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Vault":"1"},body:JSON.stringify(body)};
+  const r=await fetch("/vault/api/"+path,{credentials:"same-origin",cache:"no-store",...o});
+  let j={};try{j=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,j};
+}
+
+async function boot(){
+  if(STATIC)return staticLogin();
+  const {j:s}=await api("state");
+  if(s.authed){return load()}
+  if(s.setup_needed){return s.can_setup?setupView():noSetupView()}
+  loginView(s.locked,s.can_setup);
+}
+
+function noSetupView(){
+  $("#app").innerHTML=`<div class="gate card"><h1>IA Private</h1>
+  <p class="small">아직 비밀번호가 없어요. 처음 한 번은 <b>노트북</b>에서 브라우저로 <span class="num">localhost:8504/vault</span> 를 열어 정해 주세요. 그 뒤로는 휴대폰에서도 열려요.</p></div>`;
+}
+
+function setupView(){
+  $("#app").innerHTML=`<div class="gate card"><h1>Set password</h1>
+  <p class="small">이 페이지 전용 비밀번호를 직접 정해 주세요.</p>
+  <ul class="f small muted"><li>8자 이상, 다른 사이트에서 안 쓰는 것</li><li>생년월일·전화번호는 쓰지 말기</li><li>잊으면 노트북에서 다시 정해야 해요 (기록은 그대로)</li></ul>
+  <form id="f"><label>Password<input type="password" name="p" autocomplete="new-password" required minlength="8"></label>
+  <label>Confirm<input type="password" name="c" autocomplete="new-password" required></label>
+  <p class="err" id="e"></p><button class="pri">Save</button></form></div>`;
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const p=ev.target.p.value;
+    if(p!==ev.target.c.value){$("#e").textContent="두 칸이 서로 달라요.";return}
+    const r=await api("setup",{password:p});
+    if(r.ok)load();else $("#e").textContent=r.j.error||"실패했어요.";};
+}
+
+function loginView(locked,local){
+  $("#app").innerHTML=`<div class="gate card"><h1>IA Private</h1>
+  <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required autofocus></label>
+  <p class="err" id="e">${locked?(local?"5번 연속 틀려서 잠겼어요. 여기(노트북)서 맞는 비밀번호를 넣으면 풀려요.":"5번 연속 틀려서 잠겼어요. 집 노트북에서 localhost:8504/vault 로 열고 비밀번호를 넣으면 풀려요."):""}</p><button class="pri">Unlock</button></form></div>`;
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;
+    const r=await api("login",{password:ev.target.p.value});b.disabled=false;
+    if(r.ok)load();else{$("#e").textContent=r.j.error||"실패했어요.";ev.target.p.value=""}};
+}
+
+/* ---------------- 공개 사이트용 암호화 사본 (읽기 전용) */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function lockState(){try{return JSON.parse(localStorage.getItem("vlock")||"{}")}catch(e){return {}}}
+async function staticLogin(msg){
+  let blob=null;
+  try{const r=await fetch("r.enc.json?t="+Date.now(),{cache:"no-store"});if(r.ok)blob=await r.json()}catch(e){}
+  if(!blob){$("#app").innerHTML=`<div class="gate card"><h1>IA Private</h1><p class="small">기록을 불러오지 못했어요.</p></div>`;return}
+  let ls=lockState();
+  if(ls.epoch!=null&&ls.epoch!==blob.epoch){ls={};localStorage.removeItem("vlock")}  // 집 노트북에서 풀면 epoch 가 바뀜
+  const locked=(ls.n||0)>=5;
+  $("#app").innerHTML=`<div class="gate card"><h1>IA Private</h1>
+  <p class="note">Read-only copy · ${esc((blob.at||"").slice(0,16).replace("T"," "))}</p>
+  <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required ${locked?"disabled":""}></label>
+  <p class="err" id="e">${locked?"5번 연속 틀려서 잠겼어요. 집 노트북에서 localhost:8504/vault 로 열고 비밀번호를 넣으면 풀려요.":esc(msg||"")}</p>
+  <button class="pri" ${locked?"disabled":""}>Unlock</button></form></div>`;
+  if(locked)return;
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;$("#e").textContent="확인 중…";
+    try{
+      const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(ev.target.p.value),"PBKDF2",false,["deriveKey"]);
+      const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(blob.salt),iterations:blob.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(blob.iv)},key,b64(blob.ct));
+      localStorage.removeItem("vlock");D=JSON.parse(new TextDecoder().decode(pt));D._at=blob.at;render();
+    }catch(e){
+      const s=lockState();s.n=(s.n||0)+1;s.epoch=blob.epoch;localStorage.setItem("vlock",JSON.stringify(s));
+      staticLogin(s.n>=5?"":`비밀번호가 맞지 않아요. (${5-s.n}번 남음)`);
+    }};
+}
+function readOnly(){
+  document.querySelectorAll("#pw,[data-edit],[data-toggle],[data-del],#nd,#nl").forEach(el=>{const d=el.closest("details.card");(el.id==="pw"||el.id==="nd"||el.id==="nl")&&d?d.remove():el.remove()});
+  document.querySelectorAll("form.rv").forEach(f=>{const p=document.createElement("p");p.className="small";p.style.margin="0";p.textContent=f.elements.t.value||"–";f.replaceWith(p)});
+}
+
+async function load(){
+  const r=await api("data");
+  if(r.status===401)return boot();
+  D=r.j;render();
+}
+
+function render(){
+  $("#app").innerHTML=`<div class="top"><div><h1>IA Private</h1><p class="sub">Only on this laptop · statement as of <span class="num">${esc(D.stats.as_of||"–")}</span></p></div>
+  <button class="link" id="lo">Lock</button></div>
+  <div class="tabs" role="tablist">${["rules","decisions","lessons"].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
+  <div id="v"></div>
+  <details class="card"><summary>Change password</summary>
+  <form id="pw"><label>Current<input type="password" name="c" autocomplete="current-password" required></label>
+  <label>New (8+ chars, no birthdate)<input type="password" name="n" autocomplete="new-password" required minlength="8"></label>
+  <p class="err" id="pe"></p><button>Change</button></form></details>`;
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.setItem("vtab",tab);render()});
+  $("#lo").onclick=async()=>{await api("logout",{});boot()};
+  $("#pw").onsubmit=async ev=>{ev.preventDefault();const r=await api("password",{current:ev.target.c.value,new:ev.target.n.value});
+    $("#pe").textContent=r.ok?"바뀌었어요.":(r.j.error||"실패했어요.");if(r.ok)ev.target.reset();};
+  ({rules:rulesView,decisions:decView,lessons:lessonView})[tab]();
+  if(STATIC){$("#lo").onclick=()=>{D=null;staticLogin()};readOnly();
+    const sub=document.querySelector(".top .sub");if(sub)sub.innerHTML=`Read-only encrypted copy · ${esc((D._at||"").slice(0,16).replace("T"," "))}`;}
+}
+
+/* ---------------- Rules */
+function rulesView(){
+  const s=D.stats,st=s.status||{},v=s.viol||{};
+  const tiles=s.empty?"":`<div class="tiles">
+   <div class="tile"><div class="k">Largest position</div><div class="v num">${esc(s.holdings[0]?.name||"–")} ${Math.round(s.top_weight)}%</div></div>
+   <div class="tile"><div class="k">Cash</div><div class="v num ${s.cash<0?"bad":""}">${won(s.cash)}</div></div>
+   <div class="tile"><div class="k">Trades ${esc(s.month.this_label)}</div><div class="v num">${s.month.this}</div></div>
+   <div class="tile"><div class="k">Margin days (6y)</div><div class="v num">${s.neg_days}</div></div></div>
+   <p class="note">Trades 는 증권사 명세서(${esc(s.as_of)}까지) 기준이에요. 마지막으로 매매한 달은 ${esc(s.month.last_active)} (${s.month.last_active_n}건).</p>`;
+  const cards=D.rules.map(r=>{
+    const x=st[r.id]||{},vl=v[r.id]||[],ed=editing===r.id;
+    if(ed)return `<div class="card"><form data-id="${esc(r.id)}" class="re">
+      <label>Title<input name="title" value="${esc(r.title)}" maxlength="80"></label>
+      <label>Detail<textarea name="detail" maxlength="300">${esc(r.detail)}</textarea></label>
+      ${r.param!=null?`<label>Limit (${esc(r.unit||"")})<input name="param" type="number" min="1" max="100" value="${esc(r.param)}"></label>`:""}
+      <div class="hd"><button class="pri">Save</button><button type="button" class="link" data-cancel>Cancel</button></div></form></div>`;
+    const recent=vl.slice(-5).reverse();
+    return `<div class="card"><div class="hd"><b>${esc(r.title)}</b><span class="badge ${r.status}">${r.status==="active"?"CONFIRMED":"DRAFT"}</span></div>
+      <p class="small muted" style="margin:0">${esc(r.detail)}</p>
+      <div class="small ${x.ok?"ok":"bad"}"><span class="dot"></span>${esc(x.now||"")}</div>
+      ${vl.length?`<details><summary>${vl.length} past breaks · last ${esc(vl[vl.length-1].d)}</summary><ul class="f small">${recent.map(e=>`<li><span class="num">${esc(e.d)}</span> ${esc(e.t)}</li>`).join("")}</ul></details>`:`<p class="small muted" style="margin:0">No past breaks</p>`}
+      <div class="hd"><button class="link" data-edit="${esc(r.id)}">Edit</button>
+      <button data-toggle="${esc(r.id)}">${r.status==="active"?"Back to draft":"Confirm rule"}</button></div></div>`;
+  }).join("");
+  $("#v").innerHTML=`${tiles}<p class="note"><b>DRAFT</b> 규칙은 아직 제안이에요. 고치고 싶은 건 Edit, 지키기로 정한 건 Confirm 을 눌러 주세요.</p>${cards}`;
+  $("#v").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editing=b.dataset.edit;render()});
+  $("#v").querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{editing=null;render()});
+  $("#v").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{
+    const r=D.rules.find(x=>x.id===b.dataset.toggle);
+    const res=await api("rules",{rules:[{...r,status:r.status==="active"?"draft":"active"}]});if(res.ok){D=res.j;render()}});
+  $("#v").querySelectorAll("form.re").forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();
+    const r=D.rules.find(x=>x.id===f.dataset.id);
+    const res=await api("rules",{rules:[{...r,title:f.elements.title.value,detail:f.elements.detail.value,param:f.elements.param?f.elements.param.value:null}]});
+    if(res.ok){editing=null;D=res.j;render()}});
+}
+
+/* ---------------- Decisions */
+function resChip(x,h){
+  const r=x["r"+h];
+  if(r)return `<span class="chip num ${r.chg>=0?"ok":"bad"}">${h}D ${pct(r.chg)}</span>`;
+  const due=new Date(x.date);due.setDate(due.getDate()+h);
+  return `<span class="chip muted">${h}D · ${due.toISOString().slice(0,10)}</span>`;
+}
+function decView(){
+  const today=D.today;
+  const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date)}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
+    ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
+    ${x.wrong_if?`<div class="small"><span class="muted">Wrong if</span> ${esc(x.wrong_if)}</div>`:""}
+    <div class="small muted num">Ref ${px(x.ref_price)}${x.ref_auto?" (close)":""}${x.target!=null?` · Target ${px(x.target)}`:""}</div>
+    <div class="chips">${resChip(x,30)}${resChip(x,90)}</div>
+    ${!x.sym?`<p class="note">가격 코드가 없어 30/90일 결과는 자동으로 못 붙여요.</p>`:""}
+    <details><summary>Review${x.review?" ✓":""}</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" placeholder="어떻게 됐는지, 다시 한다면">${esc(x.review||"")}</textarea>
+    <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
+  $("#v").innerHTML=`<details class="card" ${D.decisions.length?"":"open"}><summary><b>+ New decision</b></summary>
+   <form id="nd"><div class="row2"><label>Date<input type="date" name="date" value="${today}" required></label>
+   <label>Side<select name="side"><option>BUY</option><option>SELL</option><option>SWITCH</option><option>HOLD</option></select></label></div>
+   <div class="row2"><label>Ticker<input name="ticker" placeholder="MSTR" required maxlength="20"></label>
+   <label>Size<input name="size" placeholder="20% / ₩30M" maxlength="60"></label></div>
+   <label>Why<textarea name="why" maxlength="600" required></textarea></label>
+   <label>Wrong if (틀렸다고 볼 조건)<textarea name="wrong_if" maxlength="600" required></textarea></label>
+   <div class="row2"><label>Target price<input name="target" inputmode="decimal"></label>
+   <label>Ref price (비우면 그날 종가)<input name="ref_price" inputmode="decimal"></label></div>
+   <label>Price code (KRX 6자리 또는 Yahoo 티커, 비우면 Ticker)<input name="sym" maxlength="20" placeholder="036810"></label>
+   <button class="pri">Save</button></form></details>
+   <p class="note">30일·90일 뒤 종가를 자동으로 붙여요 (기준가 대비 변화). SELL 이면 판 뒤에 얼마나 움직였는지예요.</p>${list||`<p class="note">아직 기록이 없어요.</p>`}`;
+  $("#nd").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"add"};
+    ["date","side","ticker","size","why","wrong_if","target","ref_price","sym"].forEach(k=>b[k]=f.elements[k].value);
+    const r=await api("decisions",b);if(r.ok){D=r.j;render()}};
+  $("#v").querySelectorAll("form.rv").forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();
+    const r=await api("decisions",{action:"note",id:f.dataset.id,review:f.elements.t.value});if(r.ok){D=r.j;render()}});
+  $("#v").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("이 기록을 지울까요?"))return;
+    const r=await api("decisions",{action:"delete",id:b.dataset.del});if(r.ok){D=r.j;render()}});
+}
+
+/* ---------------- Lessons */
+function lessonView(){
+  const rt=Object.fromEntries(D.rules.map(r=>[r.id,r.title]));
+  const list=D.lessons.map(c=>`<div class="card tone-${c.tone==="good"?"good":"bad"}">
+   <div class="hd"><b>${esc(c.title)}</b><span class="badge ${c.tone==="good"?"active":""}" style="${c.tone==="good"?"":"color:var(--down);border-color:var(--down)"}">${c.tone==="good"?"GOOD":"MISTAKE"}</span></div>
+   <div class="small muted num">${esc(c.period)}</div>
+   ${(c.facts||[]).length?`<ul class="f">${c.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+   ${c.result?`<div class="small"><span class="muted">Result</span> <b>${esc(c.result)}</b></div>`:""}
+   ${c.whatif?`<div class="small"><span class="muted">What if</span> ${esc(c.whatif)}</div>`:""}
+   ${c.lesson?`<div class="small"><span class="muted">Lesson</span> ${esc(c.lesson)}</div>`:""}
+   ${(c.rules||[]).length?`<div class="chips">${c.rules.map(r=>`<span class="chip">${esc(rt[r]||r)}</span>`).join("")}</div>`:""}
+   ${c.user?`<button class="link" data-del="${esc(c.id)}">Delete</button>`:""}</div>`).join("");
+  $("#v").innerHTML=`${list}<details class="card"><summary><b>+ New lesson</b></summary><form id="nl">
+   <label>Title<input name="title" required maxlength="100"></label>
+   <div class="row2"><label>Period<input name="period" maxlength="40" placeholder="2026-09"></label>
+   <label>Type<select name="tone"><option value="bad">MISTAKE</option><option value="good">GOOD</option></select></label></div>
+   <label>Result<input name="result" maxlength="200"></label>
+   <label>Lesson<textarea name="lesson" maxlength="600"></textarea></label><button class="pri">Save</button></form></details>`;
+  $("#nl").onsubmit=async ev=>{ev.preventDefault();const f=ev.target;
+    const r=await api("lessons",{action:"add",title:f.elements.title.value,period:f.elements.period.value,tone:f.elements.tone.value,result:f.elements.result.value,lesson:f.elements.lesson.value});
+    if(r.ok){D=r.j;render()}};
+  $("#v").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("이 카드를 지울까요?"))return;
+    const r=await api("lessons",{action:"delete",id:b.dataset.del});if(r.ok){D=r.j;render()}});
+}
+boot();
+</script></body></html>

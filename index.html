@@ -497,4 +497,48 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 })();
 </script>
 
+
+<style>
+h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.tabs .vrec{grid-column:1/-1;border-top:1px solid var(--line)!important}
+#vrecp iframe{width:100%;border:0;display:block;min-height:420px;background:transparent}
+</style>
+<script>
+(()=>{
+  const h1=document.querySelector('header h1'),tabs=document.querySelector('.tabs');
+  if(!h1||!tabs)return;
+  h1.classList.add('vlp');
+  const P=['coin','pf','thl'].map(i=>document.getElementById(i)).filter(Boolean);
+  const panel=document.createElement('div');panel.id='vrecp';panel.hidden=true;
+  tabs.after(panel);
+  let btn=null,on=false,frame=null,prev=null;
+  const fit=()=>{try{const d=frame.contentDocument;frame.style.height=Math.max(420,d.documentElement.scrollHeight)+'px'}catch(e){}};
+  const keepHidden=new MutationObserver(()=>{if(on)P.forEach(p=>{if(!p.hidden)p.hidden=true})});
+  P.forEach(p=>keepHidden.observe(p,{attributes:true,attributeFilter:['hidden']}));
+  function open(){
+    on=true;
+    tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));
+    P.forEach(p=>p.hidden=true);panel.hidden=false;
+    if(!frame){frame=document.createElement('iframe');frame.title='Records';frame.src='r.html';
+      frame.addEventListener('load',()=>{fit();try{new ResizeObserver(fit).observe(frame.contentDocument.documentElement)}catch(e){setInterval(fit,800)}});
+      panel.appendChild(frame)}
+  }
+  function close(){if(!on)return;on=false;panel.hidden=true}
+  function reveal(show){
+    if(show&&!btn){btn=document.createElement('button');btn.type='button';btn.role='tab';btn.className='vrec';
+      btn.textContent='Records';btn.setAttribute('aria-selected','false');btn.addEventListener('click',open);tabs.appendChild(btn)}
+    if(!show&&btn){if(on){close();const t=tabs.querySelector('button:not(.vrec)');t&&t.click()}btn.remove();btn=null}
+    try{show?sessionStorage.setItem('vrec','1'):sessionStorage.removeItem('vrec')}catch(e){}
+  }
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn)close()},true);
+  let t=null,x0=0,y0=0;
+  const stop=()=>{clearTimeout(t);t=null};
+  h1.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;stop();
+    t=setTimeout(()=>{t=null;const s=!btn;reveal(s);if(s)open();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}},700)});
+  h1.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>h1.addEventListener(k,stop));
+  h1.addEventListener('contextmenu',e=>e.preventDefault());
+  try{if(sessionStorage.getItem('vrec'))reveal(true)}catch(e){}
+})();
+</script>
 </body></html>
