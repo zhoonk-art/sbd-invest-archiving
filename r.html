@@ -239,7 +239,7 @@ function decView(){
   const today=D.today;
   const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date)}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
     ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
-    ${x.wrong_if?`<div class="small"><span class="muted">Wrong if</span> ${esc(x.wrong_if)}</div>`:""}
+    <div class="small"><span class="muted">Wrong if</span> ${x.wrong_if?esc(x.wrong_if):`<span class="muted">아직 안 정함</span>`}</div>
     <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>
     <details><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
     <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
@@ -286,6 +286,7 @@ function minutesView(){
    ${m.attendees?`<div class="small muted">참석 ${esc(m.attendees)}</div>`:""}
    <div class="chat">${(m.lines||[]).map(l=>{const me=l.who==="의장";return `<div class="msg${me?" me":""}"><span class="who" style="color:${col[l.who]||"var(--muted)"}">${esc(l.who)}</span><div class="bub">${esc(l.text)}</div></div>`}).join("")}</div>
    ${(m.agreed||[]).length?`<div class="agree"><b>합의</b>${m.agreed.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
+   ${(m.decided||[]).length?`<div class="agree"><b>결정</b>${m.decided.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
    ${(m.open||[]).length?`<div class="agree"><b style="color:var(--warn)">합의 안 된 것</b>${m.open.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
   </details>`).join("");
 }
