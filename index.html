@@ -96,7 +96,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tiles" id="ps" hidden></div>
 
   <section id="mSec" hidden>
-    <h2><i id="mI"></i><span id="mT">Mcap mNAV</span></h2>
+    <h2><i id="mI"></i><span id="mT">EV mNAV</span></h2>
     <div class="chartwrap"><svg id="cM" viewBox="0 0 360 200" role="img" aria-label="mNAV"></svg><div class="tip" id="tM"></div></div>
   </section>
   <div class="tiles" id="tiles"></div>
@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.19';
+  const PAGE='v261228.20';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -321,13 +321,13 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       const cps=d=>{const h=holdAt(t,d),s=shAt(t,d);return h&&s?h/s:null};
       const g=days=>{const a=ptAgo(t,days);if(!a)return null;const x=cps(L[0]),y=cps(a[0]);return x&&y?x/y-1:null};
       const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
-      R[t]={d:L[0],px:L[2],p3:pc(91),m:L[1],m3:(ptAgo(t,91)||[])[1],ev:c?c.mnav:null,g3:g(91),g1:g(365),
+      R[t]={d:L[0],px:L[2],p3:pc(91),m:L[1],m3:(ptAgo(t,91)||[])[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-30*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(91),g1:g(365),
         lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
     const f=(t,fn)=>R[t]?fn(R[t]):'—', P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
     const row=(l,fn)=>`<div class="vt"><div class="l">${l}</div><div class="num">${f('mstr',fn)}</div><div class="num">${f('bmnr',fn)}</div></div>`;
     $('vsT').innerHTML=`<div class="vt"><div></div><div class="h">MSTR</div><div class="h">BMNR</div></div>`+
       row('Price',r=>'$'+(+r.px).toFixed(2))+row('Price 3M',r=>P(r.p3))+
-      row('Mcap mNAV',r=>X(r.m))+row('Mcap mNAV 3M ago',r=>X(r.m3))+row('EV mNAV',r=>X(r.ev))+
+      row('EV mNAV',r=>X(r.ev))+row('EV mNAV 1M ago',r=>X(r.ev1))+
       row('Coin / share 3M',r=>P(r.g3))+row('Coin / share 1Y',r=>P(r.g1))+
       row('Debt + Pref / coin',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);$('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close':'';
@@ -386,14 +386,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   let mh={mstr:null,bmnr:null};
   const fM=n=>n>=1e9?(n/1e9).toFixed(2)+'B':(n/1e6).toFixed(1)+'M';
   function mSeries(){
-    const H=mh[tab];if(!H||!H.pts||!H.pts.length)return [];
-    const out=H.pts.map(p=>({date:p[0],m:p[1],px:p[2],x1:p[3]}));const end=H.end||out[out.length-1].date;
-    (ps[tab]||[]).forEach(r=>{if(r.date<=end&&(r.mnav_date||r.date)<=end)return;const d=r.price_date||r.mnav_date||r.date;if(d<=end)return;
-      let m=null;
-      if(tab==='bmnr'&&r.mcap&&r.eth_nav)m=r.mcap/r.eth_nav;
-      else if(tab==='mstr'&&r.price&&r.basic_shares&&r.holdings&&r.coin_price)m=r.price*r.basic_shares/(r.holdings*r.coin_price);
-      if(m)out.push({date:d,m:Math.round(m*1000)/1000,px:r.price,x1:r.price?Math.round(r.price/m*100)/100:null,live:1})});
-    return out.sort((a,b)=>a.date<b.date?-1:1);
+    return (ps[tab]||[]).filter(r=>r.mnav!=null&&r.price).map(r=>({date:r.price_date||r.mnav_date||r.date,m:r.mnav,px:r.price,x1:Math.round(r.price/r.mnav*100)/100}))
+      .sort((a,b)=>a.date<b.date?-1:1);
   }
   function shareAt(d){const sp=(mh[tab]&&mh[tab].shares_pts)||[];let b=null,a=null;for(const p of sp){if(p[0]<=d)b=p;else{a=p;break}}return {b,a}}
   function mnavChart(){
@@ -413,7 +407,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     g+='</g>';
     const y0=new Date(x0).getUTCFullYear(),y1=new Date(xEnd).getUTCFullYear(),ev=(y1-y0)>4?2:1;
     if(y1-y0>=1){for(let y=y0+1;y<=y1;y++){if(ev>1&&(y-y0)%ev)continue;const t=Date.UTC(y,0,1);if(t<x0||t>xEnd)continue;g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${y}</text>`}}
-    else{for(let t=Date.UTC(new Date(x0).getUTCFullYear(),new Date(x0).getUTCMonth()+1,1);t<=xEnd;){const dt=new Date(t);if(dt.getUTCMonth()%3===0)g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${dt.getUTCFullYear()%100}.${String(dt.getUTCMonth()+1).padStart(2,'0')}</text>`;t=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1)}}
+    else{for(let t=Date.UTC(new Date(x0).getUTCFullYear(),new Date(x0).getUTCMonth()+1,1);t<=xEnd;){const dt=new Date(t);if(xEnd-x0<200*864e5||dt.getUTCMonth()%3===0)g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${dt.getUTCFullYear()%100}.${String(dt.getUTCMonth()+1).padStart(2,'0')}</text>`;t=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1)}}
     const sp=((mh[tab]&&mh[tab].shares_pts)||[]).filter(p=>+toD(p[0])>=x0&&+toD(p[0])<=xEnd);
     const marks=sp.map(p=>`<circle class="sd" cx="${X(+toD(p[0]))}" cy="${H-mb}" r="2.2"/>`).join('');
     const d='M'+data.map(r=>X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1)).join(' L');
