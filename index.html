@@ -97,6 +97,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"+";color:var(--muted);font-weight:400;margin-left:8px}
 .fold[open]>summary::after{content:"−"}.fold[open]>summary{border-bottom:1px solid var(--line)}.fold .ledger{border:0;border-radius:0}
 #cM .est{opacity:.45}
+.nwl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--up)}
+.nwl button{font:inherit;font-size:12.5px;border:1px solid var(--up);color:var(--up);background:transparent;border-radius:999px;padding:3px 10px;cursor:pointer}
 .ffg{padding:10px 0;border-top:1px solid var(--line)}.ffg .k{margin-bottom:3px}.ffn{font-size:14px;line-height:1.55}
 .mst{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);padding:8px 2px 0}.mst b{color:var(--fg);font-weight:500}
 #cM .one{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:5 4;opacity:.55}#cM .one-t{fill:var(--fg)}#cM .sd{fill:var(--muted)}
@@ -143,6 +145,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <header>
     <h1>SBD Invest Archiving</h1>
     <p class="sub" id="upd"></p>
+    <div class="nwl" id="nwl" hidden></div>
   </header>
 
   <div class="tabs" role="tablist" aria-label="종목">
@@ -197,7 +200,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.20';
+  const PAGE='v261229.21';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -587,8 +590,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   let SEEN={},PSEEN={};try{SEEN=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
   function latest(t){if(t==='ff')return ff13.length?ff13[ff13.length-1].filed:null;if(t==='vance')return VN?VN.filed:null;if(t==='thl')return thl&&thl.length?thl.map(d=>d.tx_date||d.filed).sort().pop():null;const r=data[t];return r&&r.length?r[r.length-1].date:null}
   function marks(){const nw={};for(const t of ['mstr','bmnr','thl','ff','vance']){const L=latest(t),b=document.querySelector(`#sub [data-t=${t}]`);if(!L)continue;if(!SEEN[t])SEEN[t]=L;
-      if(t===tab){if(!(t in PSEEN))PSEEN[t]=SEEN[t];SEEN[t]=L}nw[t]=L>SEEN[t];if(b)b.classList.toggle('nwd',nw[t])}
-    document.querySelectorAll('.tabs button[data-g]').forEach(b=>b.classList.toggle('nwd',GR[b.dataset.g].some(x=>nw[x[0]])));
+      if(t===tab){if(!(t in PSEEN))PSEEN[t]=SEEN[t];SEEN[t]=L}nw[t]=L>SEEN[t]}
+    // 마지막으로 본 뒤 새 것이 있는 하위 탭을 한 줄로 (누르면 이동)
+    const NL=Object.values(GR).flat().filter(([k])=>nw[k]),el=$('nwl');el.hidden=!NL.length;
+    el.innerHTML=NL.length?'<span>New</span>'+NL.map(([k,l])=>`<button type="button" data-t="${k}">${l}</button>`).join(''):'';
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
     try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
   const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
   // 옆으로 밀면 옆 하위 탭으로 (그래프·분기 막대 위는 제외)
