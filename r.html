@@ -60,6 +60,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .rvb{position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:2px}.rvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fg);opacity:.7}.rvb span{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
 .wk{border-color:var(--fg)}
+.up{color:var(--up,#2f9e5f)}.down{color:var(--down,#d0453a)}
 .chip.past{opacity:.45}.chip.nx{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .stps{display:flex;flex-direction:column;gap:10px}
 .stp{position:relative;padding-left:48px}
@@ -125,6 +126,23 @@ function loginView(locked,local){
   $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;
     const r=await api("login",{password:ev.target.p.value});b.disabled=false;
     if(r.ok)load();else{$("#e").textContent=r.j.error||"실패했어요.";ev.target.p.value=""}};
+}
+
+/* ---------------- 지난 7일 (공개 숫자만: EV mNAV·주가·매입량) — 수요일 회의용 */
+let PJ=null;
+async function wk7(){
+  const el=document.getElementById("wk7");if(!el)return;
+  try{if(!PJ){const r=await fetch((STATIC?"":"/")+"data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;PJ=await r.json()}}catch(e){return}
+  const C=k=>(PJ.collections&&PJ.collections[k])||[],ago=d=>new Date(new Date(d).getTime()-7*864e5).toISOString().slice(0,10);
+  const sg=v=>v>0?"+":v<0?"−":"",cl=v=>v>0?"up":v<0?"down":"";
+  const rows=[["mstr","MSTR","filings","BTC"],["bmnr","BMNR","bmnr","ETH"]].map(([t,T,col,U])=>{
+    const p=C("pershare").filter(x=>x.tab===t&&x.mnav!=null).sort((a,b)=>a.date<b.date?-1:1),L=p[p.length-1];if(!L)return "";
+    const P=p.filter(x=>x.date<=ago(L.date)).pop(),h=C(col).filter(x=>x.date&&x.holdings!=null).sort((a,b)=>a.date<b.date?-1:1);
+    const hL=h[h.length-1],hP=h.filter(x=>x.date<=ago(L.date)).pop(),add=hL&&hP?hL.holdings-hP.holdings:null;
+    const dm=P?L.mnav-P.mnav:null,dp=P&&P.price?L.price/P.price-1:null;
+    return `<div class="hd small"><b>${T}</b><span class="num">${L.mnav.toFixed(2)}x${dm!=null?` <span class="${cl(dm)}">${sg(dm)}${Math.abs(dm).toFixed(2)}</span>`:""}</span></div>
+      <div class="hd small muted"><span class="num">${dp!=null?`Price <span class="${cl(dp)}">${sg(dp)}${Math.abs(dp*100).toFixed(1)}%</span>`:""}</span><span class="num">${add!=null?`${sg(add)}${Math.abs(add).toLocaleString("en-US")} ${U}`:""}</span></div>`}).join("");
+  if(rows)el.innerHTML=`<div class="card"><div class="hd"><b>Last 7D</b><span class="small muted num">${esc((C("pershare").map(x=>x.date).sort().pop()||"").slice(5).replace("-","."))}</span></div>${rows}</div>`;
 }
 
 /* ---------------- 공개 사이트용 암호화 사본 (읽기 전용) */
@@ -211,7 +229,8 @@ function switchView(){
   const nf=(S.fomc||[]).find(f=>f.d>=td2);if(nf&&nf.d<=wk)hints.push([nf.d,`FOMC${nf.sep?" ★":""}`]);
   const wkl=[...due,...hints].sort((a,b)=>a[0]<b[0]?-1:1);
   const week=wkl.length?`<div class="card wk"><b>This week</b>${wkl.map(([d,t])=>`<div class="hd small"><span>${t}</span><span class="num muted">${esc(md(d))}</span></div>`).join("")}</div>`:"";
-  $("#v").innerHTML=`${week}<h2>FST</h2><div class="stps">${steps}</div>
+  setTimeout(wk7,0);
+  $("#v").innerHTML=`${week}<div id="wk7"></div><h2>FST</h2><div class="stps">${steps}</div>
    <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
    <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
    <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
