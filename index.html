@@ -197,7 +197,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.18';
+  const PAGE='v261229.19';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -589,6 +589,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     document.querySelectorAll('.tabs button[data-g]').forEach(b=>b.classList.toggle('nwd',GR[b.dataset.g].some(x=>nw[x[0]])));
     try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
   const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
+  // 옆으로 밀면 옆 하위 탭으로 (그래프·분기 막대 위는 제외)
+  {let x0=null,y0=0;document.addEventListener('touchstart',e=>{const t=e.target;if(t.closest('.chartwrap,.qs,.tabs,.subt,iframe,#vrecp')||e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+   document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.5)return;
+     if(document.getElementById('vrecp')&&!document.getElementById('vrecp').hidden)return;const L=GR[grOf(tab)].map(x=>x[0]),i=L.indexOf(tab),j=i+(dx<0?1:-1);if(j>=0&&j<L.length)go(L[j])},{passive:true})}
   {const f=$('fFold');try{f.open=localStorage.getItem('fOpen')==='1'}catch(e){}f.addEventListener('toggle',()=>{try{localStorage.setItem('fOpen',f.open?'1':'0')}catch(e){}})}
   try{const v=localStorage.getItem('rng');if(v!=null&&['0.25','1','0'].includes(v))range=+v}catch(e){}
   const rgSync=()=>document.querySelectorAll('#rgs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===range?'true':'false'));rgSync();
