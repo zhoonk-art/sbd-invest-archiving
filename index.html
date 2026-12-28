@@ -68,7 +68,7 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:11.5px}
 .note{font-size:12.5px;color:var(--muted)}
 .state{padding:24px 14px;color:var(--muted);text-align:center}
 .more{font:inherit;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-#coin,#vs,#thl{display:flex;flex-direction:column;gap:22px}
+#coin,#thl{display:flex;flex-direction:column;gap:22px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -117,16 +117,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .tl .pos::after{content:"";position:absolute;left:12px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
 .tl .pos.add::after{background:var(--up);border-color:var(--up)}.tl .pos.cut::after{background:var(--down);border-color:var(--down)}
 .tl .yr{padding:8px 14px 8px 34px;font-size:13px;font-weight:600;font-family:var(--mono);background:var(--bg);border-top:1px solid var(--line);position:relative}
-.vb{padding:10px 14px;border-top:1px solid var(--line)}
-.vb .l{font-size:13px;color:var(--muted);margin-bottom:4px}
-.vr{display:grid;grid-template-columns:48px 1fr minmax(64px,auto);align-items:center;gap:8px;font-size:14px;padding:2px 0}
-.vr .tk{font-weight:600;font-size:13px}
-.vr .num{text-align:right}
 .trk{position:relative;height:10px;border-radius:5px;background:var(--line)}
 .trk i{position:absolute;top:0;bottom:0;border-radius:5px}
 .trk .mid{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.7}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.vleg{display:flex;justify-content:flex-end;gap:12px;font-size:12px;color:var(--muted);padding:10px 14px 6px}
 </style>
 
 <main>
@@ -138,7 +132,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-mstr" data-t="mstr" aria-selected="true">MSTR</button>
     <button type="button" role="tab" id="tab-bmnr" data-t="bmnr" aria-selected="false">BMNR</button>
-    <button type="button" role="tab" id="tab-vs" data-t="vs" aria-selected="false">VS</button>
     <button type="button" role="tab" id="tab-thl" data-t="thl" aria-selected="false">zeroto1</button>
   </div>
 
@@ -174,7 +167,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   </div>
 
-  <div id="vs" hidden><div class="seg" id="vsP" role="group" aria-label="기간" style="margin-bottom:10px"></div><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
 
   <div id="thl" hidden>
     <div id="t13"></div>
@@ -187,7 +179,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.7';
+  const PAGE='v261229.9';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -400,46 +392,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     $('tList').classList.add('tl');$('tList').innerHTML=html||'<div class="state">—</div>';const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderTL()};
   }
 
-  // ---- VS: MSTR · BMNR 나란히 (모두 페이지에 이미 있는 확인된 숫자로 계산)
-  function holdAt(t,d){let v=null;for(const r of (data[t]||[]))if(r.date<=d)v=r.holdings;return v}
-  function shAt(t,d){const sp=(mh[t]&&mh[t].shares_pts)||[];let b=null,a=null;for(const p of sp){if(p[0]<=d)b=p;else{a=p;break}}
-    if(!b)return null;if(!a)return b[1];const t0=+toD(b[0]),t1=+toD(a[0]);return b[1]+(a[1]-b[1])*(+toD(d)-t0)/(t1-t0)}
-  function ptAgo(t,days){const P=(mh[t]&&mh[t].pts)||[];if(!P.length)return null;const cut=+toD(P[P.length-1][0])-days*864e5;let x=null;for(const p of P)if(+toD(p[0])<=cut)x=p;return x}
-  const VC={mstr:'var(--btc)',bmnr:'var(--eth)'};
-  function vsBar(kind,v,mx,col){if(v==null||!kind)return '';
-    if(kind==='div'){const w=Math.min(50,Math.abs(v)/mx*50);return `<span class="mid" style="left:calc(50% - 1px)"></span><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${col}"></i>`}
-    if(kind==='x')return `<i style="left:0;width:${Math.min(100,v/mx*100)}%;background:${col}"></i><span class="mid" style="left:calc(${100/mx}% - 1px)"></span>`;
-    return `<i style="left:0;width:${Math.min(100,v*100)}%;background:${col}"></i>`}
-  function vsMax(kind,vals){const a=vals.filter(v=>v!=null).map(Math.abs);if(kind==='x')return Math.max(1.5,...a.map(v=>v*1.1));return Math.max(...a,1e-9)}
-  function vsBlock(l,R,key,kind,fmt,idp){
-    const v=t=>key==='live'?(LM[t]??null):(R[t]?R[t][key]:null),vals=['mstr','bmnr'].map(v),mx=vsMax(kind,vals);if(key!=='live'&&vals.every(x=>x==null))return '';
-    return `<div class="vb"><div class="l">${l}</div>${['mstr','bmnr'].map((t,i)=>`<div class="vr"><span class="tk">${t.toUpperCase()}</span>${kind?`<span class="trk"${idp?` id="${idp}b_${t}"`:''}>${vsBar(kind,vals[i],mx,VC[t])}</span>`:'<span></span>'}<span class="num"${idp?` id="${idp}_${t}"`:''}>${R[t]?fmt(R[t]):'—'}</span></div>`).join('')}</div>`}
-  function fillVS(){const ks=['mstr','bmnr'],mx=vsMax('x',ks.map(t=>LM[t]??null));
-    for(const t of ks){const e=$('vsL_'+t),b=$('vsLb_'+t);if(e&&LM[t])e.innerHTML=`<span class="${LM[t]<1?'down':''}">${LM[t].toFixed(2)}x</span>`;if(b&&LM[t])b.innerHTML=vsBar('x',LM[t],mx,VC[t])}}
-  const VSP={'1W':7,'1M':30,'3M':91,'1Y':365};let VL='3M';try{VL=localStorage.getItem('vsP')||'3M';if(!VSP[VL])VL='3M'}catch(e){}
-  const C_={mstr:'BTC',bmnr:'ETH'};
-  function renderVS(){
-    const vsD=VSP[VL];
-    $('vsP').innerHTML=Object.keys(VSP).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===VL}">${k}</button>`).join('');
-    $('vsP').querySelectorAll('button').forEach(b=>b.onclick=()=>{VL=b.dataset.p;try{localStorage.setItem('vsP',VL)}catch(e){}renderVS()});
-    const T=['mstr','bmnr'],C={mstr:'BTC',bmnr:'ETH'},R={};
-    for(const t of T){const P=(mh[t]&&mh[t].pts)||[],L=P[P.length-1],ps0=(ps[t]||[]).filter(r=>r.mnav!=null),c=ps0[ps0.length-1];if(!L){R[t]=null;continue}
-      const cps=d=>{const h=holdAt(t,d),s=shAt(t,d);return h&&s?h/s:null};
-      const g=days=>{const a=ptAgo(t,days);if(!a)return null;const x=cps(L[0]),y=cps(a[0]);return x&&y?x/y-1:null};
-      const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
-      const hNow=holdAt(t,L[0]),hAgo=(()=>{const cut=new Date(+toD(L[0])-vsD*864e5).toISOString().slice(0,10);return holdAt(t,cut)})();
-      R[t]={t,add:hNow!=null&&hAgo!=null?hNow-hAgo:null,d:L[0],px:L[2],p3:pc(vsD),m:L[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-vsD*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(vsD),
-        lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
-    const P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
-    $('vsT').innerHTML=`<div class="vleg"><span><i class="lg" style="background:var(--btc)"></i>MSTR</span><span><i class="lg" style="background:var(--eth)"></i>BMNR</span></div>`+
-      vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock(`EV mNAV ${VL} ago`,R,'ev1','x',r=>X(r.ev1))+
-      vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock(`Price ${VL}`,R,'p3','div',r=>P(r.p3))+
-      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+vsBlock(`Coins added ${VL}`,R,'add',null,r=>r.add==null?'—':`<span class="${cls(r.add)}">${sign(r.add)}${fmtInt(Math.abs(r.add))}</span> <span class="muted" style="font-size:12px">${C_[r.t]}</span>`)+
-      vsBlock('Debt + Pref / coin',R,'lev','pct',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
-    fillVS();live();
-    const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
-    $('vsD').textContent=ds.length?krDate(ds.sort().pop())+' close'+(bd&&bd<ds[ds.length-1]?' · BMNR shares '+krDate(bd):''):'';
-  }
 
   // ---- live quotes (browser, no key) ----
   const nwS='style="white-space:nowrap"';
@@ -459,7 +411,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     setLV(t,'lvE',`<span class="${m<1?'down':''}">${m.toFixed(2)}x</span>`)}
   const jget=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
   async function live(){
-    if(tab==='vs'){await Promise.all(['mstr','bmnr'].map(t=>liveFor(t,1)));if(tab==='vs')fillVS();return}
     if(!$('lvU')||!LQ[tab])return;
     return liveFor(tab)}
   async function liveFor(t,noKrw){
@@ -548,9 +499,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function render(){
     if(thl)marks();
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
-    $('coin').hidden=tab==='thl'||tab==='vs';$('thl').hidden=tab!=='thl';$('vs').hidden=tab!=='vs';
+    $('coin').hidden=tab==='thl';$('thl').hidden=tab!=='thl';
     if(tab==='thl'){renderT();return}
-    if(tab==='vs'){renderVS();return}
     const T=TABS[tab]; U=T.unit; rows=data[tab]||[];
     $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('hI').style.background=T.color;
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
@@ -579,7 +529,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
     if(b.dataset.t===tab){scrollTo({top:0,behavior:'smooth'});return}
     SY[tab]=scrollY;tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render();scrollTo(0,SY[tab]||0)}));
-  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'||s==='vs'))tab=s}catch(e){}
+  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'))tab=s}catch(e){}
   render();
 
   // 마지막으로 받은 자료를 이 기기에 두고 먼저 그린 뒤 새 자료로 바꿈 (빠르게 열기, 끊겨도 보임)
