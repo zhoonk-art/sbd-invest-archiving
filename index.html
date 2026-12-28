@@ -91,7 +91,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .kx{padding:0}.kx .k{font-size:12px;color:var(--muted)}.kx .kr{padding:12px 14px}.kx .kr+.kr{border-top:1px solid var(--line)}
 .kx .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kx .kv{font-size:19px;font-weight:500;white-space:nowrap}
 .kx .kc{display:flex;gap:12px;font-size:13px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.kx .kc b{font-weight:500}
-.kx .trk{margin-top:10px}.kx .kc.g3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;font-size:12.5px}
+.kx .trk{margin-top:10px}
+.lvh{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:12px 0 8px;font-size:11.5px;color:var(--muted);text-align:center}
+.lvh div{display:flex;flex-direction:column;align-items:center;gap:3px}.lvh i{display:block;width:60%;max-width:26px;background:var(--line);border-radius:3px 3px 0 0;align-self:center}
+.lvh div{justify-content:flex-end;height:64px}.lvh b{font-weight:500;color:var(--fg);font-family:var(--mono)}.lvh .now i{background:var(--fg);opacity:.6}.kx .kc.g3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;font-size:12.5px}
 .fold{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px;font-weight:600;font-size:15px;cursor:pointer}
 .fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"+";color:var(--muted);font-weight:400;margin-left:8px}
@@ -200,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.21';
+  const PAGE='v261229.22';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -505,14 +508,15 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     el.innerHTML=`<div class="kr"><div class="kh"><span class="k">${U} / share</span><span class="k num">${krDate(d)}${cd&&cd!==d?` · ${tab==='mstr'?'Cap':'Shares'} ${krDate(cd).slice(5)}`:''}</span></div>
         <div class="kh"><span class="kv num">${f6(cps)}</span><span class="k num">${sats}</span></div><div class="kc num">${ch(91)}${ch(365)}</div>${sp}</div>
       ${lev!=null?`<div class="kr"><div class="kh"><span class="k">Debt + Pref / ${U}</span><span class="kv num">${(lev*100).toFixed(0)}%</span></div>
-        <div class="trk"><i style="left:0;width:${Math.min(100,lev*100)}%;background:var(--fg);opacity:.6"></i></div>
+        ${(()=>{const Q=(LH[tab]||[]).slice(-5);if(Q.length<2)return '';const all=Q.map(q=>q[1]).concat([lev]),mx=Math.max(...all,0.25);
+          return `<div class="lvh">${Q.map(q=>`<div><i style="height:${Math.max(2,q[1]/mx*34).toFixed(0)}px"></i><span>${q[0].slice(2,7).replace('-','.')}</span><b>${Math.round(q[1]*100)}</b></div>`).join('')}<div class="now"><i style="height:${Math.max(2,lev/mx*34).toFixed(0)}px"></i><span>Now</span><b>${Math.round(lev*100)}</b></div></div>`})()}
         <div class="kc g3 num"><span>Debt <b>${c.debt?fmtBig(c.debt):"$0"}</b></span><span>Pref <b>${c.pref?fmtBig(c.pref):"$0"}</b></span><span>Cash <b>${cash?fmtBig(cash):"$0"}</b></span></div></div>`:''}
       <div class="kr"><div class="kh"><span class="k">Bought</span><span class="k num">${krDate(L.date)}</span></div>
         <div class="kc num" style="font-size:15px"><span>30D <b class="${cls(b30)}">${b30!=null?sign(b30)+fmtInt(Math.abs(b30)):'—'}</b></span><span>3M <b class="${cls(b90)}">${b90!=null?sign(b90)+fmtInt(Math.abs(b90)):'—'}</b></span><span class="k">${U}</span></div></div>`;
   }
 
   // ---- mNAV history ----
-  let mh={mstr:null,bmnr:null},EH={};
+  let mh={mstr:null,bmnr:null},EH={},LH={};
   const fM=n=>n>=1e9?(n/1e9).toFixed(2)+'B':(n/1e6).toFixed(1)+'M';
   function mSeries(){
     // 1x = EV mNAV 이 1 이 되는 주가 = (코인 가치 − 빚 − 우선주 + 현금) ÷ 주식 수
@@ -625,7 +629,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const C=k=>(J.collections&&J.collections[k])||[];
     Object.keys(TABS).forEach(k=>{data[k]=C(TABS[k].col).filter(r=>r&&r.date&&r.holdings!=null).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.period_end?1:0)-(b.period_end?1:0))});
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
-    EH=J.ev_hist||{};mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
+    EH=J.ev_hist||{};LH=J.lev_hist||{};mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
     thl=C('thiel').filter(d=>d&&d.kind&&d.filed);f13=(J.thiel13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);ff13=(J.ff13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);VN=J.vance||null;FFP=J.ffp||null;
     if(J.updated_at){$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
