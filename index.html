@@ -208,7 +208,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.36';
+  const PAGE='v261229.37';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -569,7 +569,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       `<circle id="cMd" r="4" fill="${c}" stroke="var(--surface)" stroke-width="2" cx="${X(+toD(last.date))}" cy="${Y(last.m)}"/>`+
       `<rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="cMh"/>`;
     const tip=$('tM');
-    const show=r=>{tip.innerHTML=`<b>${krDate(r.date)}</b> · <span class="num ${r.m<1?'down':''}">${r.est?'≈':''}${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?` · 1x <span class="num">$${(+r.x1).toFixed(2)}</span>`:''}`};
+    const show=r=>{tip.innerHTML=`<b>${krDate(r.date)}</b> · <span class="num">${r.est?'≈':''}${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?` · 1x <span class="num">$${(+r.x1).toFixed(2)}</span>`:''}`};
     show(last);
     const hit=$('cMh'),cur=$('cMx'),dot=$('cMd');
     const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W;let bi=0,bd=1e9;ok.forEach((r,i)=>{const dd=Math.abs(X(+toD(r.date))-px);if(dd<bd){bd=dd;bi=i}});const r=ok[bi],cx=X(+toD(r.date));cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('visibility','visible');dot.setAttribute('cx',cx);dot.setAttribute('cy',Y(r.m));show(r)};
