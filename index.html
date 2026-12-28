@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.23';
+  const PAGE='v261229.24';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -234,7 +234,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const dh=P?L.holdings-P.holdings:0, CP=rows[rows.indexOf(C)-1], da=CP&&CP.avg_cost&&C.avg_cost?C.avg_cost-CP.avg_cost:null;
     $('tiles').innerHTML=`
       <div class="tile wide"><div class="cv">
-        <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div>${old?`<div class="d num">${fmtInt(C.holdings)} ${U}</div>`:''}</div>
+        <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div>${old?`<div class="d num">${krDate(C.date)}</div>`:''}</div>
         <div><div class="k">Value</div><div class="v num cvV" data-h="${C.holdings}" data-c="${C.total_cost||''}">—</div></div>
         <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div><div class="trk cvB" style="margin-top:12px"></div></div>`+goalTile(L);
   }
