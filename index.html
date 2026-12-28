@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.24';
+  const PAGE='v261229.25';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -670,7 +670,7 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
       frame.addEventListener('load',()=>{fit();try{new ResizeObserver(fit).observe(frame.contentDocument.documentElement)}catch(e){setInterval(fit,800)}});
       panel.appendChild(frame)}
   }
-  function close(){if(!on)return;on=false;panel.hidden=true}
+  function close(){if(!on)return;on=false;panel.hidden=true;btn&&btn.setAttribute('aria-selected','false')}
   function reveal(show){
     if(show&&!btn){btn=document.createElement('button');btn.type='button';btn.role='tab';btn.className='vrec';
       btn.textContent='Records';btn.setAttribute('aria-selected','false');btn.addEventListener('click',open);tabs.appendChild(btn)}
@@ -678,6 +678,7 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
     try{show?sessionStorage.setItem('vrec','1'):sessionStorage.removeItem('vrec')}catch(e){}
   }
   tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn)close()},true);
+  {const nl=document.getElementById('nwl');nl&&nl.addEventListener('click',e=>{if(e.target.closest('button'))close()},true)}
   let t=null,x0=0,y0=0;
   const stop=()=>{clearTimeout(t);t=null};
   h1.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;stop();
