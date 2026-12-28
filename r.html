@@ -197,18 +197,19 @@ function rulesView(){
    <div class="tile"><div class="k">Top position</div><div class="v num">${esc(s.holdings[0]?.name||"–")} ${Math.round(s.top_weight)}%</div></div>
 
 </div>`;
-  const cards=D.rules.map(r=>{
+  const cards=D.rules.map((r,i)=>{
     const x=st[r.id]||{},vl=v[r.id]||[],ed=editing===r.id;
     if(ed)return `<div class="card"><form data-id="${esc(r.id)}" class="re">
       <label>Title<input name="title" value="${esc(r.title)}" maxlength="80"></label>
       <label>Detail<textarea name="detail" maxlength="300">${esc(r.detail)}</textarea></label>
       ${r.param!=null?`<label>Limit (${esc(r.unit||"")})<input name="param" type="number" min="1" max="100" value="${esc(r.param)}"></label>`:""}
       <div class="hd"><button class="pri">Save</button><button type="button" class="link" data-cancel>Cancel</button></div></form></div>`;
-    return `<div class="card"><div class="hd"><b class="${x.ok?"ok":"bad"}"><span class="dot"></span><span style="color:var(--fg)">${esc(r.title)}</span></b>${r.status==="active"?"":`<span class="badge draft">DRAFT</span>`}</div>
-      <div class="hd"><button class="link" data-edit="${esc(r.id)}">Edit</button>
-      <button data-toggle="${esc(r.id)}">${r.status==="active"?"Draft":"Confirm"}</button></div></div>`;
+    const dot=r.auto?`<span class="dot" style="background:${x.ok?"var(--up)":"var(--down)"}"></span>`:"";
+    return `<div class="card"><b>${dot}${i+1}. ${esc(r.title)}</b>${r.detail?`<div class="small muted">${esc(r.detail)}</div>`:""}
+      <div class="hd w"><button class="link" data-edit="${esc(r.id)}">Edit</button></div></div>`;
   }).join("");
-  $("#v").innerHTML=`${tiles}${cards}`;
+  const cf=(D.rules.find(r=>r.confirmed_at)||{}).confirmed_at;
+  $("#v").innerHTML=`${tiles}${cf?`<p class="note">확정 ${esc(cf.slice(2).replaceAll("-","."))}</p>`:""}${cards}`;
   $("#v").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editing=b.dataset.edit;render()});
   $("#v").querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{editing=null;render()});
   $("#v").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{
@@ -259,10 +260,10 @@ function decView(){
 /* 새 결정을 적기 전에: 규칙 상태 + 관련 Lessons (티커가 나오는 카드, 없으면 규칙을 어긴 실수 카드) */
 function preCheck(t){
   const st=(D.stats&&D.stats.status)||{},q=t.trim().toLowerCase();
-  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small ${x.ok?"ok":"bad"}"><span class="dot"></span><span style="color:var(--fg)">${esc(r.title)}</span></div>`}).join("");
+  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small">${r.auto?`<span class="dot" style="background:${x.ok?"var(--up)":"var(--down)"}"></span>`:`<span class="dot" style="background:var(--line)"></span>`}${esc(r.title)}</div>`}).join("");
   const hit=c=>q&&[c.title,c.result,c.lesson,JSON.stringify(c.facts||"")].join(" ").toLowerCase().includes(q);
   let ls=D.lessons.filter(hit);
-  if(!ls.length){const bad=new Set(D.rules.filter(r=>!(st[r.id]||{}).ok).map(r=>r.id));
+  if(!ls.length){const bad=new Set(D.rules.filter(r=>r.auto&&!(st[r.id]||{}).ok).map(r=>r.id));
     ls=D.lessons.filter(c=>c.tone!=="good"&&(c.rules||[]).some(id=>bad.has(id)));if(!ls.length)ls=D.lessons.filter(c=>c.tone!=="good")}
   ls=ls.slice(0,3);
   $("#pre").innerHTML=`<div class="card" style="gap:4px">${rules}${ls.map(c=>`<div class="small tone-${c.tone==="good"?"good":"bad"}" style="padding-left:8px"><b>${esc(c.title)}</b>${c.lesson?` <span class="muted">${esc(c.lesson)}</span>`:""}</div>`).join("")}</div>`;
