@@ -59,10 +59,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .rvb{position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:2px}.rvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fg);opacity:.7}.rvb span{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
+.wk{border-color:var(--fg)}
 .chip.past{opacity:.45}.chip.nx{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.stps{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.stps{display:flex;flex-direction:column;gap:10px}
 .stp{position:relative;padding-left:48px}
-#v>.card+h2{margin-top:18px}
+#v{display:flex;flex-direction:column;gap:10px}#v>h2{margin-top:8px}#v>h2:first-child{margin-top:0}
 .stp .nb{position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;font-family:var(--mono);background:var(--surface);color:var(--muted);z-index:1}
 .stp.done .nb{background:var(--up);border-color:var(--up);color:#fff}.stp.next .nb{border-color:var(--fg);color:var(--fg)}
 .stp:not(:last-child)::after{content:"";position:absolute;left:23px;top:37px;bottom:-12px;width:2px;background:var(--line)}
@@ -195,7 +196,14 @@ function switchView(){
   const fomc=(S.fomc||[]).map((f,i)=>`<span class="chip num ${fn>=0&&i<fn?"past":i===fn?"nx":""}">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
   const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
      <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
-  $("#v").innerHTML=`<h2>FST</h2><div class="stps">${steps}</div>
+  // 이번 주 볼 것: 7일 안에 돌아오는 결정 리뷰, 알리미가 감지만 한 FST 소식, 다음 금리 회의 (있는 것만)
+  const td2=D.today||new Date().toISOString().slice(0,10),wk=new Date(new Date(td2).getTime()+7*864e5).toISOString().slice(0,10);const ago=new Date(new Date(td2).getTime()-7*864e5).toISOString().slice(0,10);
+  const due=[];(D.decisions||[]).forEach(x=>[30,90].forEach(h=>{if(x["r"+h])return;const d=new Date(x.date);d.setDate(d.getDate()+h);const ds=d.toISOString().slice(0,10);if(ds<=wk&&ds>=ago)due.push([ds,`${esc(x.side)} ${esc(x.ticker)} ${h}D`])}));
+  const hints=S.steps.filter(s=>s.state!=="done"&&s.hint).map(s=>[s.hint.date,`${esc(s.title)} <span class="muted">미확인</span>`]);
+  const nf=(S.fomc||[]).find(f=>f.d>=td2);if(nf&&nf.d<=wk)hints.push([nf.d,`FOMC${nf.sep?" ★":""}`]);
+  const wkl=[...due,...hints].sort((a,b)=>a[0]<b[0]?-1:1);
+  const week=wkl.length?`<div class="card wk"><b>This week</b>${wkl.map(([d,t])=>`<div class="hd small"><span>${t}</span><span class="num muted">${esc(md(d))}</span></div>`).join("")}</div>`:"";
+  $("#v").innerHTML=`${week}<h2>FST</h2><div class="stps">${steps}</div>
    <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
    <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
    <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
@@ -222,7 +230,7 @@ function rulesView(){
       <label>Detail<textarea name="detail" maxlength="300">${esc(r.detail)}</textarea></label>
       ${r.param!=null?`<label>Limit (${esc(r.unit||"")})<input name="param" type="number" min="1" max="100" value="${esc(r.param)}"></label>`:""}
       <div class="hd"><button class="pri">Save</button><button type="button" class="link" data-cancel>Cancel</button></div></form></div>`;
-    const dot=r.auto?`<span class="dot" style="background:${x.ok?"var(--up)":"var(--down)"}"></span>`:"";
+    const dot=r.auto?`<span class="dot" style="background:${x.ok===undefined?"var(--line)":x.ok?"var(--up)":"var(--down)"}"></span>`:"";
     return `<div class="card"><b>${dot}${i+1}. ${esc(r.title)}</b>${r.detail?`<div class="small muted">${esc(r.detail)}</div>`:""}
       <div class="hd w"><button class="link" data-edit="${esc(r.id)}">Edit</button></div></div>`;
   }).join("");
@@ -244,13 +252,13 @@ function resChip(x,h){
   const r=x["r"+h];
   if(r)return `<span class="chip num ${r.chg>=0?"ok":"bad"}">${h}D ${pct(r.chg)}</span>`;
   const due=new Date(x.date);due.setDate(due.getDate()+h);
-  return `<span class="chip muted">${h}D · ${due.toISOString().slice(0,10)}</span>`;
+  return `<span class="chip muted num">${h}D · ${due.toISOString().slice(5,10).replace("-",".")}</span>`;
 }
 function dayBar(x){const td=D.today||new Date().toISOString().slice(0,10),n=Math.max(0,Math.round((new Date(td)-new Date(x.date))/864e5));
   return `<div class="rvb"><i style="width:${Math.min(100,n/90*100)}%"></i><span style="left:33.3%"></span><span style="left:calc(100% - 2px)"></span></div><div class="small muted num">Day ${n} / 90</div>`}
 function decView(){
   const today=D.today;
-  const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date)}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
+  const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date.replaceAll("-","."))}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
     ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
     <div class="small"><span class="muted">Wrong if</span> ${x.wrong_if?esc(x.wrong_if):`<span class="muted">아직 안 정함</span>`}</div>
     <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>${dayBar(x)}
@@ -280,7 +288,7 @@ function decView(){
 /* 새 결정을 적기 전에: 규칙 상태 + 관련 Lessons (티커가 나오는 카드, 없으면 규칙을 어긴 실수 카드) */
 function preCheck(t){
   const st=(D.stats&&D.stats.status)||{},q=t.trim().toLowerCase();
-  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small">${r.auto?`<span class="dot" style="background:${x.ok?"var(--up)":"var(--down)"}"></span>`:`<span class="dot" style="background:var(--line)"></span>`}${esc(r.title)}</div>`}).join("");
+  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small">${r.auto?`<span class="dot" style="background:${x.ok===undefined?"var(--line)":x.ok?"var(--up)":"var(--down)"}"></span>`:`<span class="dot" style="background:var(--line)"></span>`}${esc(r.title)}</div>`}).join("");
   const hit=c=>q&&[c.title,c.result,c.lesson,JSON.stringify(c.facts||"")].join(" ").toLowerCase().includes(q);
   let ls=D.lessons.filter(hit);
   if(!ls.length){const bad=new Set(D.rules.filter(r=>r.auto&&!(st[r.id]||{}).ok).map(r=>r.id));
