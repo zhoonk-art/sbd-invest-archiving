@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.26';
+  const PAGE='v261229.27';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
