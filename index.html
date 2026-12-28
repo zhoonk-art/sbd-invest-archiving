@@ -197,7 +197,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.15';
+  const PAGE='v261229.18';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -589,6 +589,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     document.querySelectorAll('.tabs button[data-g]').forEach(b=>b.classList.toggle('nwd',GR[b.dataset.g].some(x=>nw[x[0]])));
     try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
   const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
+  {const f=$('fFold');try{f.open=localStorage.getItem('fOpen')==='1'}catch(e){}f.addEventListener('toggle',()=>{try{localStorage.setItem('fOpen',f.open?'1':'0')}catch(e){}})}
   try{const v=localStorage.getItem('rng');if(v!=null&&['0.25','1','0'].includes(v))range=+v}catch(e){}
   const rgSync=()=>document.querySelectorAll('#rgs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===range?'true':'false'));rgSync();
   document.querySelectorAll('#rgs button').forEach(b=>b.addEventListener('click',()=>{
