@@ -186,7 +186,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.2';
+  const PAGE='v261229.4';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -581,10 +581,15 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'||s==='vs'))tab=s}catch(e){}
   render();
 
+  // 마지막으로 받은 자료를 이 기기에 두고 먼저 그린 뒤 새 자료로 바꿈 (빠르게 열기, 끊겨도 보임)
   async function load(){
     let J;
     try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);J=await r.json()}
-    catch(e){failed='Load failed';render();return}
+    catch(e){if(thl){if(!$('upd').querySelector('.off'))$('upd').insertAdjacentHTML('beforeend',' · <span class="down off">Offline</span>')}else{failed='Load failed';render()}return}
+    try{localStorage.setItem('dj',JSON.stringify(J))}catch(e){}
+    apply(J,false);
+  }
+  function apply(J,cached){
     const C=k=>(J.collections&&J.collections[k])||[];
     Object.keys(TABS).forEach(k=>{data[k]=C(TABS[k].col).filter(r=>r&&r.date&&r.holdings!=null).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.period_end?1:0)-(b.period_end?1:0))});
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
@@ -594,9 +599,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     if(J.updated_at){$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
       if((J.fails||[]).length)$('upd').innerHTML+=` · <span class="down">Failed: ${esc(J.fails.join(', '))}</span>`;
       $('upd').classList.toggle('down',Date.now()-new Date(J.updated_at)>80*36e5)}  // 토 07:20→화 07:20 = 72시간, 그보다 오래면 갱신이 멈춘 것
-    if(J.page&&J.page!==PAGE&&!location.search.includes('v='+J.page)){location.replace(location.pathname+'?v='+J.page);return}
-    render();
+    if(!cached&&J.page&&J.page!==PAGE&&!location.search.includes('v='+J.page)){location.replace(location.pathname+'?v='+J.page);return}
+    const y=scrollY;render();if(!cached)scrollTo(0,y);
   }
+  try{const c=localStorage.getItem('dj');if(c)apply(JSON.parse(c),true)}catch(e){}
   load();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
