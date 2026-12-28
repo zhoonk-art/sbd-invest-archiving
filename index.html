@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.25';
+  const PAGE='v261229.26';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -289,7 +289,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function axisUsd(v){return '$'+(v>=1e3?(+(v/1e3).toFixed(1))+'K':Math.round(v))}
 
   function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d?` <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}</span>`:'')}
-  function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtUsd(r.avg_cost)}</span>`+(d!=null?` <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
+  function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtUsd(r.avg_cost)}</span>`+(d&&Math.round(d)?` <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
 
   function ledger(){
     const list=rows.slice().reverse().slice(0,shown);
