@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.32';
+  const PAGE='v261228.34';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -480,6 +480,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
     thl=C('thiel').filter(d=>d&&d.kind&&d.filed);
     if(J.updated_at){$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
+      if((J.fails||[]).length)$('upd').innerHTML+=` · <span class="down">Failed: ${esc(J.fails.join(', '))}</span>`;
       $('upd').classList.toggle('down',Date.now()-new Date(J.updated_at)>80*36e5)}  // 토 07:20→화 07:20 = 72시간, 그보다 오래면 갱신이 멈춘 것
     if(J.page&&J.page!==PAGE&&!location.search.includes('v='+J.page)){location.replace(location.pathname+'?v='+J.page);return}
     render();
