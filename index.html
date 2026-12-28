@@ -42,7 +42,7 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .ranges{display:flex;gap:6px;flex-wrap:wrap}
 .ranges button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .tabs button{font:inherit;font-weight:500;font-size:14px;padding:10px 4px;white-space:nowrap;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .tabs button:focus-visible{outline:2px solid var(--btc);outline-offset:-3px}
@@ -87,8 +87,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-mstr" data-t="mstr" aria-selected="true">MSTR</button>
     <button type="button" role="tab" id="tab-bmnr" data-t="bmnr" aria-selected="false">BMNR</button>
-    <button type="button" role="tab" id="tab-pf" data-t="pf" aria-selected="false">포트폴리오</button>
-    <button type="button" role="tab" id="tab-thl" data-t="thl" aria-selected="false">0 To 1</button>
+    <button type="button" role="tab" id="tab-thl" data-t="thl" aria-selected="false">zeroto1</button>
   </div>
 
   <div id="coin">
@@ -126,21 +125,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <p class="note" id="foot"></p>
   </div>
 
-  <div id="pf" hidden>
-    <div class="tiles" id="pTiles"></div>
-    <div class="pfbar" id="pBar"></div>
-    <div class="ledger" id="pList"></div>
-  </div>
-
   <div id="thl" hidden>
     <div class="chips" id="tChips" role="group" aria-label="공시 종류"></div>
-    <div class="tiles" id="tTiles"></div>
-    <section>
-      <h2 id="tH2"></h2>
-      <p class="note" id="tNote"></p>
-      <div class="ledger" id="tList"></div>
-    </section>
-    <p class="note">출처: SEC EDGAR. Peter Thiel 본인과, 공시에 Thiel이 보고자로 이름을 올린 Founders Fund, Mithril, Rivendell 계열 법인의 제출 서류입니다. 비상장 회사에 넣은 엔젤 투자나 벤처 투자는 공시 의무가 없어서 여기에 나오지 않습니다. 투자한 회사가 상장한 뒤 지분이 5%를 넘을 때(지분 공시), Thiel이 그 회사의 임원이나 이사일 때(내부자 거래), 펀드가 새로 돈을 모을 때(펀드 모집)만 기록이 생깁니다. 지분이 5% 아래로 내려가면 그 뒤 변동은 더 공시되지 않습니다.</p>
+    <div class="ledger" id="tList"></div>
   </div>
 </main>
 
@@ -257,85 +244,51 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const m=$('more'); if(m)m.onclick=()=>{shown+=40;ledger()};
   }
 
-  // ---- 포트폴리오 ----
-  let pf=null;
   const fmtBig=n=>n>=1e9?'$'+(n/1e9).toFixed(2)+'B':'$'+(n/1e6).toFixed(1)+'M';
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const GC={'포워드':'var(--btc)','미드필더':'var(--eth)','디팬더':'var(--cost)','벤치':'var(--muted)'};
-  const won=n=>{const a=Math.abs(n);return (a>=1e8?(a/1e8).toFixed(2)+'억':Math.round(a/1e4).toLocaleString('en-US')+'만')+'원'};
-  const rp=(r,d)=>r==null?'—':`<span class="num ${cls(r)}">${sign(r)}${Math.abs(r*100).toFixed(d==null?1:d)}%</span>`;
-  const pxs=(v,c)=>v==null?'—':(c==='USD'?'$'+(+v).toFixed(2):fmtInt(v)+'원');
-  function renderPF(){
-    if(!pf||!pf.groups){$('pTiles').innerHTML='<div class="tile wide"><div class="state">'+(pf===null&&!failed?'기록을 불러오는 중입니다…':(failed||'장부가 없습니다.'))+'</div></div>';$('pBar').innerHTML='';$('pList').innerHTML='';return}
-    const A=pf.amounts;
-    const meta=[pf.start?krDate(pf.start)+' 시작':'',pf.price_date?krDate(pf.price_date)+' 종가':'',pf.fx?'USD/KRW <span class="num">'+(+pf.fx).toFixed(1)+'</span>':''].filter(Boolean).join(' · ');
-    $('pTiles').innerHTML=A
-      ?`<div class="tile wide"><div class="k">평가액</div><div class="v num">${won(pf.v)}</div><div class="d">${rp(pf.ret,2)} · <span class="num ${cls(pf.v-pf.cost)}">${sign(pf.v-pf.cost)}${won(pf.v-pf.cost)}</span></div><div class="d">${meta}</div></div>`
-      :`<div class="tile wide"><div class="k">수익률</div><div class="v">${rp(pf.ret,2)}</div><div class="d">${meta}</div></div>`;
-    $('pBar').innerHTML=pf.groups.filter(G=>G.w>0).map(G=>`<i style="flex:${G.w};background:${GC[G.g]||'var(--line)'}"></i>`).join('');
-    $('pList').innerHTML=pf.groups.map(G=>{
-      const solo=G.items.length===1&&!G.items[0].cur, it0=G.items[0]||{};
-      const head=`<div class="pos"><div class="tk"><i class="gi" style="background:${GC[G.g]||'var(--line)'}"></i>${esc(G.g)}</div><div class="r num">${(G.w*100).toFixed(1)}%</div>
-        <div class="nm">${A?'<span class="num">'+won(G.v)+'</span>':''}${solo?(A?' · ':'')+esc(it0.n)+(it0.upd?' · '+krDate(it0.upd):''):''}</div><div class="s r">${rp(G.ret)}</div></div>`;
-      if(solo)return head;
-      return head+G.items.map(it=>`<div class="pos sub"><div><span class="tk">${esc(it.t||it.n)}</span></div><div class="r">${rp(it.ret)}</div>
-        <div class="nm"><span class="num">${pxs(it.price,it.cur)}</span>${it.buy!=null?' · 매입 <span class="num">'+pxs(it.buy,it.cur)+'</span>':''}${A&&it.q?' · <span class="num">'+fmtInt(it.q)+'</span>주':''}</div><div class="s r num">${A&&it.v!=null?won(it.v):''}</div></div>`).join('');
-    }).join('');
-  }
 
-  // ---- Thiel ----
+  // ---- zeroto1 (Thiel SEC filings) ----
   let thl=null, tSel='stake', tShown=30;const tOpen={};
-  const TK={stake:'지분 공시',insider:'내부자 거래',formd:'펀드 모집'};
-  const CODE={S:['매도','cut'],P:['매수','add'],C:['전환',''],A:['부여',''],M:['행사',''],G:['증여',''],F:['세금 납부','']};
+  const TK={stake:'13D/G',insider:'Form 4',formd:'Form D'};
+  const CODE={S:['Sell','cut'],P:['Buy','add'],C:['Convert',''],A:['Grant',''],M:['Exercise',''],G:['Gift',''],F:['Tax','']};
   const lnk=(u,x)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`:x;
   const pct=v=>v==null||v===''?'':(+v).toFixed(1)+'%';
+  const sh=v=>v!=null?fmtInt(v)+' sh':'';
   function renderT(){
     $('tChips').innerHTML=Object.keys(TK).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===tSel}">${TK[k]}</button>`).join('');
     $('tChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{tSel=b.dataset.k;tShown=30;renderT()});
-    $('tTiles').innerHTML='';$('tList').innerHTML='';$('tNote').textContent='';$('tH2').textContent=TK[tSel];
-    if(!thl||!thl.length){$('tTiles').innerHTML='<div class="tile wide"><div class="state">'+(thl===null?(failed||'기록을 불러오는 중입니다…'):'기록을 모으는 중입니다.')+'</div></div>';return}
+    $('tList').innerHTML='';
+    if(!thl||!thl.length){$('tList').innerHTML='<div class="state">'+(thl===null?(failed||'…'):'—')+'</div>';return}
     const sk=d=>(tSel==='insider'&&d.tx_date)||d.filed;const rs=thl.filter(d=>d.kind===tSel).sort((a,b)=>sk(a)<sk(b)?1:sk(a)>sk(b)?-1:0);
-    if(!rs.length){$('tList').innerHTML='<div class="state">아직 기록이 없습니다.</div>';return}
+    if(!rs.length){$('tList').innerHTML='<div class="state">—</div>';return}
     let html='';
     if(tSel==='stake'){
       const subs={};rs.forEach(r=>{const k=r.ticker||r.subject;(subs[k]=subs[k]||[]).push(r)});
-      const live=Object.keys(subs).filter(k=>+subs[k][0].percent>=5);
-      $('tTiles').innerHTML=`<div class="tile"><div class="k">공시 건수</div><div class="v num">${rs.length}</div><div class="d">${krDate(rs[rs.length-1].filed)}부터</div></div>
-        <div class="tile"><div class="k">회사 수</div><div class="v num">${Object.keys(subs).length}</div><div class="d">마지막 공시에서 5% 이상 <span class="num">${live.length}</span>곳</div></div>`;
       const frow=r=>{
         const g=subs[r.ticker||r.subject], o=g[g.indexOf(r)+1];let tag='';
-        if(!o)tag='<span class="tag new">첫 공시</span>';
+        if(!o)tag='<span class="tag new">New</span>';
         else if(o.shares&&r.shares!=null&&Math.abs(r.shares-o.shares)/o.shares>=0.0005){const c=(r.shares-o.shares)/o.shares*100;tag=`<span class="tag ${c>0?'add':'cut'}">${c>0?'+':'−'}${Math.abs(c).toFixed(Math.abs(c)<10?1:0)}%</span>`}
         return `<div class="pos sub"><div>${lnk(r.url,krDate(r.filed))}<span class="tag">${esc(r.form)}</span>${tag}</div><div class="r num">${pct(r.percent)}</div>
-          <div class="nm">${r.shares!=null?fmtInt(r.shares)+'주':''}${r.event_date?' · 기준일 '+krDate(r.event_date):''}</div><div></div>
-          <div class="nm" style="grid-column:1/-1">${esc(r.filer||'')}</div></div>`};
+          <div class="nm">${sh(r.shares)}</div><div></div></div>`};
       const PX=(goals.thl_px&&goals.thl_px.px)||{};
       const val=k=>{const r=subs[k][0],x=PX[k];return x&&x.p&&r.shares?r.shares*x.p:null};
-      const corow=k=>{const g=subs[k],r=g[0],x=PX[k],v=val(k),zero=+r.percent===0;
-        return `<details class="co" data-k="${esc(k)}" ${tOpen[k]?'open':''}><summary class="pos"><div><span class="tk">${esc(k)}</span>${zero?'<span class="tag out">전량 정리</span>':''}</div><div class="r num">${zero?'':v!=null?'약 '+fmtBig(v):'금액 미상'}<span class="chev">›</span></div>
-          <div class="nm">${r.shares?fmtInt(r.shares)+'주'+(r.ticker?' · ':''):''}${r.ticker?esc(r.subject):''}</div><div class="s r num">${zero?'':pct(r.percent)}</div>
-          <div class="nm" style="grid-column:1/-1;white-space:normal">최신 공시 ${krDate(r.filed)} · 공시 ${g.length}건${!zero&&v!=null?` · 주가 $${x.p} (${krDate(x.d)})`:''}${!zero&&v==null&&x&&x.why?' · '+esc(x.why):''}</div></summary>${g.map(frow).join('')}</details>`};
+      const corow=k=>{const g=subs[k],r=g[0],v=val(k),zero=+r.percent===0;
+        return `<details class="co" data-k="${esc(k)}" ${tOpen[k]?'open':''}><summary class="pos"><div><span class="tk">${esc(k)}</span>${zero?'<span class="tag out">Exited</span>':''}</div><div class="r num">${zero||v==null?'':'$'+fM(v)}<span class="chev">›</span></div>
+          <div class="nm">${r.ticker?esc(r.subject):''}</div><div class="s r num">${zero?'':pct(r.percent)}</div>
+          <div class="nm" style="grid-column:1/-1">${krDate(r.filed)}</div></summary>${g.map(frow).join('')}</details>`};
       const ks=Object.keys(subs), held=ks.filter(k=>+subs[k][0].percent>0), gone=ks.filter(k=>!(+subs[k][0].percent>0));
       held.sort((a,b)=>{const x=val(a),y=val(b);if(x!=null&&y!=null)return y-x;if(x!=null)return -1;if(y!=null)return 1;return subs[b][0].percent-subs[a][0].percent});
       gone.sort((a,b)=>subs[a][0].filed<subs[b][0].filed?1:-1);
-      html=held.map(corow).join('')+(gone.length?`<div class="sep">전량 정리한 회사 ${gone.length}곳</div>`+gone.map(corow).join(''):'');
+      html=held.map(corow).join('')+(gone.length?`<div class="sep">Exited</div>`+gone.map(corow).join(''):'');
     }else if(tSel==='insider'){
-      const sold=rs.filter(r=>r.code==='S');const amt=sold.reduce((s,r)=>s+(r.shares||0)*(r.price||0),0);
-      $('tTiles').innerHTML=`<div class="tile"><div class="k">거래 기록</div><div class="v num">${rs.length}</div><div class="d">${krDate(rs[rs.length-1].filed)}부터</div></div>
-        <div class="tile"><div class="k">매도 합계 (기록 전체)</div><div class="v num">${fmtBig(amt)}</div><div class="d"><span class="num">${fmtInt(sold.reduce((s,r)=>s+(r.shares||0),0))}</span>주</div></div>`;
-      $('tNote').textContent='2023년 이후 Form 3·4·5입니다. 가격은 그날 여러 건의 가중 평균이고, 거래 뒤 보유는 그 거래를 한 명의 하나의 잔량이라 Thiel 전체 보유량이 아닙니다.';
-      html=rs.slice(0,tShown).map(r=>{const c=r.code?(CODE[r.code]||[r.code,'']):[r.form==='3'?'최초 신고':'Form '+r.form,''];const a=(r.shares||0)*(r.price||0);
-        return `<div class="pos"><div><span class="tk">${esc(r.ticker||r.issuer)}</span><span class="tag ${c[1]}">${esc(c[0])}</span></div><div class="r num">${r.shares!=null?fmtInt(r.shares)+'주':''}</div>
-          <div class="nm">${lnk(r.url,krDate(r.tx_date||r.filed))}${r.price?' · 평균 $'+(+r.price).toFixed(2):''}${r.ownership?' · '+(r.ownership==='I'?'간접 보유':r.ownership==='D'?'직접 보유':'직접·간접 보유'):''}</div><div class="s r num">${a?fmtBig(a):''}</div>
-          ${r.owned_after!=null?`<div class="nm" style="grid-column:1/-1">거래 뒤 그 명의 보유 ${fmtInt(r.owned_after)}주${r.reporting_owner?' · '+esc(r.reporting_owner):''}</div>`:''}</div>`}).join('');
+      html=rs.slice(0,tShown).map(r=>{const c=r.code?(CODE[r.code]||[r.code,'']):['Form '+r.form,''];const a=(r.shares||0)*(r.price||0);
+        return `<div class="pos"><div><span class="tk">${esc(r.ticker||r.issuer)}</span><span class="tag ${c[1]}">${esc(c[0])}</span></div><div class="r num">${sh(r.shares)}</div>
+          <div class="nm">${lnk(r.url,krDate(r.tx_date||r.filed))}${r.price?' · $'+(+r.price).toFixed(2):''}</div><div class="s r num">${a?'$'+fM(a):''}</div></div>`}).join('');
     }else{
-      $('tTiles').innerHTML=`<div class="tile"><div class="k">신고 건수</div><div class="v num">${rs.length}</div><div class="d">${krDate(rs[rs.length-1].filed)}부터</div></div>
-        <div class="tile"><div class="k">가장 최근</div><div class="v num">${rs[0].sold?fmtBig(rs[0].sold):'—'}</div><div class="d">${esc(rs[0].entity||'')}</div></div>`;
-      $('tNote').textContent='Founders Fund 계열 펀드가 투자자에게서 돈을 모을 때 내는 Form D입니다. 오른쪽 금액은 그 신고 시점까지 모은 금액입니다. 어디에 투자했는지는 나오지 않습니다.';
-      html=rs.slice(0,tShown).map(r=>`<div class="pos"><div><span class="tk">${esc(r.entity||'')}</span><span class="tag">${esc(r.form||'D')}</span></div><div class="r num">${r.sold?fmtBig(r.sold):r.sold===0?'모집 전':''}</div>
-          <div class="nm">${lnk(r.url,krDate(r.filed))}</div><div class="s r num">${r.offering?'목표 '+fmtBig(r.offering):''}</div></div>`).join('');
+      html=rs.slice(0,tShown).map(r=>`<div class="pos"><div><span class="tk">${esc(r.entity||'')}</span></div><div class="r num">${r.sold?'$'+fM(r.sold):''}</div>
+          <div class="nm">${lnk(r.url,krDate(r.filed))}</div><div></div></div>`).join('');
     }
-    if(tSel!=='stake'&&rs.length>tShown)html+='<button type="button" class="more" id="tMore">이전 기록 더 보기</button>';
+    if(tSel!=='stake'&&rs.length>tShown)html+='<button type="button" class="more" id="tMore">More</button>';
     $('tList').innerHTML=html;$('tList').querySelectorAll('details.co').forEach(d=>d.addEventListener('toggle',()=>{tOpen[d.dataset.k]=d.open}));const m=$('tMore');if(m)m.onclick=()=>{tShown+=40;renderT()};
   }
 
@@ -453,8 +406,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   function render(){
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
-    $('coin').hidden=tab==='pf'||tab==='thl';$('pf').hidden=tab!=='pf';$('thl').hidden=tab!=='thl';
-    if(tab==='pf'){renderPF();return}
+    $('coin').hidden=tab==='thl';$('thl').hidden=tab!=='thl';
     if(tab==='thl'){renderT();return}
     const T=TABS[tab]; U=T.unit; rows=data[tab]||[];
     $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('foot').textContent=T.foot; $('hI').style.background=T.color;
@@ -475,7 +427,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     range=+b.dataset.r;document.querySelectorAll('.ranges button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render()}));
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
     tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render()}));
-  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='pf'||s==='thl'))tab=s}catch(e){}
+  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'))tab=s}catch(e){}
   render();
 
   async function load(){
@@ -484,7 +436,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     catch(e){failed='기록을 읽지 못했습니다 ('+(e&&e.message||'오류')+').';render();return}
     const C=k=>(J.collections&&J.collections[k])||[];
     Object.keys(TABS).forEach(k=>{data[k]=C(TABS[k].col).filter(r=>r&&r.date&&r.holdings!=null).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.period_end?1:0)-(b.period_end?1:0))});
-    pf=J.portfolio||false;
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
     mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
