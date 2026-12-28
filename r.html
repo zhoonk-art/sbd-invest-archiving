@@ -166,9 +166,9 @@ function render(){
 /* ---------------- Rules */
 function rulesView(){
   const s=D.stats,st=s.status||{},v=s.viol||{};
-  const tiles=s.empty?"":`<div class="tiles">
+  const tiles=s.empty?"":`<div class="tiles" style="grid-template-columns:1fr">
    <div class="tile"><div class="k">Top position</div><div class="v num">${esc(s.holdings[0]?.name||"–")} ${Math.round(s.top_weight)}%</div></div>
-   <div class="tile"><div class="k">Cash</div><div class="v num ${s.cash<0?"bad":""}">${won(s.cash)}</div></div>
+
 </div>`;
   const cards=D.rules.map(r=>{
     const x=st[r.id]||{},vl=v[r.id]||[],ed=editing===r.id;
