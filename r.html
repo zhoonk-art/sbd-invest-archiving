@@ -35,8 +35,8 @@ h2{font-size:15px;font-weight:600;margin:0}
 .msg.me .bub{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .agree{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
 .tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:18px;font-weight:500;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
-.tabs button{font:inherit;font-weight:500;padding:10px 4px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs button{font:inherit;font-size:13px;font-weight:500;padding:10px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
 button.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -175,12 +175,12 @@ function render(){
 function switchView(){
   const S=D.switch;if(!S){$("#v").innerHTML=`<p class="note">–</p>`;return}
   const md=d=>d?d.slice(5).replace("-","."):"";
+  const nx=S.steps.findIndex(s=>s.state!=="done");
   const steps=S.steps.map((s,i)=>`<div class="card"><div class="hd"><b class="${s.state==="done"?"ok":"muted"}"><span class="dot" style="${s.state==="done"?"":"background:var(--line)"}"></span><span style="color:var(--fg)">${"①②③"[i]} ${esc(s.title)}</span></b>
      <span class="small ${s.state==="done"?"ok":"muted"}">${s.state==="done"?(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">확인됨 ${esc(md(s.date))}</a>`:`확인됨 ${esc(md(s.date))}`):"대기"}</span></div>
      ${s.state!=="done"&&s.hint?`<div class="small muted">알리미 감지 ${esc(md(s.hint.date))} · 미확인</div>`:""}
-     <form class="st w" data-id="${esc(s.id)}">${s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}</form></div>`).join("");
-  const r=S.rates||{},c=S.coins||{};
-  const coin=(k,n)=>{const x=c[k];return `<div class="tile"><div class="k">${n}</div><div class="v num">${x?"$"+Number(x.price).toFixed(2):"–"}</div><div class="small muted num">${x&&x.mnav!=null?"EV mNAV "+Number(x.mnav).toFixed(2):""}</div></div>`};
+     ${s.state!=="done"&&i!==nx?"":`<form class="st w" data-id="${esc(s.id)}">`}${s.state!=="done"&&i!==nx?"":s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}${s.state!=="done"&&i!==nx?"":"</form>"}</div>`).join("");
+  const r=S.rates||{};
   const fomc=(S.fomc||[]).map(f=>`<span class="chip num">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
   const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
      <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
