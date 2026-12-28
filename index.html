@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.27';
+  const PAGE='v261228.29';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -354,15 +354,15 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     setLV(t,'lvE',`EV mNAV <span class="num ${m<1?'down':''}">${m.toFixed(2)}x</span>`)}
   const jget=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
   async function live(){
-    if(tab==='vs'){await Promise.all(['mstr','bmnr'].map(liveFor));if(tab==='vs')fillVS();return}
+    if(tab==='vs'){await Promise.all(['mstr','bmnr'].map(t=>liveFor(t,1)));if(tab==='vs')fillVS();return}
     if(!$('lvU')||!LQ[tab])return;
     return liveFor(tab)}
-  async function liveFor(t){
+  async function liveFor(t,noKrw){
     const {c,s:sym}=LQ[t];
     try{const j=await jget(`https://api.coinbase.com/v2/prices/${c}-USD/spot`);LP[t]=+j.data.amount;setLV(t,'lvU',fmtUsd(LP[t]))}
     catch(e){try{const j=await jget(`https://api.binance.com/api/v3/ticker/price?symbol=${c}USDT`);LP[t]=+j.price;setLV(t,'lvU',fmtUsd(LP[t]))}catch(e){}}
     if(t===tab)fillPct();
-    try{const j=await jget(`https://api.upbit.com/v1/ticker?markets=KRW-${c}`);setLV(t,'lvK','₩'+fmtInt(j[0].trade_price))}
+    if(!noKrw)try{const j=await jget(`https://api.upbit.com/v1/ticker?markets=KRW-${c}`);setLV(t,'lvK','₩'+fmtInt(j[0].trade_price))}
     catch(e){try{const j=await jget(`https://api.bithumb.com/public/ticker/${c}_KRW`);setLV(t,'lvK','₩'+fmtInt(+j.data.closing_price))}catch(e){}}
     try{const j=await jget('https://scanner.tradingview.com/america/scan',{method:'POST',body:JSON.stringify({symbols:{tickers:[sym]},columns:['close','premarket_close','postmarket_close']})});
       const [cl,pre,post]=j.data[0].d;
