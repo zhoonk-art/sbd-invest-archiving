@@ -91,7 +91,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .kx{padding:0}.kx .k{font-size:12px;color:var(--muted)}.kx .kr{padding:12px 14px}.kx .kr+.kr{border-top:1px solid var(--line)}
 .kx .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kx .kv{font-size:19px;font-weight:500;white-space:nowrap}
 .kx .kc{display:flex;gap:12px;font-size:13px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.kx .kc b{font-weight:500}
-.kx .trk{margin-top:10px}
+.kx .trk{margin-top:10px}.kx .kc.g3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;font-size:12.5px}
 .fold{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px;font-weight:600;font-size:15px;cursor:pointer}
 .fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"+";color:var(--muted);font-weight:400;margin-left:8px}
@@ -197,7 +197,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.19';
+  const PAGE='v261229.20';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -466,12 +466,14 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   let ps={mstr:[],bmnr:[]};
   const TK2={mstr:'MSTR',bmnr:'BMNR'};
   function psTiles(){
-    const el=$('ps'), h=(ps[tab]||[]).filter(r=>r.holdings&&r.shares);
+    const el=$('ps');let h=(ps[tab]||[]).filter(r=>r.holdings&&r.shares);
     const c=h.slice().reverse().find(r=>r.mnav!=null);
     if(!c){el.hidden=true;el.innerHTML='';return}
     el.hidden=false;
     const per=r=>r.holdings/r.shares, cps=per(c), f6=v=>v>=0.01?v.toFixed(4):v.toFixed(6);
     let sp='';
+    // 선: 공시마다 보유 코인 ÷ 그날 주식 수 (주식 수는 공시 사이 선형). 기간 버튼을 따름
+    {const cut=range?+toD(c.date)-range*365*864e5:0,hh=(data[tab]||[]).filter(r=>+toD(r.date)>=cut).map(r=>({date:r.date,holdings:r.holdings,shares:shAt(r.date)})).filter(r=>r.shares);if(hh.length>=3)h=hh}
     if(h.length>=3){const W=300,H=44,xs=h.map(r=>+toD(r.date)),ys=h.map(per),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys);
       const X=t=>4+(t-x0)/((x1-x0)||1)*(W-8),Y=v=>4+(1-(v-lo)/((hi-lo)||1))*(H-8);
       sp=`<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${U} / share"><path d="M${h.map(r=>X(+toD(r.date)).toFixed(1)+','+Y(per(r)).toFixed(1)).join(' L')}" fill="none" stroke="${TABS[tab].color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`}
@@ -501,7 +503,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
         <div class="kh"><span class="kv num">${f6(cps)}</span><span class="k num">${sats}</span></div><div class="kc num">${ch(91)}${ch(365)}</div>${sp}</div>
       ${lev!=null?`<div class="kr"><div class="kh"><span class="k">Debt + Pref / ${U}</span><span class="kv num">${(lev*100).toFixed(0)}%</span></div>
         <div class="trk"><i style="left:0;width:${Math.min(100,lev*100)}%;background:var(--fg);opacity:.6"></i></div>
-        <div class="kc num"><span>Debt <b>${c.debt?fmtBig(c.debt):"$0"}</b></span><span>Pref <b>${c.pref?fmtBig(c.pref):"$0"}</b></span><span>Cash <b>${cash?fmtBig(cash):"$0"}</b></span></div></div>`:''}
+        <div class="kc g3 num"><span>Debt <b>${c.debt?fmtBig(c.debt):"$0"}</b></span><span>Pref <b>${c.pref?fmtBig(c.pref):"$0"}</b></span><span>Cash <b>${cash?fmtBig(cash):"$0"}</b></span></div></div>`:''}
       <div class="kr"><div class="kh"><span class="k">Bought</span><span class="k num">${krDate(L.date)}</span></div>
         <div class="kc num" style="font-size:15px"><span>30D <b class="${cls(b30)}">${b30!=null?sign(b30)+fmtInt(Math.abs(b30)):'—'}</b></span><span>3M <b class="${cls(b90)}">${b90!=null?sign(b90)+fmtInt(Math.abs(b90)):'—'}</b></span><span class="k">${U}</span></div></div>`;
   }
