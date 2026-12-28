@@ -35,7 +35,7 @@ section h2{font-size:15px;font-weight:600;margin:0 0 2px;display:flex;align-item
 section h2 i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .chartwrap{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px 4px;margin-top:8px;position:relative}
 svg{display:block;width:100%;height:auto;touch-action:pan-y}
-svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:11.5px}
 .grid line{stroke:var(--line);stroke-width:1}
 .tip{font-size:13px;padding:6px 8px 4px;min-height:44px;color:var(--fg)}
 .tip .muted{color:var(--muted)}
@@ -47,13 +47,13 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .nw{box-shadow:inset 3px 0 0 var(--up)}
 .hd2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ps2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
-.seg button{font:inherit;font-size:13px;border:0;border-radius:0;background:transparent;color:var(--muted);padding:9px 2px;white-space:nowrap;cursor:pointer}
+.seg button{font:inherit;font-size:13.5px;border:0;border-radius:0;background:transparent;color:var(--muted);padding:11px 2px;white-space:nowrap;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .lvg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.lvg>div{min-width:0}.lvg>div+div{border-left:1px solid var(--line);padding-left:10px}
 .lvg .v{font-size:19px}.lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 2s infinite}
 @keyframes lvp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.lvdot{animation:none}}
-.tabs button{font:inherit;font-weight:500;font-size:14px;padding:10px 4px;white-space:nowrap;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button{font:inherit;font-weight:500;font-size:14px;padding:12px 4px;white-space:nowrap;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .tabs button:focus-visible{outline:2px solid var(--btc);outline-offset:-3px}
 .ranges button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -81,9 +81,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .pos .bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}
 .pos .bar i{display:block;height:100%;background:var(--cost);border-radius:2px}
 .sep{padding:8px 14px;font-size:12.5px;color:var(--muted);background:var(--bg);border-top:1px solid var(--line)}details.co{border-top:1px solid var(--line)}details.co:first-child{border-top:0}details.co>summary{list-style:none;cursor:pointer;border-top:0}details.co>summary::-webkit-details-marker{display:none}.chev{display:inline-block;margin-left:8px;color:var(--muted);transition:transform .15s}details.co[open] .chev{transform:rotate(90deg)}.pos.sub{background:var(--bg);padding-left:26px}.goal .bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--eth);border-radius:4px}
-.tag{font-size:11.5px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);margin-left:6px;font-weight:500;white-space:nowrap}
+.tag{font-size:12px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);margin-left:6px;font-weight:500;white-space:nowrap}
 .spark svg{height:56px;margin-top:6px}
-#cM .one{stroke:var(--down);stroke-width:1.5}#cM .one-t{fill:var(--down)}#cM .sd{fill:var(--muted)}
+#cM .one{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:5 4;opacity:.55}#cM .one-t{fill:var(--fg)}#cM .sd{fill:var(--muted)}
 .pfbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pfbar i{display:block;height:100%}
 .vt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.vt:first-child{border-top:0}.vt>div:not(:first-child){text-align:right}.vt .h{font-weight:600}.vt .l{color:var(--muted);font-size:13px}
 .gi{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px}
@@ -109,7 +109,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .qs .col{width:16px;height:54px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column-reverse;background:var(--line);gap:1px}
 .qs .col i{display:block;width:100%}
 .qs .col.nil{background:transparent;border:1px dashed var(--muted)}
-.qs span{font-size:11px;font-family:var(--mono)}
+.qs span{font-size:12px;font-family:var(--mono)}
 .tag.add{color:var(--up);border-color:var(--up)}.tag.cut{color:var(--down);border-color:var(--down)}.tag.out{color:var(--muted)}
 .tl .pos{padding-left:34px}
 .tl .pos::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:2px;background:var(--line)}
@@ -186,7 +186,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.4';
+  const PAGE='v261229.5';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -433,7 +433,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     $('vsT').innerHTML=`<div class="vleg"><span><i class="lg" style="background:var(--btc)"></i>MSTR</span><span><i class="lg" style="background:var(--eth)"></i>BMNR</span></div>`+
       vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock(`EV mNAV ${VL} ago`,R,'ev1','x',r=>X(r.ev1))+
       vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock(`Price ${VL}`,R,'p3','div',r=>P(r.p3))+
-      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+vsBlock(`Coins added ${VL}`,R,'add',null,r=>r.add==null?'—':`<span class="${cls(r.add)}">${sign(r.add)}${fmtInt(Math.abs(r.add))}</span> <span class="muted" style="font-size:11px">${C_[r.t]}</span>`)+
+      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+vsBlock(`Coins added ${VL}`,R,'add',null,r=>r.add==null?'—':`<span class="${cls(r.add)}">${sign(r.add)}${fmtInt(Math.abs(r.add))}</span> <span class="muted" style="font-size:12px">${C_[r.t]}</span>`)+
       vsBlock('Debt + Pref / coin',R,'lev','pct',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     fillVS();live();
     const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
@@ -537,7 +537,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       `<circle id="cMd" r="4" fill="${c}" stroke="var(--surface)" stroke-width="2" cx="${X(+toD(last.date))}" cy="${Y(last.m)}"/>`+
       `<rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="cMh"/>`;
     const tip=$('tM');
-    const show=r=>{tip.innerHTML=`<b>${krDate(r.date)}</b> · <span class="num ${r.m<1?'down':''}">${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?` · 1x <span class="num down">$${(+r.x1).toFixed(2)}</span>`:''}`};
+    const show=r=>{tip.innerHTML=`<b>${krDate(r.date)}</b> · <span class="num ${r.m<1?'down':''}">${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?` · 1x <span class="num">$${(+r.x1).toFixed(2)}</span>`:''}`};
     show(last);
     const hit=$('cMh'),cur=$('cMx'),dot=$('cMd');
     const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W;let bi=0,bd=1e9;data.forEach((r,i)=>{const dd=Math.abs(X(+toD(r.date))-px);if(dd<bd){bd=dd;bi=i}});const r=data[bi],cx=X(+toD(r.date));cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('visibility','visible');dot.setAttribute('cx',cx);dot.setAttribute('cy',Y(r.m));show(r)};
