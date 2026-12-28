@@ -95,15 +95,14 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   <section id="mSec" hidden>
     <h2><i id="mI"></i><span id="mT">Mcap mNAV</span></h2>
-    <p class="note" id="mN"></p>
     <div class="chartwrap"><svg id="cM" viewBox="0 0 360 200" role="img" aria-label="mNAV"></svg><div class="tip" id="tM"></div></div>
   </section>
   <div class="tiles" id="tiles"></div>
 
   <div class="ranges" role="group" aria-label="기간">
-    <button type="button" id="r1" data-r="1">1년</button>
-    <button type="button" id="r2" data-r="2">2년</button>
-    <button type="button" id="r0" data-r="0" aria-pressed="true">전체</button>
+    <button type="button" id="r1" data-r="1">1Y</button>
+    <button type="button" id="r2" data-r="2">2Y</button>
+    <button type="button" id="r0" data-r="0" aria-pressed="true">All</button>
   </div>
 
   <section>
@@ -117,12 +116,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   </section>
 
   <section>
-    <h2>공시 기록</h2>
-    <p class="note">증감은 모두 바로 앞 기록 대비입니다.</p>
+    <h2>Filings</h2>
     <div class="ledger" id="ledger"></div>
   </section>
 
-  <p class="note" id="foot"></p>
   </div>
 
   <div id="thl" hidden>
@@ -134,17 +131,18 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
+  const PAGE='v261228.17';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
-    mstr:{col:'filings',unit:'BTC',color:'var(--btc)',hT:'Bitcoin 보유량',aT:'평균 매입가 (1 BTC당, 수수료 포함)',
+    mstr:{col:'filings',unit:'BTC',color:'var(--btc)',hT:'BTC holdings',aT:'Avg cost',
       sub:'MSTR이 매주 8-K로 공시하는 Bitcoin 보유량과 평균 매입가(평단). 새 공시가 나오면 한 줄씩 쌓입니다.',
       foot:'출처: SEC 8-K 원문과 Strategy 공식 Bitcoin 장부(strategy.com/purchases). 평단과 총 매입액은 8-K에 적힌 값입니다. 평단 옆 * 표시가 있는 몇 건(2020년 등 공시에 평단이 없는 회차)만 회차별 매입액을 더해 보유량으로 나눈 계산값입니다. 날짜는 공시(보고)일입니다.',
-      empty:'아직 쌓인 기록이 없습니다.'},
-    bmnr:{col:'bmnr',unit:'ETH',color:'var(--eth)',hT:'Ethereum 보유량',aT:'평균 매입가 (1 ETH당, 분기 보고서 기준 계산값)',
+      empty:'—'},
+    bmnr:{col:'bmnr',unit:'ETH',color:'var(--eth)',hT:'ETH holdings',aT:'Avg cost',
       sub:'BMNR이 보도자료와 8-K로 공시하는 Ethereum 보유량과 평균 매입가(평단). 새 공시가 나오면 한 줄씩 쌓입니다.',
       foot:'출처: BitMine Immersion Technologies의 SEC 8-K(주간 보도자료)와 10-Q·10-K. BMNR은 주간 공시에 평단을 적지 않습니다. 그래서 평단은 분기·연간 보고서에 적힌 ETH 취득원가를 그 기말 보유량으로 나눈 계산값(*)이고, 분기에 한 번만 나옵니다. 주간 기록의 날짜는 공시일, 기말 보고는 기말일입니다.',
-      empty:'BMNR 기록을 모으는 중입니다. 첫 기록이 들어오면 여기에 그래프가 그려집니다.'}};
+      empty:'—'}};
   const fmtInt=n=>Math.round(n).toLocaleString('en-US');
   const fmtUsd=n=>'$'+Math.round(n).toLocaleString('en-US');
   const fmtB=n=>'$'+(n/1e9).toFixed(2)+'B';
@@ -157,35 +155,28 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function findAgo(list,days){const last=toD(list[list.length-1].date);const t=last-days*864e5;let best=null;for(const r of list){if(toD(r.date)<=t)best=r}return best}
 
   function tiles(){
-    const L=rows[rows.length-1], P=rows[rows.length-2], Y=findAgo(rows,365);
+    const L=rows[rows.length-1], P=rows[rows.length-2];
     const C=rows.slice().reverse().find(r=>r.avg_cost!=null)||L, old=C!==L;
-    const dh=P?L.holdings-P.holdings:0, da=P&&P.avg_cost&&L.avg_cost?L.avg_cost-P.avg_cost:null;
-    const yh=Y?L.holdings-Y.holdings:null, ya=Y&&Y.avg_cost&&L.avg_cost?L.avg_cost-Y.avg_cost:null;
+    const dh=P?L.holdings-P.holdings:0, CP=rows[rows.indexOf(C)-1], da=CP&&CP.avg_cost&&C.avg_cost?C.avg_cost-CP.avg_cost:null;
     $('tiles').innerHTML=`
-      <div class="tile"><div class="k">보유량</div><div class="v num">${fmtInt(L.holdings)}<span style="font-size:12px"> ${U}</span></div>
-        <div class="d">직전 공시 대비 <span class="num ${cls(dh)}">${sign(dh)}${fmtInt(Math.abs(dh))}</span></div>
-        ${yh!=null?`<div class="d">1년 전 대비 <span class="num ${cls(yh)}">${sign(yh)}${fmtInt(Math.abs(yh))}</span></div>`:''}</div>
-      <div class="tile"><div class="k">평단 (1 ${U}당)</div><div class="v num">${C.avg_cost?fmtUsd(C.avg_cost)+(C.avg_src==='calc'?'*':''):'—'}</div>
-        ${old&&C.avg_cost?`<div class="d">${krDate(C.date)} ${C.form||''} 기준</div>`:''}
-        ${da!=null?`<div class="d">직전 공시 대비 <span class="num">${sign(da)}${fmtUsd(Math.abs(da))}</span></div>`:''}
-        ${ya!=null?`<div class="d">1년 전 대비 <span class="num">${sign(ya)}${fmtUsd(Math.abs(ya))}</span>${Y.avg_src==='calc'?'*':''}</div>`:''}</div>
+      <div class="tile"><div class="k">Holdings</div><div class="v num">${fmtInt(L.holdings)}<span style="font-size:12px"> ${U}</span></div>
+        <div class="d num ${cls(dh)}">${sign(dh)}${fmtInt(Math.abs(dh))}</div></div>
+      <div class="tile"><div class="k">Avg cost</div><div class="v num">${C.avg_cost?fmtUsd(C.avg_cost):'—'}</div>
+        <div class="d num">${da!=null?sign(da)+fmtUsd(Math.abs(da)):''}${old&&C.avg_cost?(da!=null?' · ':'')+krDate(C.date)+' '+(C.form||''):''}</div></div>
       <div class="tile wide"><div class="cv">
         <div><div class="k">Cost</div><div class="v num">${C.total_cost?fmtB(C.total_cost):'—'}</div></div>
         <div><div class="k">Value</div><div class="v num cvV" data-h="${C.holdings}" data-c="${C.total_cost||''}">—</div></div>
-        <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div>
-        <div class="d"><span class="num">${fmtInt(C.holdings)}</span> ${U}${old?` · ${krDate(C.date)} ${C.form||''}`:''} · 최신 공시 ${krDate(L.date)} · 기록 ${rows.length}건</div>
-        ${L.eth_price?`<div class="d">최신 공시의 ETH 가격 <span class="num">${fmtUsd(L.eth_price)}</span>${L.total_usd?` · 코인과 현금 합계 <span class="num">${fmtB(L.total_usd)}</span>`:''}</div>`:''}</div>`+goalTile(L);
+        <div><div class="k">P/L</div><div class="v num cvP">—</div><div class="d num cvQ"></div></div></div></div>`+goalTile(L);
   }
 
   let goals={};
   function goalTile(L){
     const g=goals[tab];if(!g||!g.target_pct||!g.supply)return '';
-    const tgt=g.supply*g.target_pct/100, share=L.holdings/g.supply*100, prog=Math.min(100,L.holdings/tgt*100), left=tgt-L.holdings;
-    return `<div class="tile wide goal"><div class="k">${g.title}</div>
-      <div class="v num">${prog.toFixed(1)}%<span style="font-size:12.5px;color:var(--muted);font-weight:400"> 달성 · 현재 공급량의 ${share.toFixed(2)}%</span></div>
+    const tgt=g.supply*g.target_pct/100, prog=Math.min(100,L.holdings/tgt*100);
+    return `<div class="tile wide goal"><div class="k">${g.target_pct}% of ${U} supply</div>
+      <div class="v num">${prog.toFixed(1)}%</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
-      <div class="d">목표 <span class="num">${fmtInt(tgt)}</span> ${U} 중 <span class="num">${fmtInt(L.holdings)}</span> ${U} 보유${left>0?` · 남은 수량 <span class="num">${fmtInt(left)}</span> ${U}`:' · 목표 도달'}</div>
-      <div class="d">${g.note||''}</div></div>`;
+      <div class="d num">${fmtInt(L.holdings)} / ${fmtInt(tgt)} ${U}</div></div>`;
   }
 
   function chart(svgId,tipId,key,color,fmtAxis,fmtTip,step){
@@ -227,19 +218,17 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function axisK(v){return v>=1e6?(v/1e6).toFixed(1)+'M':(v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v)))}
   function axisUsd(v){return '$'+(v>=1e3?Math.round(v/1e3)+'K':Math.round(v))}
 
-  function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d!=null?`<br><span class="muted">직전 공시 대비</span> <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))} ${U}</span>`:'')}
-  function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · 평단 <span class="num">${fmtUsd(r.avg_cost)}</span>${r.avg_src==='calc'?' <span class="muted">(계산값)</span>':''}`+`<span class="avgPct" data-a="${r.avg_cost}" style="white-space:nowrap"></span>`+(d!=null?`<br><span class="muted">직전 공시 대비</span> <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
+  function tipH(r,p){const d=p?r.holdings-p.holdings:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtInt(r.holdings)} ${U}</span>`+(d!=null?` <span class="num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}</span>`:'')}
+  function tipA(r,p){const d=p&&p.avg_cost?r.avg_cost-p.avg_cost:null;return `<b>${krDate(r.date)}</b> · <span class="num">${fmtUsd(r.avg_cost)}</span>`+(d!=null?` <span class="num">${sign(d)}${fmtUsd(Math.abs(d))}</span>`:'')}
 
   function ledger(){
     const list=rows.slice().reverse().slice(0,shown);
-    let h=list.map(r=>{const i=rows.indexOf(r),p=prevOf(i,rows),d=p?r.holdings-p.holdings:r.holdings;
-      const act=r.acquired!=null?(r.acquired<0?`매도 ${fmtInt(-r.acquired)} ${U}`:`매입 ${fmtInt(r.acquired)} ${U}`):(d<0?`감소 ${fmtInt(-d)} ${U}`:`증가 ${fmtInt(d)} ${U}`);
-      const extra=r.period_end?` · ${r.form} 기말 보고`:(r.eth_price?` · ETH 가격 ${fmtUsd(r.eth_price)}`:'');
-      const cost=r.acq_cost?` · ${r.acq_cost<0?'매도액':'매입액'} $${(Math.abs(r.acq_cost)/1e6).toLocaleString('en-US',{maximumFractionDigits:0})}M`:'';
-      return `<div class="row"><div class="dt">${krDate(r.date)}</div><div class="r num">${fmtInt(r.holdings)} ${U}</div>
-        <div class="s ${r.acquired<0?'down':''}">${act}${cost}${extra}</div><div class="s r num">${r.avg_cost?'평단 '+fmtUsd(r.avg_cost)+(r.avg_src==='calc'?'*':''):(tab==='mstr'?'평단 —':'')}</div>
-        ${r.url?`<div class="s" style="grid-column:1/-1"><a href="${r.url}" target="_blank" rel="noopener">${r.form||'공시'} 원문</a></div>`:''}</div>`}).join('');
-    if(rows.length>shown)h+=`<button class="more" id="more" type="button">이전 기록 더 보기 (${rows.length-shown}건)</button>`;
+    let h=list.map(r=>{const i=rows.indexOf(r),p=prevOf(i,rows),d=r.acquired!=null?r.acquired:(p?r.holdings-p.holdings:r.holdings);
+      const cost=r.acq_cost?` · $${(Math.abs(r.acq_cost)/1e6).toLocaleString('en-US',{maximumFractionDigits:0})}M`:'';
+      const dt=r.url?`<a href="${r.url}" target="_blank" rel="noopener">${krDate(r.date)}</a>`:krDate(r.date);
+      return `<div class="row"><div class="dt">${dt}${r.period_end?`<span class="tag">${r.form}</span>`:''}</div><div class="r num">${fmtInt(r.holdings)} ${U}</div>
+        <div class="s num ${cls(d)}">${sign(d)}${fmtInt(Math.abs(d))}${cost}</div><div class="s r num">${r.avg_cost?fmtUsd(r.avg_cost):''}</div></div>`}).join('');
+    if(rows.length>shown)h+=`<button class="more" id="more" type="button">More</button>`;
     $('ledger').innerHTML=h;
     const m=$('more'); if(m)m.onclick=()=>{shown+=40;ledger()};
   }
@@ -329,27 +318,16 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     if(!c){el.hidden=true;el.innerHTML='';return}
     el.hidden=false;
     const per=r=>r.holdings/r.shares, cps=per(c), f6=v=>v>=0.01?v.toFixed(4):v.toFixed(6);
-    const base=h.filter(r=>r.date.slice(0,4)<c.date.slice(0,4)).pop();
-    let g=null,ann=null;
-    if(base){g=cps/per(base)-1;const y=(toD(c.date)-toD(base.date))/(365.25*864e5);ann=Math.pow(1+g,1/y)-1}
-    const pay=c.mnav<=1?'프리미엄 없음':ann==null?'프리미엄 회수 —':ann<=0?'프리미엄 회수 불가':`프리미엄 회수 <span class="num">${(Math.log(c.mnav)/Math.log(1+ann)).toFixed(1)}</span>년`;
-    const own=c.reserve&&c.net_reserve!=null?c.net_reserve/c.reserve:null;
     let sp='';
-    if(h.length>=3){const W=300,H=56,xs=h.map(r=>+toD(r.date)),ys=h.map(per),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys);
+    if(h.length>=3){const W=300,H=44,xs=h.map(r=>+toD(r.date)),ys=h.map(per),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys);
       const X=t=>4+(t-x0)/((x1-x0)||1)*(W-8),Y=v=>4+(1-(v-lo)/((hi-lo)||1))*(H-8);
-      sp=`<div class="tile wide spark"><div class="k">${U} / share</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${U} / share"><path d="M${h.map(r=>X(+toD(r.date)).toFixed(1)+','+Y(per(r)).toFixed(1)).join(' L')}" fill="none" stroke="${TABS[tab].color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-        <div class="d">${krDate(h[0].date)} <span class="num">${f6(per(h[0]))}</span> → ${krDate(c.date)} <span class="num">${f6(cps)}</span></div></div>`}
-    el.innerHTML=liveTile()+`
-      ${c.price&&c.coin_price?`<div class="tile wide" style="text-align:center"><div class="k">${U} / share</div><div class="v num">${f6(cps)}</div><div style="display:flex;gap:12px;margin:4px 0"><div style="flex:1;text-align:center"><div class="d" style="white-space:nowrap"><span class="num">${fmtInt(cps*(tab==='mstr'?1e8:1e9))}</span> ${tab==='mstr'?'sats':'gwei'}</div><div class="d" style="white-space:nowrap"><span class="num">$${(cps*c.coin_price).toFixed(2)}</span></div></div><div style="flex:1;text-align:center"><div class="d" style="white-space:nowrap">${TK2[tab]}/${U} : <span class="num">${(c.price/(cps*c.coin_price)).toFixed(2)}</span></div><div class="d" style="white-space:nowrap">EV/${U} : <span class="num">${c.mnav.toFixed(2)}</span></div></div></div><div class="d">${krDate(c.price_date||c.mnav_date||c.date)}</div><div class="d">${tab==='mstr'?'Debt · Pref · Cash · Shares':'Shares'} ${krDate(tab==='mstr'?(c.cap_date||c.shares_date||c.date):(c.shares_date||c.date))}</div></div>`:`<div class="tile"><div class="k">${U} / share</div><div class="v num">${f6(cps)}</div>
-        ${tab==='mstr'?`<div class="d"><span class="num">${fmtInt(cps*1e8)}</span> sats</div>`:''}
-        ${tab==='mstr'&&c.price&&c.coin_price?`<div class="d">${TK2[tab]}/${U} : <span class="num">${(c.price/(cps*c.coin_price)).toFixed(2)}</span></div><div class="d">EV/${U} : <span class="num">${c.mnav.toFixed(2)}</span></div><div class="d">${krDate(c.price_date||c.mnav_date||c.date)}</div>`:`${g!=null?`<div class="d">${krDate(base.date)} 대비 <span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span></div>`:''}<div class="d">${c.shares_basis||''} <span class="num">${fmtInt(c.shares/1e3)}</span>k (${krDate(c.shares_date||c.date)})</div>`}</div>`}
-      ${c.price&&c.coin_price?'':`      <div class="tile"><div class="k">EV mNAV</div><div class="v num">${c.mnav.toFixed(2)}x${c.mnav_src==='calc'?'*':''}</div>
-        <div class="d">${krDate(c.mnav_date||c.date)}${c.price?` · ${TK2[tab]} <span class="num">$${c.price}</span>`:''}</div>
-        ${c.coin_price?`<div class="d">${U} <span class="num">${fmtUsd(c.coin_price)}</span></div>`:''}<div class="d">EV / ${U} value</div></div>`}
-      ${true?'':`<div class="tile wide"><div class="k">$1,000</div>
-        <div class="d" style="color:var(--fg);font-size:14px">${U} <span class="num">$1,000</span> · ${TK2[tab]} <span class="num">$${fmtInt(1000/c.mnav)}</span></div>
-        ${own!=null?`<div class="d">선순위 차감 후 보통주 몫 <span class="num">${(own*100).toFixed(0)}%</span></div>`:''}
-        <div class="d">${pay}${ann!=null?` · ${U}/share 연환산 <span class="num ${cls(ann)}">${sign(ann)}${Math.abs(ann*100).toFixed(1)}%</span>`:''}</div></div>`}`+sp;
+      sp=`<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${U} / share"><path d="M${h.map(r=>X(+toD(r.date)).toFixed(1)+','+Y(per(r)).toFixed(1)).join(' L')}" fill="none" stroke="${TABS[tab].color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`}
+    const d=c.price_date||c.mnav_date||c.date, cd=tab==='mstr'?(c.cap_date||c.shares_date):c.shares_date;
+    const nw='style="white-space:nowrap"';
+    el.innerHTML=liveTile()+`<div class="tile wide" style="text-align:center"><div class="k">${U} / share</div><div class="v num">${f6(cps)}</div>
+      <div style="display:flex;gap:12px;margin:4px 0"><div style="flex:1"><div class="d num" ${nw}>${fmtInt(cps*(tab==='mstr'?1e8:1e9))} ${tab==='mstr'?'sats':'gwei'}</div>${c.coin_price?`<div class="d num" ${nw}>$${(cps*c.coin_price).toFixed(2)}</div>`:''}</div>
+      <div style="flex:1"><div class="d" ${nw}>EV mNAV</div><div class="d num" ${nw}>${c.mnav.toFixed(2)}</div></div></div>
+      ${sp}<div class="d num">${krDate(d)}${cd&&cd!==d?` · ${tab==='mstr'?'Cap':'Shares'} ${krDate(cd)}`:''}</div></div>`;
     live();
   }
 
@@ -371,7 +349,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const sec=$('mSec'),svg=$('cM'),all=mSeries();
     if(all.length<2){sec.hidden=true;return}
     sec.hidden=false;$('mI').style.background=TABS[tab].color;
-    $('mN').textContent=`Market cap / ${U} value · shares: SEC filings${tab==='bmnr'?' (10-Q/10-K)':''}, interpolated ≈`;
     const W=360,H=200,ml=40,mr=10,mt=10,mb=24;
     const xEnd=+toD(all[all.length-1].date), x0=range?xEnd-range*365*864e5:+toD(all[0].date);
     const data=all.filter(r=>+toD(r.date)>=x0);
@@ -396,8 +373,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       `<circle id="cMd" r="4" fill="${c}" stroke="var(--surface)" stroke-width="2" cx="${X(+toD(last.date))}" cy="${Y(last.m)}"/>`+
       `<rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="cMh"/>`;
     const tip=$('tM');
-    const show=r=>{const s=shareAt(r.date);const sb=s.b?`shares ${fM(s.b[1])} (${krDate(s.b[0])})${s.a&&!r.live?` → ${fM(s.a[1])} (${krDate(s.a[0])}) ≈`:''}`:'';
-      const ap=tab==='bmnr'?'≈':'';tip.innerHTML=`<b>${krDate(r.date)}</b> · Mcap mNAV <span class="num ${r.m<1?'down':''}">${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?`<br>1x <span class="num" style="color:#e0312b">${ap}$${(+r.x1).toFixed(2)}</span>`:''}<br><span class="muted">${sb}</span>`};
+    const show=r=>{tip.innerHTML=`<b>${krDate(r.date)}</b> · <span class="num ${r.m<1?'down':''}">${r.m.toFixed(2)}x</span>${r.px?` · ${TK2[tab]} <span class="num">$${(+r.px).toFixed(2)}</span>`:''}${r.x1?` · 1x <span class="num" style="color:#e0312b">$${(+r.x1).toFixed(2)}</span>`:''}`};
     show(last);
     const hit=$('cMh'),cur=$('cMx'),dot=$('cMd');
     const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W;let bi=0,bd=1e9;data.forEach((r,i)=>{const dd=Math.abs(X(+toD(r.date))-px);if(dd<bd){bd=dd;bi=i}});const r=data[bi],cx=X(+toD(r.date));cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('visibility','visible');dot.setAttribute('cx',cx);dot.setAttribute('cy',Y(r.m));show(r)};
@@ -409,10 +385,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     $('coin').hidden=tab==='thl';$('thl').hidden=tab!=='thl';
     if(tab==='thl'){renderT();return}
     const T=TABS[tab]; U=T.unit; rows=data[tab]||[];
-    $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('foot').textContent=T.foot; $('hI').style.background=T.color;
+    $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('hI').style.background=T.color;
     document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
     if(!rows.length){
-      const msg=data[tab]===null?(failed||'기록을 불러오는 중입니다…'):T.empty;
+      const msg=data[tab]===null?(failed||'…'):T.empty;
       $('tiles').innerHTML='<div class="tile wide"><div class="state">'+msg+'</div></div>';
       $('ps').hidden=true;$('mSec').hidden=true;['cH','cA'].forEach(i=>$(i).innerHTML='');['tH','tA','ledger'].forEach(i=>$(i).innerHTML='');return}
     tiles();psTiles();mnavChart();
@@ -433,14 +409,15 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   async function load(){
     let J;
     try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);J=await r.json()}
-    catch(e){failed='기록을 읽지 못했습니다 ('+(e&&e.message||'오류')+').';render();return}
+    catch(e){failed='Load failed';render();return}
     const C=k=>(J.collections&&J.collections[k])||[];
     Object.keys(TABS).forEach(k=>{data[k]=C(TABS[k].col).filter(r=>r&&r.date&&r.holdings!=null).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.period_end?1:0)-(b.period_end?1:0))});
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
     mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
     thl=C('thiel').filter(d=>d&&d.kind&&d.filed);
-    if(J.updated_at)$('upd').textContent='마지막 갱신 '+J.updated_at.replace('T',' ').slice(0,16)+' (한국 시각)';
+    if(J.updated_at)$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
+    if(J.page&&J.page!==PAGE&&!location.search.includes('v='+J.page)){location.replace(location.pathname+'?v='+J.page);return}
     render();
   }
   load();
