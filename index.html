@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.20';
+  const PAGE='v261228.24';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -178,7 +178,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const g=goals[tab];if(!g||!g.target_pct||!g.supply)return '';
     const tgt=g.supply*g.target_pct/100, prog=Math.min(100,L.holdings/tgt*100);
     return `<div class="tile wide goal"><div class="k">${g.target_pct}% of ${U} supply</div>
-      <div class="v num">${prog.toFixed(1)}%</div>
+      <div class="v num">${L.holdings>=tgt?'Reached':prog.toFixed(1)+'%'}</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
       <div class="d num">${fmtInt(L.holdings)} / ${fmtInt(tgt)} ${U}</div></div>`;
   }
@@ -296,7 +296,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       else if(+r.percent===0){tag='Exited';c='cut'}
       else if(o.shares&&r.shares!=null){chg=(r.shares-o.shares)/o.shares*100;if(Math.abs(chg)>=0.05){tag=(chg>0?'+':'−')+Math.abs(chg).toFixed(Math.abs(chg)<10?1:0)+'%';c=chg>0?'add':'cut'}}
       const PX=(goals.thl_px&&goals.thl_px.px)||{},x=PX[k],v=x&&x.p&&r.shares&&+r.percent>0?r.shares*x.p:null;
-      ev.push({d:r.filed,k,sub:r.ticker?r.subject:'',tag,c,form:r.form,url:r.url,right:+r.percent>0?pct(r.percent):'',right2:v!=null?'$'+fM(v):'',hot:tag==='New'||(chg!=null&&chg>=10)})});
+      ev.push({d:r.filed,k,sub:r.ticker?r.subject:'',tag,c,form:r.form,url:r.url,right:+r.percent>0?pct(r.percent):'',right2:v!=null?'$'+fM(v):'',hot:tag==='New'||(chg!=null&&chg>=10),src:r})});
+    ev.forEach(e=>{if(e.src&&subs[e.k]!==e.src)e.right2='';delete e.src});
     thl.filter(d=>d.kind==='insider').forEach(r=>{const c=r.code?(CODE[r.code]||[r.code,'']):['Form '+r.form,''],a=(r.shares||0)*(r.price||0);
       ev.push({d:r.tx_date||r.filed,k:r.ticker||r.issuer,sub:r.price?'$'+(+r.price).toFixed(2):'',tag:c[0],c:c[1],form:'Form '+r.form,url:r.url,right:sh(r.shares),right2:a?'$'+fM(a):'',hot:r.code==='P'})});
     thl.filter(d=>d.kind==='formd').forEach(r=>ev.push({d:r.filed,k:r.entity||'',sub:'',tag:'',c:'',form:'Form D',url:r.url,right:r.sold?'$'+fM(r.sold):'',right2:'',hot:false}));
@@ -342,7 +343,12 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function fillPct(){fillCV();const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
     e.innerHTML=e.dataset.s?`평단 대비 현재가 ${v}`:`<br><span class="muted">현재가</span> <span class="num">${fmtUsd(p)}</span> <span class="muted">(평단 대비</span> ${v}<span class="muted">)</span>`})}
   const LV={},setLV=(t,id,h)=>{LV[t+id]=h;if(t===tab){const e=$(id);if(e)e.innerHTML=h}};
-  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide" style="text-align:center"><div class="k">${LQ[tab].c} Live</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div><div class="d" id="lvM" ${nwS}>${g('lvM')}</div></div>`};
+  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide" style="text-align:center"><div class="k">${LQ[tab].c} Live</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div><div class="d" id="lvM" ${nwS}>${g('lvM')}</div><div class="d" id="lvE" ${nwS}>${g('lvE')}</div></div>`};
+  const LS={};
+  function liveEV(t){const c=(ps[t]||[]).filter(r=>r.mnav!=null).pop(),p=LP[t],s=LS[t];if(!c||!p||!s)return;
+    const sh=t==='mstr'?c.basic_shares:c.shares,cash=t==='mstr'?c.usd_reserve:c.cash;if(!sh||!c.holdings)return;
+    const m=(s*sh+(c.debt||0)+(c.pref||0)-(cash||0))/(c.holdings*p);
+    setLV(t,'lvE',`EV mNAV <span class="num ${m<1?'down':''}">${m.toFixed(2)}x</span>`)}
   const jget=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
   async function live(){
     if(!$('lvU')||!LQ[tab])return;
@@ -357,7 +363,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})),wd=ny.getDay(),m=ny.getHours()*60+ny.getMinutes(),open=wd>0&&wd<6;
       let px=cl;
       if(open&&m>=240&&m<570&&pre!=null)px=pre;else if(open&&m>=960&&m<1200&&post!=null)px=post;
-      setLV(t,'lvM',`${TK2[t]} <span class="num">$${(+px).toFixed(2)}</span>`)}catch(e){}
+      setLV(t,'lvM',`${TK2[t]} <span class="num">$${(+px).toFixed(2)}</span>`);LS[t]=+px}catch(e){}
+    liveEV(t);
   }
   setInterval(live,30000);
   // ---- per-share ----
@@ -377,7 +384,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const nw='style="white-space:nowrap"';
     el.innerHTML=liveTile()+`<div class="tile wide" style="text-align:center"><div class="k">${U} / share</div><div class="v num">${f6(cps)}</div>
       <div style="display:flex;gap:12px;margin:4px 0"><div style="flex:1"><div class="d num" ${nw}>${fmtInt(cps*(tab==='mstr'?1e8:1e9))} ${tab==='mstr'?'sats':'gwei'}</div>${c.coin_price?`<div class="d num" ${nw}>$${(cps*c.coin_price).toFixed(2)}</div>`:''}</div>
-      <div style="flex:1"><div class="d" ${nw}>EV mNAV</div><div class="d num" ${nw}>${c.mnav.toFixed(2)}</div></div></div>
+</div>
       ${sp}<div class="d num">${krDate(d)}${cd&&cd!==d?` · ${tab==='mstr'?'Cap':'Shares'} ${krDate(cd)}`:''}</div></div>`;
     live();
   }
