@@ -135,7 +135,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261228.30';
+  const PAGE='v261228.31';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -400,7 +400,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   let mh={mstr:null,bmnr:null};
   const fM=n=>n>=1e9?(n/1e9).toFixed(2)+'B':(n/1e6).toFixed(1)+'M';
   function mSeries(){
-    return (ps[tab]||[]).filter(r=>r.mnav!=null&&r.price).map(r=>({date:r.price_date||r.mnav_date||r.date,m:r.mnav,px:r.price,x1:Math.round(r.price/r.mnav*100)/100}))
+    // 1x = EV mNAV 이 1 이 되는 주가 = (코인 가치 − 빚 − 우선주 + 현금) ÷ 주식 수
+    const one=r=>{const sh=tab==='mstr'?r.basic_shares:r.shares,cash=tab==='mstr'?r.usd_reserve:r.cash;
+      return sh&&r.holdings&&r.coin_price?Math.round((r.holdings*r.coin_price-(r.debt||0)-(r.pref||0)+(cash||0))/sh*100)/100:null};
+    return (ps[tab]||[]).filter(r=>r.mnav!=null&&r.price).map(r=>({date:r.price_date||r.mnav_date||r.date,m:r.mnav,px:r.price,x1:one(r)}))
       .sort((a,b)=>a.date<b.date?-1:1);
   }
   function shareAt(d){const sp=(mh[tab]&&mh[tab].shares_pts)||[];let b=null,a=null;for(const p of sp){if(p[0]<=d)b=p;else{a=p;break}}return {b,a}}
