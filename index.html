@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.22';
+  const PAGE='v261229.23';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -359,7 +359,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   const qLbl=p=>{const [y,m]=p.split('-');return 'Q'+Math.ceil(+m/3)+"'"+y.slice(2)};
   const fM0=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
   function colMap(F){const tot={};F.forEach(q=>q.pos.forEach(x=>{tot[x.t]=(tot[x.t]||0)+x.v}));const m={};Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).forEach((k,i)=>m[k]=PAL[Math.min(i,PAL.length-1)]);return m}
-  function render13(id){id=id||'t13';const F=id==='ff13'?ff13:f13,LB=id==='ff13'?'Founders Fund · 13F':'Thiel Macro · 13F';
+  function render13(id){id=id||'t13';const F=id==='ff13'?ff13:f13,LB=id==='ff13'?'Founders Fund · 13F':'Thiel Macro · Personal · 13F';
     const el=$(id);if(!F.length){el.innerHTML=id==='ff13'?'<div class="state">—</div>':'';return}
     let qSel=QS[id];if(qSel<0||qSel>=F.length)qSel=QS[id]=F.length-1;
     const q=F[qSel],pv=F[qSel-1],CM=colMap(F),tot=q.total||0;
@@ -389,7 +389,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const el=$('vnc');if(!VN){el.innerHTML='<div class="state">—</div>';return}
     const lg=v=>Math.max(0,Math.min(1,(Math.log10(v)-3)/(Math.log10(5e6)-3)))*100;
     const fK=v=>v>=1e6?(v/1e6).toFixed(0)+'M':Math.round(v/1e3)+'K',fR=(a,b)=>{const A=fK(a),B=fK(b);return '$'+(A.slice(-1)===B.slice(-1)?A.slice(0,-1):A)+'–'+B};
-    const rows=VN.items.map(x=>`<div class="wr" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px"><span class="tk" style="white-space:normal;line-height:1.25">${esc(x.t)}${x.sp?'<br><span class="k">Spouse</span>':''}</span><span class="rg"><i style="left:${lg(x.lo)}%;width:${Math.max(3,lg(x.hi)-lg(x.lo))}%;background:${x.narya?'#9065c0':x.t==='BTC'?'var(--btc)':'var(--fg)'};opacity:${x.narya?1:.7}"></i></span><span class="num" style="text-align:right;font-size:13px;white-space:nowrap">${fR(x.lo,x.hi)}</span></div>`).join('');
+    const rows=VN.items.map(x=>`<div class="wr" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px"><span class="tk" style="white-space:normal;line-height:1.25">${esc(x.t)}${x.sp?'<br><span class="k">Spouse</span>':''}</span><span class="rg"><i style="left:${lg(x.lo)}%;width:${Math.max(3,lg(x.hi)-lg(x.lo))}%;background:${x.t==='BTC'?'var(--btc)':'var(--fg)'};opacity:${x.narya||x.t==='BTC'?1:.45}"></i></span><span class="num" style="text-align:right;font-size:13px;white-space:nowrap">${fR(x.lo,x.hi)}</span></div>`).join('');
     el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">${esc(VN.name)} · ${esc(VN.form)}</div><div class="v num">${esc(VN.year)}</div></div>
       <div class="r"><div class="k num">${lnk(VN.url,'Filed '+krDate(VN.filed).slice(2))}</div></div></div>
       <div class="wl">${rows}</div>
