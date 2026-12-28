@@ -234,7 +234,7 @@ function switchView(){
    <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
    <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
    <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
-   <h2>코인 법안 (미국 · 보도 기준)</h2>${bills}`;
+   ${bills?`<h2>코인 법안 (미국 · 보도 기준)</h2>${bills}`:""}`;
   if(STATIC)return;
   $("#v").querySelectorAll("form.st").forEach(f=>{
     const u=f.querySelector("[data-undo]");
