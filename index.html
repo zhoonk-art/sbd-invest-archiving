@@ -45,6 +45,11 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px -8px rgba(0,0,0,.35)}
 .tabs button{position:relative}.tabs button.nwd::after{content:"";position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--up)}
 .nw{box-shadow:inset 3px 0 0 var(--up)}
+.hd2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ps2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:13px;border:0;border-radius:0;background:transparent;color:var(--muted);padding:9px 2px;white-space:nowrap;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .lvg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.lvg>div{min-width:0}.lvg>div+div{border-left:1px solid var(--line);padding-left:10px}
 .lvg .v{font-size:19px}.lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 2s infinite}
 @keyframes lvp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.lvdot{animation:none}}
@@ -113,7 +118,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .tl .yr{padding:8px 14px 8px 34px;font-size:13px;font-weight:600;font-family:var(--mono);background:var(--bg);border-top:1px solid var(--line);position:relative}
 .vb{padding:10px 14px;border-top:1px solid var(--line)}
 .vb .l{font-size:13px;color:var(--muted);margin-bottom:4px}
-.vr{display:grid;grid-template-columns:48px 1fr 64px;align-items:center;gap:8px;font-size:14px;padding:2px 0}
+.vr{display:grid;grid-template-columns:48px 1fr minmax(64px,auto);align-items:center;gap:8px;font-size:14px;padding:2px 0}
 .vr .tk{font-weight:600;font-size:13px}
 .vr .num{text-align:right}
 .trk{position:relative;height:10px;border-radius:5px;background:var(--line)}
@@ -168,12 +173,12 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   </div>
 
-  <div id="vs" hidden><div class="chips" id="vsP" role="group" aria-label="기간" style="margin-bottom:10px"></div><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
+  <div id="vs" hidden><div class="seg" id="vsP" role="group" aria-label="기간" style="margin-bottom:10px"></div><div class="ledger" id="vsT"></div><p class="note num" id="vsD"></p></div>
 
   <div id="thl" hidden>
     <div id="t13"></div>
     <div id="tDir"></div>
-    <div class="chips" id="tChips" role="group" aria-label="공시 종류"></div>
+    <div class="seg" id="tChips" style="margin-bottom:10px" role="group" aria-label="공시 종류"></div>
     <div class="ledger" id="tList"></div>
   </div>
 </main>
@@ -181,7 +186,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.1';
+  const PAGE='v261229.2';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
   const data={mstr:null,bmnr:null};
   const TABS={
@@ -288,7 +293,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
   // ---- zeroto1 (Thiel SEC filings) ----
   let thl=null, tSel='new', tShown=30;const tOpen={};
-  const TK={new:'New · Add',all:'All',stake:'13D/G',insider:'Form 4',formd:'Form D'};
+  const TK={new:'New',all:'All',stake:'13D/G',insider:'Form 4',formd:'Form D'};
   const CODE={S:['Sell','cut'],P:['Buy','add'],C:['Convert',''],A:['Grant',''],M:['Exercise',''],G:['Gift',''],F:['Tax','']};
   const lnk=(u,x)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`:x;
   const pct=v=>v==null||v===''?'':(+v).toFixed(1)+'%';
@@ -411,6 +416,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function fillVS(){const ks=['mstr','bmnr'],mx=vsMax('x',ks.map(t=>LM[t]??null));
     for(const t of ks){const e=$('vsL_'+t),b=$('vsLb_'+t);if(e&&LM[t])e.innerHTML=`<span class="${LM[t]<1?'down':''}">${LM[t].toFixed(2)}x</span>`;if(b&&LM[t])b.innerHTML=vsBar('x',LM[t],mx,VC[t])}}
   const VSP={'1W':7,'1M':30,'3M':91,'1Y':365};let VL='3M';try{VL=localStorage.getItem('vsP')||'3M';if(!VSP[VL])VL='3M'}catch(e){}
+  const C_={mstr:'BTC',bmnr:'ETH'};
   function renderVS(){
     const vsD=VSP[VL];
     $('vsP').innerHTML=Object.keys(VSP).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===VL}">${k}</button>`).join('');
@@ -420,13 +426,14 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       const cps=d=>{const h=holdAt(t,d),s=shAt(t,d);return h&&s?h/s:null};
       const g=days=>{const a=ptAgo(t,days);if(!a)return null;const x=cps(L[0]),y=cps(a[0]);return x&&y?x/y-1:null};
       const pc=days=>{const a=ptAgo(t,days);return a?L[2]/a[2]-1:null};
-      R[t]={d:L[0],px:L[2],p3:pc(vsD),m:L[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-vsD*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(vsD),
+      const hNow=holdAt(t,L[0]),hAgo=(()=>{const cut=new Date(+toD(L[0])-vsD*864e5).toISOString().slice(0,10);return holdAt(t,cut)})();
+      R[t]={t,add:hNow!=null&&hAgo!=null?hNow-hAgo:null,d:L[0],px:L[2],p3:pc(vsD),m:L[1],ev:c?c.mnav:null,ev1:(()=>{const cut=+toD(c?c.date:L[0])-vsD*864e5;let x=null;for(const r of ps0)if(+toD(r.date)<=cut)x=r;return x?x.mnav:null})(),g3:g(vsD),
         lev:c&&c.coin_price&&c.holdings?((c.debt||0)+(c.pref||0))/(c.holdings*c.coin_price):null}}
     const P=v=>v==null?'—':`<span class="${cls(v)}">${sign(v)}${Math.abs(v*100).toFixed(1)}%</span>`, X=v=>v==null?'—':(+v).toFixed(2)+'x';
     $('vsT').innerHTML=`<div class="vleg"><span><i class="lg" style="background:var(--btc)"></i>MSTR</span><span><i class="lg" style="background:var(--eth)"></i>BMNR</span></div>`+
       vsBlock('EV mNAV live',R,'live','x',()=>'—','vsL')+vsBlock('EV mNAV close',R,'ev','x',r=>X(r.ev))+vsBlock(`EV mNAV ${VL} ago`,R,'ev1','x',r=>X(r.ev1))+
       vsBlock('Price',R,'px',null,r=>'$'+(+r.px).toFixed(2))+vsBlock(`Price ${VL}`,R,'p3','div',r=>P(r.p3))+
-      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+
+      vsBlock(`Coin / share ${VL}`,R,'g3','div',r=>P(r.g3))+vsBlock(`Coins added ${VL}`,R,'add',null,r=>r.add==null?'—':`<span class="${cls(r.add)}">${sign(r.add)}${fmtInt(Math.abs(r.add))}</span> <span class="muted" style="font-size:11px">${C_[r.t]}</span>`)+
       vsBlock('Debt + Pref / coin',R,'lev','pct',r=>r.lev==null?'—':(r.lev*100).toFixed(0)+'%');
     fillVS();live();
     const ds=T.map(t=>R[t]&&R[t].d).filter(Boolean);const bs=(ps.bmnr||[]).filter(r=>r.mnav!=null).pop(),bd=bs&&bs.shares_date;
@@ -485,10 +492,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
       sp=`<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${U} / share"><path d="M${h.map(r=>X(+toD(r.date)).toFixed(1)+','+Y(per(r)).toFixed(1)).join(' L')}" fill="none" stroke="${TABS[tab].color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`}
     const d=c.price_date||c.mnav_date||c.date, cd=tab==='mstr'?(c.cap_date||c.shares_date):c.shares_date;
     const nw='style="white-space:nowrap"';
-    el.innerHTML=liveTile()+`<div class="tile wide" style="text-align:center"><div class="k">${U} / share</div><div class="v num">${f6(cps)}</div>
-      <div style="display:flex;gap:12px;margin:4px 0"><div style="flex:1"><div class="d num" ${nw}>${fmtInt(cps*(tab==='mstr'?1e8:1e9))} ${tab==='mstr'?'sats':'gwei'}</div>${c.coin_price?`<div class="d num" ${nw}>$${(cps*c.coin_price).toFixed(2)}</div>`:''}</div>
-</div>
-      ${sp}<div class="d num">${krDate(d)}${cd&&cd!==d?` · ${tab==='mstr'?'Cap':'Shares'} ${krDate(cd)}`:''}</div></div>`;
+    el.innerHTML=liveTile()+`<div class="tile wide"><div class="hd2"><span class="k">${U} / share</span><span class="k num">${krDate(d)}${cd&&cd!==d?` · ${tab==='mstr'?'Cap':'Shares'} ${krDate(cd).slice(5)}`:''}</span></div>
+      <div class="ps2"><span class="v num">${f6(cps)}</span><span class="d num" ${nw}>${fmtInt(cps*(tab==='mstr'?1e8:1e9))} ${tab==='mstr'?'sats':'gwei'}${c.coin_price?` · $${(cps*c.coin_price).toFixed(2)}`:''}</span></div>
+      ${sp}</div>`;
     live();
   }
 
