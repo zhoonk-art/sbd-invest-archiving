@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.28';
+  const PAGE='v261229.29';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -550,7 +550,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     const sp=((mh[tab]&&mh[tab].shares_pts)||[]).filter(p=>+toD(p[0])>=x0&&+toD(p[0])<=xEnd);
     const marks=sp.map(p=>`<circle class="sd" cx="${X(+toD(p[0]))}" cy="${H-mb}" r="2.2"/>`).join('');
     // 빈 날은 선을 끊음, 분기 보고서 기준 구간은 옅게
-    const seg=e=>{let d='',pen=0;data.forEach(r=>{if(r.m==null||!!r.est!==e){pen=0;return}d+=(pen?' L':' M')+X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1);pen=1});return d};
+    const seg=e=>{let d='',pen=0;data.forEach(r=>{if(e&&pen&&!r.est&&r.m!=null){d+=' L'+X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1);pen=0;return}  // 흐린 선을 첫 실제 점까지 이음
+      if(r.m==null||!!r.est!==e){pen=0;return}d+=(pen?' L':' M')+X(+toD(r.date)).toFixed(1)+','+Y(r.m).toFixed(1);pen=1});return d};
     const dE=seg(true),dC=seg(false),c=TABS[tab].color,last=ok[ok.length-1];
     $('mE').textContent=dE?'Faded · 10-Q/10-K':'';
     {const v=ok.map(r=>r.m).sort((a,b)=>a-b),q=f=>v[Math.min(v.length-1,Math.floor(f*(v.length-1)))],now=last.m,pc=v.filter(x=>x<=now).length/v.length;
