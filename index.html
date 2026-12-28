@@ -203,7 +203,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.27';
+  const PAGE='v261229.28';
   let rows=[], range=1, shown=20, tab='mstr', U='BTC';
   const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
   const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
@@ -442,7 +442,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function fillPct(){fillCV();const p=LP[tab];document.querySelectorAll('.avgPct').forEach(e=>{const a=+e.dataset.a;if(!p||!a){e.innerHTML='';return}const g=p/a-1,v=`<span class="num ${cls(g)}">${sign(g)}${Math.abs(g*100).toFixed(1)}%</span>`;
     e.innerHTML=e.dataset.s?`평단 대비 현재가 ${v}`:`<br><span class="muted">현재가</span> <span class="num">${fmtUsd(p)}</span> <span class="muted">(평단 대비</span> ${v}<span class="muted">)</span>`})}
   const LV={},setLV=(t,id,h)=>{LV[t+id]=h;if(t===tab){const e=$(id);if(e)e.innerHTML=h}};
-  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide lvg"><div><div class="k"><i class="lvdot"></i>${LQ[tab].c}</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div></div><div><div class="k">${TK2[tab]}</div><div class="v num" id="lvM" ${nwS}>${g('lvM')}</div></div><div><div class="k">EV mNAV</div><div class="v num" id="lvE" ${nwS}>${g('lvE')}</div></div></div>`};
+  const liveTile=()=>{const g=id=>LV[tab+id]||'—';return `<div class="tile wide lvg"><div><div class="k"><i class="lvdot"></i>${LQ[tab].c}</div><div class="v num" id="lvU" ${nwS}>${g('lvU')}</div><div class="d num" id="lvK" ${nwS}>${g('lvK')}</div></div><div><div class="k">${TK2[tab]}</div><div class="v num" id="lvM" ${nwS}>${g('lvM')}</div><div class="d num" id="lvC" ${nwS}>${LV[tab+'lvC']||''}</div></div><div><div class="k">EV mNAV</div><div class="v num" id="lvE" ${nwS}>${g('lvE')}</div></div></div>`};
   const LS={},LM={};
   function liveEV(t){const c=(ps[t]||[]).filter(r=>r.mnav!=null).pop(),p=LP[t],s=LS[t];if(!c||!p||!s)return;
     const sh=t==='mstr'?c.basic_shares:c.shares,cash=t==='mstr'?c.usd_reserve:c.cash;if(!sh||!c.holdings)return;
@@ -459,12 +459,13 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     if(t===tab)fillPct();
     if(!noKrw)try{const j=await jget(`https://api.upbit.com/v1/ticker?markets=KRW-${c}`);setLV(t,'lvK','₩'+fmtInt(j[0].trade_price))}
     catch(e){try{const j=await jget(`https://api.bithumb.com/public/ticker/${c}_KRW`);setLV(t,'lvK','₩'+fmtInt(+j.data.closing_price))}catch(e){}}
-    try{const j=await jget('https://scanner.tradingview.com/america/scan',{method:'POST',body:JSON.stringify({symbols:{tickers:[sym]},columns:['close','premarket_close','postmarket_close']})});
-      const [cl,pre,post]=j.data[0].d;
+    try{const j=await jget('https://scanner.tradingview.com/america/scan',{method:'POST',body:JSON.stringify({symbols:{tickers:[sym]},columns:['close','premarket_close','postmarket_close','change']})});
+      const [cl,pre,post,chg]=j.data[0].d;
       const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})),wd=ny.getDay(),m=ny.getHours()*60+ny.getMinutes(),open=wd>0&&wd<6;
       let px=cl;
       if(open&&m>=240&&m<570&&pre!=null)px=pre;else if(open&&m>=960&&m<1200&&post!=null)px=post;
-      setLV(t,'lvM',`$${(+px).toFixed(2)}`);LS[t]=+px}catch(e){}
+      setLV(t,'lvM',`$${(+px).toFixed(2)}`);LS[t]=+px;
+      if(chg!=null&&cl){const pc=(px/(cl/(1+chg/100))-1)*100;setLV(t,'lvC',`<span class="${cls(pc)}">${sign(pc)}${Math.abs(pc).toFixed(1)}%</span>`)}}catch(e){}
     liveEV(t);
   }
   setInterval(live,30000);
