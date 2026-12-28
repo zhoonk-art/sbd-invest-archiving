@@ -42,13 +42,18 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:11.5px}
 .ranges{display:flex;gap:6px;flex-wrap:wrap}
 .ranges button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
 
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px -8px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px -8px rgba(0,0,0,.35)}
 .tabs button{position:relative}.tabs button.nwd::after{content:"";position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--up)}
 .nw{box-shadow:inset 3px 0 0 var(--up)}
 .hd2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ps2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .seg button{font:inherit;font-size:13.5px;border:0;border-radius:0;background:transparent;color:var(--muted);padding:11px 2px;white-space:nowrap;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
+.subt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:-10px 0 14px;border-bottom:1px solid var(--line)}
+.subt button{position:relative;font:inherit;font-size:14px;font-weight:500;border:0;background:transparent;color:var(--muted);padding:12px 2px 10px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subt button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+.subt button.nwd::after{content:"";position:absolute;top:8px;right:14%;width:7px;height:7px;border-radius:50%;background:var(--up)}
+.rg{position:relative;height:10px;border-radius:5px;background:var(--line)}.rg i{position:absolute;top:0;bottom:0;border-radius:5px}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .lvg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.lvg>div{min-width:0}.lvg>div+div{border-left:1px solid var(--line);padding-left:10px}
 .lvg .v{font-size:19px}.lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 2s infinite}
@@ -68,7 +73,7 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:11.5px}
 .note{font-size:12.5px;color:var(--muted)}
 .state{padding:24px 14px;color:var(--muted);text-align:center}
 .more{font:inherit;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-#coin,#thl{display:flex;flex-direction:column;gap:22px}
+#coin,#thl,#ffp,#vnp{display:flex;flex-direction:column;gap:22px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -130,10 +135,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   </header>
 
   <div class="tabs" role="tablist" aria-label="종목">
-    <button type="button" role="tab" id="tab-mstr" data-t="mstr" aria-selected="true">MSTR</button>
-    <button type="button" role="tab" id="tab-bmnr" data-t="bmnr" aria-selected="false">BMNR</button>
-    <button type="button" role="tab" id="tab-thl" data-t="thl" aria-selected="false">zeroto1</button>
+    <button type="button" role="tab" id="tab-tr" data-g="tr" aria-selected="true">Treasury</button>
+    <button type="button" role="tab" id="tab-z1" data-g="z1" aria-selected="false">PayPal Mafia</button>
   </div>
+
+  <div class="subt" id="sub" role="tablist" aria-label="하위"></div>
 
   <div id="coin">
   <div class="tiles" id="ps" hidden></div>
@@ -174,13 +180,17 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     <div class="seg" id="tChips" style="margin-bottom:10px" role="group" aria-label="공시 종류"></div>
     <div class="ledger" id="tList"></div>
   </div>
+  <div id="ffp" hidden><div id="ff13"></div></div>
+  <div id="vnp" hidden><div id="vnc"></div></div>
 </main>
 
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const PAGE='v261229.9';
+  const PAGE='v261229.10';
   let rows=[], range=0, shown=20, tab='mstr', U='BTC';
+  const GR={tr:[['mstr','MSTR'],['bmnr','BMNR']],z1:[['thl','Thiel'],['vance','Vance'],['ff','Founders Fund']]};
+  const grOf=t=>Object.keys(GR).find(g=>GR[g].some(x=>x[0]===t))||'tr';let LASTS={tr:'mstr',z1:'thl'};try{Object.assign(LASTS,JSON.parse(localStorage.getItem('subs')||'{}'))}catch(e){}
   const data={mstr:null,bmnr:null};
   const TABS={
     mstr:{col:'filings',unit:'BTC',color:'var(--btc)',hT:'BTC holdings',aT:'Avg cost',
@@ -332,29 +342,41 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
 
   // ---- zeroto1 13F 비중 (Thiel Macro, 분기 말 기준) + 직접 보유 지분 (13D/G, 회사 지분율) — v261228.36
-  let f13=[],qSel=-1;
+  let f13=[],ff13=[],VN=null;const QS={t13:-1,ff13:-1};
   const PAL=['#4a86c5','#c9a227','#9065c0','#2f9e8f','#c26aa8','#8f9a3a','#6f7fa0','#a07a4a','#7a7a7a'];
   const qLbl=p=>{const [y,m]=p.split('-');return 'Q'+Math.ceil(+m/3)+"'"+y.slice(2)};
   const fM0=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
-  function colMap(){const tot={};f13.forEach(q=>q.pos.forEach(x=>{tot[x.t]=(tot[x.t]||0)+x.v}));const m={};Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).forEach((k,i)=>m[k]=PAL[Math.min(i,PAL.length-1)]);return m}
-  function render13(){
-    const el=$('t13');if(!f13.length){el.innerHTML='';return}
-    if(qSel<0||qSel>=f13.length)qSel=f13.length-1;
-    const q=f13[qSel],pv=f13[qSel-1],CM=colMap(),tot=q.total||0;
+  function colMap(F){const tot={};F.forEach(q=>q.pos.forEach(x=>{tot[x.t]=(tot[x.t]||0)+x.v}));const m={};Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).forEach((k,i)=>m[k]=PAL[Math.min(i,PAL.length-1)]);return m}
+  function render13(id){id=id||'t13';const F=id==='ff13'?ff13:f13,LB=id==='ff13'?'Founders Fund · 13F':'Thiel Macro · 13F';
+    const el=$(id);if(!F.length){el.innerHTML=id==='ff13'?'<div class="state">—</div>':'';return}
+    let qSel=QS[id];if(qSel<0||qSel>=F.length)qSel=QS[id]=F.length-1;
+    const q=F[qSel],pv=F[qSel-1],CM=colMap(F),tot=q.total||0;
     const prev={};(pv?pv.pos:[]).forEach(x=>prev[x.t]=x);
     const chg=x=>{const o=prev[x.t];if(!pv)return '';if(!o)return '<span class="tag add">New</span>';const c=(x.s-o.s)/o.s*100;
       return Math.abs(c)<0.5?'<span class="tag">=</span>':`<span class="tag ${c>0?'add':'cut'}">${c>0?'+':'−'}${Math.abs(c).toFixed(Math.abs(c)<10?1:0)}%</span>`};
     const mx=Math.max(...q.pos.map(x=>x.v),1);
     const rows=q.pos.map(x=>`<div class="wr"><span class="sw" style="background:${CM[x.t]}"></span><span class="tk">${esc(x.pc?x.t+' '+x.pc:x.t)}</span><span class="wb"><i style="width:${x.v/mx*100}%;background:${CM[x.t]}"></i></span><span class="num">${(x.v/tot*100).toFixed(1)}%</span>${chg(x)}</div>`).join('');
-    const gx=pv?pv.pos.filter(o=>!q.pos.some(x=>x.t===o.t)).map(o=>o.t):[];
-    const gone=gx.length?`<div class="wr out" style="grid-template-columns:10px 1fr 62px"><span class="sw" style="background:var(--line)"></span><span class="tk">${esc(gx.join(' · '))}</span><span class="tag cut">Exit</span></div>`:'';
+    // 운용사가 이번 분기 13F 를 안 냈으면 판 것인지 알 수 없음 → Exit 대신 No 13F
+    const gA=pv?pv.pos.filter(o=>!q.pos.some(x=>x.t===o.t)):[],nf=o=>o.m&&q.mg&&!o.m.some(c=>q.mg.includes(c));
+    const gRow=(L,tg,c)=>L.length?`<div class="wr out" style="grid-template-columns:10px 1fr auto"><span class="sw" style="background:var(--line)"></span><span class="tk">${esc(L.map(o=>o.t).join(' · '))}</span><span class="tag ${c}">${tg}</span></div>`:'';
+    const gone=gRow(gA.filter(o=>!nf(o)),'Exit','cut')+gRow(gA.filter(nf),'No 13F','out');
     const stack=tot?q.pos.map(x=>`<i style="flex:${x.v} 0 0;background:${CM[x.t]}"></i>`).join(''):'';
-    const qs=f13.map((z,i)=>{const T=z.total||0;return `<button type="button" data-q="${i}" aria-pressed="${i===qSel}" aria-label="${krDate(z.period)}"><span class="col${T?'':' nil'}">${T?z.pos.map(x=>`<i style="height:${x.v/T*100}%;background:${CM[x.t]}"></i>`).join(''):''}</span><span>${qLbl(z.period)}</span></button>`}).join('');
-    el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">Thiel Macro · 13F</div><div class="v num">${tot?fM0(tot):'$0'}</div></div>
+    const qs=F.map((z,i)=>{const T=z.total||0;return `<button type="button" data-q="${i}" aria-pressed="${i===qSel}" aria-label="${krDate(z.period)}"><span class="col${T?'':' nil'}">${T?z.pos.map(x=>`<i style="height:${x.v/T*100}%;background:${CM[x.t]}"></i>`).join(''):''}</span><span>${qLbl(z.period)}</span></button>`}).join('');
+    el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">${LB}</div><div class="v num">${tot?fM0(tot):'$0'}</div></div>
       <div class="r"><div class="k num">${lnk(q.url,krDate(q.period))}</div><div class="k num">Filed ${krDate(q.filed).slice(5)}</div></div></div>
       <div class="stack">${stack}</div><div class="wl">${rows}${gone}</div>
-      <div class="qs">${qs}</div></div>`;
-    el.querySelectorAll('.qs button').forEach(b=>b.onclick=()=>{qSel=+b.dataset.q;render13()});
+      <div class="qs">${qs}</div>${id==='ff13'?'<p class="note">13F · listed only</p>':''}</div>`;
+    el.querySelectorAll('.qs button').forEach(b=>b.onclick=()=>{QS[id]=+b.dataset.q;render13(id)});
+  }
+  function renderVance(){
+    const el=$('vnc');if(!VN){el.innerHTML='<div class="state">—</div>';return}
+    const lg=v=>Math.max(0,Math.min(1,(Math.log10(v)-3)/(Math.log10(5e6)-3)))*100;
+    const fK=v=>v>=1e6?(v/1e6).toFixed(0)+'M':Math.round(v/1e3)+'K',fR=(a,b)=>{const A=fK(a),B=fK(b);return '$'+(A.slice(-1)===B.slice(-1)?A.slice(0,-1):A)+'–'+B};
+    const rows=VN.items.map(x=>`<div class="wr" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px"><span class="tk" style="white-space:normal;line-height:1.25">${esc(x.t)}${x.sp?'<br><span class="k">Spouse</span>':''}</span><span class="rg"><i style="left:${lg(x.lo)}%;width:${Math.max(3,lg(x.hi)-lg(x.lo))}%;background:${x.narya?'#9065c0':x.t==='BTC'?'var(--btc)':'var(--fg)'};opacity:${x.narya?1:.7}"></i></span><span class="num" style="text-align:right;font-size:13px;white-space:nowrap">${fR(x.lo,x.hi)}</span></div>`).join('');
+    el.innerHTML=`<div class="card"><div class="ch"><div><div class="k">${esc(VN.name)} · ${esc(VN.form)}</div><div class="v num">${esc(VN.year)}</div></div>
+      <div class="r"><div class="k num">${lnk(VN.url,'Filed '+krDate(VN.filed).slice(2))}</div></div></div>
+      <div class="wl">${rows}</div>
+      ${VN.thiel?`<p class="note">${lnk(VN.thiel.url,esc(VN.thiel.text)+' · '+krDate(VN.thiel.date).slice(0,7))}</p>`:''}</div>`;
   }
   function renderDir(){
     const el=$('tDir');if(!thl||!thl.length){el.innerHTML='';return}
@@ -497,13 +519,16 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   }
 
   function render(){
-    if(thl)marks();
-    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
-    $('coin').hidden=tab==='thl';$('thl').hidden=tab!=='thl';
+    const g=grOf(tab);LASTS[g]=tab;
+    document.querySelectorAll('.tabs button[data-g]').forEach(x=>x.setAttribute('aria-selected',x.dataset.g===g?'true':'false'));
+    $('sub').innerHTML=GR[g].map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+    $('sub').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));if(thl)marks();
+    $('sub').hidden=false;$('coin').hidden=!TABS[tab];$('thl').hidden=tab!=='thl';$('ffp').hidden=tab!=='ff';$('vnp').hidden=tab!=='vance';
     if(tab==='thl'){renderT();return}
+    if(tab==='ff'){render13('ff13');return}
+    if(tab==='vance'){renderVance();return}
     const T=TABS[tab]; U=T.unit; rows=data[tab]||[];
     $('hT').textContent=T.hT; $('aT').textContent=T.aT; $('hI').style.background=T.color;
-    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
     if(!rows.length){
       const msg=data[tab]===null?(failed||'…'):T.empty;
       $('tiles').innerHTML='<div class="tile wide"><div class="state">'+msg+'</div></div>';
@@ -518,18 +543,19 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   let failed='';
   // 마지막으로 본 뒤 새로 생긴 것: 탭에 초록 점, 줄 왼쪽에 초록 선 (이 기기에만 저장)
   let SEEN={},PSEEN={};try{SEEN=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
-  function latest(t){if(t==='thl')return thl&&thl.length?thl.map(d=>d.tx_date||d.filed).sort().pop():null;const r=data[t];return r&&r.length?r[r.length-1].date:null}
-  function marks(){for(const t of ['mstr','bmnr','thl']){const L=latest(t),b=document.querySelector(`.tabs [data-t=${t}]`);if(!L)continue;if(!SEEN[t])SEEN[t]=L;
-      if(t===tab){if(!(t in PSEEN))PSEEN[t]=SEEN[t];SEEN[t]=L}if(b)b.classList.toggle('nwd',L>SEEN[t])}
+  function latest(t){if(t==='ff')return ff13.length?ff13[ff13.length-1].filed:null;if(t==='vance')return VN?VN.filed:null;if(t==='thl')return thl&&thl.length?thl.map(d=>d.tx_date||d.filed).sort().pop():null;const r=data[t];return r&&r.length?r[r.length-1].date:null}
+  function marks(){const nw={};for(const t of ['mstr','bmnr','thl','ff','vance']){const L=latest(t),b=document.querySelector(`#sub [data-t=${t}]`);if(!L)continue;if(!SEEN[t])SEEN[t]=L;
+      if(t===tab){if(!(t in PSEEN))PSEEN[t]=SEEN[t];SEEN[t]=L}nw[t]=L>SEEN[t];if(b)b.classList.toggle('nwd',nw[t])}
+    document.querySelectorAll('.tabs button[data-g]').forEach(b=>b.classList.toggle('nwd',GR[b.dataset.g].some(x=>nw[x[0]])));
     try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
   const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
   document.querySelectorAll('.ranges button').forEach(b=>b.addEventListener('click',()=>{
     range=+b.dataset.r;document.querySelectorAll('.ranges button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render()}));
   const SY={};
-  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
-    if(b.dataset.t===tab){scrollTo({top:0,behavior:'smooth'});return}
-    SY[tab]=scrollY;tab=b.dataset.t;shown=20;try{localStorage.setItem('tab',tab)}catch(e){}render();scrollTo(0,SY[tab]||0)}));
-  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'))tab=s}catch(e){}
+  function go(t){if(t===tab){scrollTo({top:0,behavior:'smooth'});return}
+    SY[tab]=scrollY;tab=t;shown=20;LASTS[grOf(t)]=t;try{localStorage.setItem('tab',tab);localStorage.setItem('subs',JSON.stringify(LASTS))}catch(e){}render();scrollTo(0,SY[tab]||0)}
+  document.querySelectorAll('.tabs button[data-g]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;if(['coin','thl','ffp','vnp'].every(i=>$(i).hidden)){if(grOf(tab)!==g)tab=LASTS[g];render();return}go(grOf(tab)===g?tab:LASTS[g])}));  // Records 에서 돌아올 때는 다시 그림
+  try{const s=localStorage.getItem('tab');if(s&&(TABS[s]||s==='thl'||s==='ff'||s==='vance'))tab=s}catch(e){}
   render();
 
   // 마지막으로 받은 자료를 이 기기에 두고 먼저 그린 뒤 새 자료로 바꿈 (빠르게 열기, 끊겨도 보임)
@@ -546,7 +572,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     ps={mstr:[],bmnr:[]};C('pershare').forEach(x=>{if(x&&ps[x.tab]&&x.date)ps[x.tab].push(x)});Object.values(ps).forEach(a=>a.sort((a,b)=>a.date<b.date?-1:1));
     mh={mstr:null,bmnr:null};C('mnav_hist').forEach(x=>{if(x&&x.tab in mh)mh[x.tab]=x});
     goals={};C('goals').forEach(x=>{if(x&&x.tab)goals[x.tab]=x});
-    thl=C('thiel').filter(d=>d&&d.kind&&d.filed);f13=(J.thiel13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);
+    thl=C('thiel').filter(d=>d&&d.kind&&d.filed);f13=(J.thiel13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);ff13=(J.ff13f||[]).slice().sort((a,b)=>a.period<b.period?-1:1);VN=J.vance||null;
     if(J.updated_at){$('upd').textContent='Updated '+J.updated_at.slice(0,16).replace('T',' ').replace(/-/g,'.')+' KST';
       if((J.fails||[]).length)$('upd').innerHTML+=` · <span class="down">Failed: ${esc(J.fails.join(', '))}</span>`;
       $('upd').classList.toggle('down',Date.now()-new Date(J.updated_at)>80*36e5)}  // 토 07:20→화 07:20 = 72시간, 그보다 오래면 갱신이 멈춘 것
@@ -570,7 +596,7 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
   const h1=document.querySelector('header h1'),tabs=document.querySelector('.tabs');
   if(!h1||!tabs)return;
   h1.classList.add('vlp');
-  const P=['coin','pf','thl','vs'].map(i=>document.getElementById(i)).filter(Boolean);
+  const P=['sub','coin','thl','ffp','vnp'].map(i=>document.getElementById(i)).filter(Boolean);
   const panel=document.createElement('div');panel.id='vrecp';panel.hidden=true;
   tabs.after(panel);
   let btn=null,on=false,frame=null,prev=null;
