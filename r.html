@@ -172,30 +172,24 @@ function switchView(){
      <span class="small ${s.state==="done"?"ok":"muted"}">${s.state==="done"?(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">확인됨 ${esc(md(s.date))}</a>`:`확인됨 ${esc(md(s.date))}`):"대기"}</span></div>
      ${s.state!=="done"&&s.hint?`<div class="small muted">알리미 감지 ${esc(md(s.hint.date))} · 미확인</div>`:""}
      <form class="st w" data-id="${esc(s.id)}">${s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}</form></div>`).join("");
-  const p=S.plan||{},r=S.rates||{},c=S.coins||{};
-  const pv=v=>v?esc(v):`<span class="muted">미정</span>`;
+  const r=S.rates||{},c=S.coins||{};
   const coin=(k,n)=>{const x=c[k];return `<div class="tile"><div class="k">${n}</div><div class="v num">${x?"$"+Number(x.price).toFixed(2):"–"}</div><div class="small muted num">${x&&x.mnav!=null?"EV mNAV "+Number(x.mnav).toFixed(2):""}</div></div>`};
+  const fomc=(S.fomc||[]).map(f=>`<span class="chip num">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
+  const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
+     <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
   $("#v").innerHTML=`<h2>FST</h2>${steps}
-   <div class="small">매도 비율 ${pv(p.sell_ratio)}</div>
    <h2>MSTR · BMNR</h2>
-   <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
-   <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}${r.next?` · 다음 회의 ${esc(md(r.next))}`:""}</div></div>
    <div class="tiles">${coin("mstr","MSTR")}${coin("bmnr","BMNR")}</div>
-   <div class="small">진입가 MSTR ${pv(p.entry_mstr)} · BMNR ${pv(p.entry_bmnr)}</div>
-   <div class="small">이 위면 안 옮김 MSTR ${pv(p.max_mstr)} · BMNR ${pv(p.max_bmnr)}</div>
-   <details class="card w" id="pl"><summary>Plan</summary><form id="plf">
-    <label>매도 비율<input name="sell_ratio" value="${esc(p.sell_ratio||"")}"></label>
-    <div class="row2"><label>MSTR 진입가<input name="entry_mstr" value="${esc(p.entry_mstr||"")}"></label><label>BMNR 진입가<input name="entry_bmnr" value="${esc(p.entry_bmnr||"")}"></label></div>
-    <div class="row2"><label>MSTR 상한<input name="max_mstr" value="${esc(p.max_mstr||"")}"></label><label>BMNR 상한<input name="max_bmnr" value="${esc(p.max_bmnr||"")}"></label></div>
-    <button class="pri">Save</button></form></details>`;
+   <div class="card"><div class="hd"><b>미국 기준금리</b><span class="num">${r.upper!=null?`${r.lower.toFixed(2)}–${r.upper.toFixed(2)}%`:"–"}</span></div>
+   <div class="small muted">${r.last_change?`${esc(md(r.last_change))} ${esc(r.last_dir)}`:""}</div>
+   <div class="chips">${fomc}</div><div class="small muted">★ 점도표</div></div>
+   <h2>코인 법안 (미국 · 보도 기준)</h2>${bills}`;
   if(STATIC)return;
   $("#v").querySelectorAll("form.st").forEach(f=>{
     const u=f.querySelector("[data-undo]");
     if(u)u.onclick=async()=>{const r=await api("switch",{action:"step",id:f.dataset.id,state:"wait"});if(r.ok){D=r.j;render()}};
     f.onsubmit=async ev=>{ev.preventDefault();const r=await api("switch",{action:"step",id:f.dataset.id,state:"done",date:f.elements.date.value,url:f.elements.url.value});if(r.ok){D=r.j;render()}};
   });
-  $("#plf").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={action:"plan"};["sell_ratio","entry_mstr","entry_bmnr","max_mstr","max_bmnr"].forEach(k=>b[k]=f.elements[k].value);
-    const r=await api("switch",b);if(r.ok){D=r.j;render()}};
 }
 
 /* ---------------- Rules */
