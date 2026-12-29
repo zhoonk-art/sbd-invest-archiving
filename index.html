@@ -611,9 +611,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     try{localStorage.setItem('seen',JSON.stringify(SEEN))}catch(e){}}
   const isNew=(t,d)=>PSEEN[t]&&d>PSEEN[t];
   // 옆으로 밀면 옆 하위 탭으로 (그래프·분기 막대 위는 제외)
-  {let x0=null,y0=0;document.addEventListener('touchstart',e=>{const t=e.target;if(t.closest('.chartwrap,.qs,.tabs,.subt,iframe,#vrecp')||e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  {let x0=null,y0=0;document.addEventListener('touchstart',e=>{const t=e.target;if(t.closest('.chartwrap,.qs,.tabs,.subt,iframe,.vpan')||e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
    document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.5)return;
-     if(document.getElementById('vrecp')&&!document.getElementById('vrecp').hidden)return;const L=GR[grOf(tab)].map(x=>x[0]),i=L.indexOf(tab),j=i+(dx<0?1:-1);if(j>=0&&j<L.length)go(L[j])},{passive:true})}
+     if([...document.querySelectorAll('.vpan')].some(x=>!x.hidden))return;const L=GR[grOf(tab)].map(x=>x[0]),i=L.indexOf(tab),j=i+(dx<0?1:-1);if(j>=0&&j<L.length)go(L[j])},{passive:true})}
   {const f=$('fFold');try{f.open=localStorage.getItem('fOpen')==='1'}catch(e){}f.addEventListener('toggle',()=>{try{localStorage.setItem('fOpen',f.open?'1':'0')}catch(e){}})}
   try{const v=localStorage.getItem('rng');if(v!=null&&['0.25','1','0'].includes(v))range=+v}catch(e){}
   const rgSync=()=>document.querySelectorAll('#rgs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===range?'true':'false'));rgSync();
@@ -656,8 +656,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 
 <style>
 h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.tabs .vrec{grid-column:1/-1;border-top:1px solid var(--line)!important}
-#vrecp iframe{width:100%;border:0;display:block;min-height:420px;background:transparent}
+.tabs .vrec{grid-row:2;grid-column:1;border-top:1px solid var(--line)!important}
+.tabs .vchk{grid-row:2;grid-column:2;border-top:1px solid var(--line)!important}
+.vpan iframe{width:100%;border:0;display:block;min-height:420px;background:transparent}
 </style>
 <script>
 (()=>{
@@ -665,34 +666,36 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
   if(!h1||!tabs)return;
   h1.classList.add('vlp');
   const P=['sub','coin','thl','ffp','vnp'].map(i=>document.getElementById(i)).filter(Boolean);
-  const panel=document.createElement('div');panel.id='vrecp';panel.hidden=true;
-  tabs.after(panel);
-  let btn=null,on=false,frame=null,prev=null;
-  const fit=()=>{try{const d=frame.contentDocument;frame.style.height=Math.max(420,d.documentElement.scrollHeight)+'px'}catch(e){}};
-  const keepHidden=new MutationObserver(()=>{if(on)P.forEach(p=>{if(!p.hidden)p.hidden=true})});
+  const T=[{cls:'vrec',id:'vrecp',label:'Records',src:'r.html'},{cls:'vchk',id:'vchkp',label:'Checklist',src:'c.html'}];
+  let anchor=tabs;
+  T.forEach(t=>{t.panel=document.createElement('div');t.panel.id=t.id;t.panel.className='vpan';t.panel.hidden=true;anchor.after(t.panel);anchor=t.panel});
+  let shown=false,cur=null;
+  const fit=f=>{try{f.style.height=Math.max(420,f.contentDocument.documentElement.scrollHeight)+'px'}catch(e){}};
+  const keepHidden=new MutationObserver(()=>{if(cur)P.forEach(p=>{if(!p.hidden)p.hidden=true})});
   P.forEach(p=>keepHidden.observe(p,{attributes:true,attributeFilter:['hidden']}));
-  function open(){
-    on=true;
-    tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));
-    P.forEach(p=>p.hidden=true);panel.hidden=false;
-    if(!frame){frame=document.createElement('iframe');frame.title='Records';frame.src='r.html';
-      frame.addEventListener('load',()=>{fit();try{new ResizeObserver(fit).observe(frame.contentDocument.documentElement)}catch(e){setInterval(fit,800)}});
-      panel.appendChild(frame)}
+  function open(t){
+    cur=t;
+    tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===t.btn?'true':'false'));
+    P.forEach(p=>p.hidden=true);T.forEach(o=>o.panel.hidden=o!==t);
+    if(!t.frame){const f=t.frame=document.createElement('iframe');f.title=t.label;f.src=t.src;
+      f.addEventListener('load',()=>{fit(f);try{new ResizeObserver(()=>fit(f)).observe(f.contentDocument.documentElement)}catch(e){setInterval(()=>fit(f),800)}});
+      t.panel.appendChild(f)}
   }
-  function close(){if(!on)return;on=false;panel.hidden=true;btn&&btn.setAttribute('aria-selected','false')}
+  function close(){if(!cur)return;cur=null;T.forEach(o=>{o.panel.hidden=true;o.btn&&o.btn.setAttribute('aria-selected','false')})}
   function reveal(show){
-    if(show&&!btn){btn=document.createElement('button');btn.type='button';btn.role='tab';btn.className='vrec';
-      btn.textContent='Records';btn.setAttribute('aria-selected','false');btn.addEventListener('click',open);tabs.appendChild(btn)}
-    if(!show&&btn){if(on){close();const t=tabs.querySelector('button:not(.vrec)');t&&t.click()}btn.remove();btn=null}
+    if(show&&!shown){T.forEach(t=>{const b=t.btn=document.createElement('button');b.type='button';b.role='tab';b.className=t.cls;
+      b.textContent=t.label;b.setAttribute('aria-selected','false');b.addEventListener('click',()=>open(t));tabs.appendChild(b)});shown=true}
+    if(!show&&shown){if(cur){close();const x=tabs.querySelector('button:not(.vrec):not(.vchk)');x&&x.click()}
+      T.forEach(t=>{t.btn.remove();t.btn=null});shown=false}
     try{show?sessionStorage.setItem('vrec','1'):sessionStorage.removeItem('vrec')}catch(e){}
   }
-  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn)close()},true);
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!T.some(t=>t.btn===b))close()},true);
   {const nl=document.getElementById('nwl');nl&&nl.addEventListener('click',e=>{if(e.target.closest('button'))close()},true)}
-  let t=null,x0=0,y0=0;
-  const stop=()=>{clearTimeout(t);t=null};
+  let tm=null,x0=0,y0=0;
+  const stop=()=>{clearTimeout(tm);tm=null};
   h1.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;stop();
-    t=setTimeout(()=>{t=null;const s=!btn;reveal(s);if(s)open();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}},700)});
-  h1.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)stop()});
+    tm=setTimeout(()=>{tm=null;const s=!shown;reveal(s);if(s)open(T[0]);try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}},700)});
+  h1.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)stop()});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>h1.addEventListener(k,stop));
   h1.addEventListener('contextmenu',e=>e.preventDefault());
   try{if(sessionStorage.getItem('vrec'))reveal(true)}catch(e){}

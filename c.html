@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>IA Checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --fg:#1d1c19; --muted:#6c6a63; --line:#e3e0d8;
+  --acc:#2f5d8a; --up:#1f7a4d; --down:#b4372f; --warn:#a8650f;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141412; --surface:#1d1c1a; --fg:#ecebe6; --muted:#9a978e; --line:#2f2e2a;
+  --acc:#7fb0e0; --up:#5cc08b; --down:#ec7a70; --warn:#e0a456; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);overflow-wrap:anywhere;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:20px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note,.muted{color:var(--muted)} .small{font-size:13px} .note{font-size:13px;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.tabs button{font:inherit;font-size:13px;font-weight:500;padding:10px 2px;white-space:nowrap;border:0;border-radius:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.danger{background:var(--down);color:#fff;border-color:var(--down)}
+button.link{border:0;background:none;padding:2px 0;color:var(--muted);text-decoration:underline}
+button:disabled{opacity:.5}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+textarea{min-height:52px;resize:vertical}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
+label.ck input{width:20px;height:20px;flex:none;margin:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form{display:flex;flex-direction:column;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px 4px}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--surface);color:var(--fg)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.amt{font-size:13px;color:var(--muted)} .amt b{color:var(--fg);font-weight:500}
+.rl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.rl:first-child{border-top:0}
+.yn{font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;white-space:nowrap;border:1px solid}
+.yn.y{color:var(--up);border-color:var(--up)} .yn.n{color:var(--down);border-color:var(--down)} .yn.na{color:var(--muted);border-color:var(--line)}
+.rl .s{grid-column:2;font-size:12.5px;color:var(--muted)}
+.warn{border:1px solid var(--down);background:color-mix(in srgb,var(--down) 12%,var(--surface));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.warn h2{color:var(--down)}
+.warn p{margin:0;font-size:13.5px} .warn p b{color:var(--down);font-weight:600}
+.okbox{border:1px solid var(--up);border-radius:10px;padding:10px 12px;color:var(--up);font-size:14px;font-weight:500}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.hd>*{min-width:0}
+.badge{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.ex{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--warn);border:2px dashed var(--warn);border-radius:6px;padding:1px 8px;white-space:nowrap}
+.card.exc{border-style:dashed;border-color:var(--warn)}
+.up{color:var(--up)} .down{color:var(--down)}
+.dots{display:flex;gap:3px;flex-wrap:wrap}
+.dots i{font-style:normal;font-size:11px;font-family:var(--mono);border-radius:3px;padding:0 4px;border:1px solid}
+.dots i.y{color:var(--up);border-color:var(--up)} .dots i.n{color:#fff;background:var(--down);border-color:var(--down)} .dots i.na{color:var(--muted);border-color:var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:18px;font-weight:500}
+.tile .d{font-size:12.5px;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--down);border-radius:3px}
+.err{color:var(--down);font-size:13px;min-height:1em;margin:0}
+.gate{max-width:380px;margin:40px auto 0}
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+html.emb body{padding:0 0 24px;background:transparent}
+</style></head>
+<body><main id="app"><p class="note">Loading…</p></main>
+<script>
+if(window.self!==window.top)document.documentElement.classList.add('emb');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATIC=!location.pathname.startsWith('/vault');
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ub64=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+const nf=(v,d=0)=>v==null||isNaN(v)?"–":Number(v).toLocaleString("ko-KR",{maximumFractionDigits:d});
+function kwon(v){ // 1억 2,345만 원
+  if(v==null||isNaN(v))return "–";const s=v<0?"-":"",a=Math.abs(Math.round(v));
+  if(a>=1e8){const e=Math.floor(a/1e8),m=Math.round((a%1e8)/1e4);return s+e+"억"+(m?" "+nf(m)+"만":"")+" 원"}
+  if(a>=1e4)return s+nf(Math.round(a/1e4))+"만 원";return s+nf(a)+" 원"}
+const sgn=v=>v>0?"+":"";
+const today=()=>{const d=new Date(Date.now()+9*36e5);return d.toISOString().slice(0,10)};  // 한국 날짜
+const LS=STATIC?"chk.v1.pub":"chk.v1";  // 노트북 서버·공개 사본은 키가 달라 따로 저장
+const RID=["lev","margin","swing","cool","freq"];
+const RSHORT={lev:"레버리지",margin:"미수",swing:"손절·목표",cool:"쿨다운",freq:"횟수·비중"};
+const EMO=["차분함","확신","불안","조급함(FOMO)","복구 욕심","지루함"];
+const LEVW=["레버리지","인버스","2X","3X","2x","3x","곱버스"];
+
+let KEY=null,D=null,ST={trades:[],exOff:false},tab=sessionStorage.getItem("chktab")||"check",F=null,editing=null;
+let RULES={};  // 규칙 문구·근거는 암호화된 Records 데이터에서만 옴 (이 파일엔 없음)
+
+/* ---------------- 잠금 (Records 와 같은 비밀번호·같은 방식) */
+async function api(path,body){
+  const o=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Vault":"1"},body:JSON.stringify(body)};
+  const r=await fetch("/vault/api/"+path,{credentials:"same-origin",cache:"no-store",...o});
+  let j={};try{j=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,j};
+}
+async function boot(){
+  KEY=null;D=null;
+  if(STATIC)return staticLogin();
+  const {j:s}=await api("state");
+  if(s.authed)return localLoad();
+  if(s.setup_needed){$("#app").innerHTML=`<div class="gate card"><h1>Checklist</h1><p class="small">먼저 Records 탭에서 비밀번호를 정해 주세요.</p></div>`;return}
+  $("#app").innerHTML=`<div class="gate card"><h1>Checklist</h1>
+  <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required></label>
+  <p class="err" id="e">${s.locked?(s.can_setup?"5번 틀려서 잠김. 여기서 맞는 비밀번호를 넣으면 풀려요.":"5번 틀려서 잠김 · 집 노트북에서 풀기"):""}</p><button class="pri">Unlock</button></form></div>`;
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;
+    const r=await api("login",{password:ev.target.p.value});b.disabled=false;
+    if(r.ok)localLoad();else{$("#e").textContent=r.j.error||"실패했어요.";ev.target.p.value=""}};
+}
+async function localLoad(){
+  const [k,d]=await Promise.all([api("ckey"),api("data")]);
+  if(k.status===401||d.status===401)return boot();
+  KEY=await crypto.subtle.importKey("raw",b64(k.j.k),{name:"AES-GCM"},false,["encrypt","decrypt"]);
+  D=d.j;await openStore();
+}
+function lockState(){try{return JSON.parse(localStorage.getItem("vlock")||"{}")}catch(e){return {}}}
+let BLOB=null;
+async function staticLogin(msg){
+  try{const r=await fetch("r.enc.json?t="+Date.now(),{cache:"no-store"});if(r.ok)BLOB=await r.json()}catch(e){}
+  if(!BLOB){$("#app").innerHTML=`<div class="gate card"><h1>Checklist</h1><p class="small">불러오지 못했어요.</p></div>`;return}
+  let ls=lockState();
+  if(ls.epoch!=null&&ls.epoch!==BLOB.epoch){ls={};localStorage.removeItem("vlock")}
+  const locked=(ls.n||0)>=5;
+  try{const v=JSON.parse(sessionStorage.getItem("vk")||"null");   // Records 에서 30분 안에 연 키를 같이 씀
+    if(!locked&&v&&v.salt===BLOB.salt&&Date.now()-v.at<18e5){
+      const key=await crypto.subtle.importKey("raw",b64(v.k),{name:"AES-GCM"},false,["encrypt","decrypt"]);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(BLOB.iv)},key,b64(BLOB.ct));
+      v.at=Date.now();sessionStorage.setItem("vk",JSON.stringify(v));KEY=key;D=JSON.parse(new TextDecoder().decode(pt));return openStore()}
+  }catch(e){sessionStorage.removeItem("vk")}
+  $("#app").innerHTML=`<div class="gate card"><h1>Checklist</h1>
+  <form id="f"><label>Password<input type="password" name="p" autocomplete="current-password" required ${locked?"disabled":""}></label>
+  <p class="err" id="e">${locked?"잠김 · 집 노트북에서 풀기":esc(msg||"")}</p>
+  <button class="pri" ${locked?"disabled":""}>Unlock</button></form></div>`;
+  if(locked)return;
+  $("#f").onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector("button");b.disabled=true;$("#e").textContent="…";
+    try{
+      const key=await pwKey(ev.target.p.value,BLOB.salt,BLOB.iter);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(BLOB.iv)},key,b64(BLOB.ct));
+      try{sessionStorage.setItem("vk",JSON.stringify({k:ub64(await crypto.subtle.exportKey("raw",key)),salt:BLOB.salt,at:Date.now()}))}catch(e){}
+      localStorage.removeItem("vlock");KEY=key;D=JSON.parse(new TextDecoder().decode(pt));openStore();
+    }catch(e){
+      const s=lockState();s.n=(s.n||0)+1;s.epoch=BLOB.epoch;localStorage.setItem("vlock",JSON.stringify(s));
+      staticLogin(s.n>=5?"":`틀림 (${5-s.n}번 남음)`);
+    }};
+}
+async function pwKey(pw,salt,iter){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(salt),iterations:iter},base,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+}
+async function lock(){
+  if(STATIC){try{sessionStorage.removeItem("vk")}catch(e){}}else await api("logout",{});
+  boot();
+}
+
+/* ---------------- 저장 (localStorage, 암호화) */
+async function openStore(){
+  RULES={};(D.chk_rules||[]).forEach(r=>RULES[r.id]=r);
+  const raw=localStorage.getItem(LS);
+  if(!raw){ST={trades:[],exOff:false};return render()}
+  let blob;try{blob=JSON.parse(raw)}catch(e){blob=null}
+  try{
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(blob.iv)},KEY,b64(blob.ct));
+    ST=JSON.parse(new TextDecoder().decode(pt));ST.trades=ST.trades||[];return render();
+  }catch(e){return recoverView(blob)}
+}
+async function persist(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,new TextEncoder().encode(JSON.stringify(ST)));
+  localStorage.setItem(LS,JSON.stringify({v:1,mode:STATIC?"pw":"srv",salt:STATIC?BLOB.salt:"",iter:STATIC?BLOB.iter:0,iv:ub64(iv),ct:ub64(ct),at:new Date().toISOString()}));
+}
+function recoverView(blob){ // 비밀번호를 바꾼 뒤: 예전 비밀번호로 한 번 열어 새 키로 다시 저장
+  $("#app").innerHTML=`<div class="gate card"><h1>Checklist</h1>
+  <p class="small">이 브라우저에 저장된 복기 기록이 지금 키로 안 열려요. 비밀번호를 바꿨다면 예전 비밀번호를 넣어 주세요.</p>
+  <form id="f"><label>예전 비밀번호<input type="password" name="p" required ${blob&&blob.mode==="pw"?"":"disabled"}></label>
+  <p class="err" id="e">${blob&&blob.mode==="pw"?"":"노트북 서버 키가 바뀌었어요. 내보낸 파일이 있으면 새로 시작 후 가져오기."}</p>
+  <button class="pri" ${blob&&blob.mode==="pw"?"":"disabled"}>Open</button></form>
+  <button id="fresh" class="danger">기록 지우고 새로 시작</button></div>`;
+  $("#fresh").onclick=async()=>{if(!confirm("이 브라우저의 복기 기록을 지울까요? 되돌릴 수 없어요."))return;
+    localStorage.setItem(LS+".old."+Date.now(),JSON.stringify(blob));ST={trades:[],exOff:false};await persist();render()};
+  const f=$("#f");f&&(f.onsubmit=async ev=>{ev.preventDefault();$("#e").textContent="…";
+    try{const k=await pwKey(ev.target.p.value,blob.salt,blob.iter);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(blob.iv)},k,b64(blob.ct));
+      ST=JSON.parse(new TextDecoder().decode(pt));await persist();render()}catch(e){$("#e").textContent="안 열려요."}});
+}
+
+/* ---------------- 보기용 예시 (가짜 종목·둥근 숫자) */
+const EXAMPLES=[
+  {id:"ex1",ex:true,date:"2026-01-05",name:"예시전자",side:"buy",qty:100,price:50000,swing:true,stop:46000,target:60000,lev:false,margin:false,total:100000000,held:0,reason:"예시: 실적 발표 전 분할 매수",emo:"차분함",emoText:"",closed:{pct:12,pnl:600000,at:"2026-02-20"}},
+  {id:"ex2",ex:true,date:"2026-01-12",name:"예시바이오 레버리지",side:"buy",qty:200,price:10000,swing:false,lev:true,margin:true,total:100000000,held:0,reason:"예시: 급등 따라 사기",emo:"조급함(FOMO)",emoText:"",closed:{pct:-18,pnl:-360000,at:"2026-01-20"}},
+  {id:"ex3",ex:true,date:"2026-01-14",name:"예시화학",side:"buy",qty:50,price:20000,swing:true,stop:0,target:0,lev:false,margin:false,total:100000000,held:0,reason:"예시: 손절가 없이 스윙",emo:"복구 욕심",emoText:"",closed:null},
+];
+EXAMPLES.forEach(x=>{x.amount=x.qty*x.price});
+const real=()=>ST.trades.filter(t=>!t.ex);
+const shownEx=()=>ST.exOff?[]:EXAMPLES.map(x=>({...x,checks:evaluate(x,[]).checks}));
+
+/* ---------------- 규칙 판정 */
+function tdAfter(a,b){ // a 다음날부터 b 까지 평일 수 (주말 제외)
+  let n=0;const d=new Date(a+"T00:00:00Z"),e=new Date(b+"T00:00:00Z");
+  while(d<e){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w&&w!==6)n++}return n}
+const isLev=n=>LEVW.some(w=>String(n||"").includes(w));
+const norm=s=>String(s||"").replace(/\s+/g,"").toLowerCase();
+function evaluate(t,hist){
+  const c={},why={},buy=t.side==="buy",amt=(+t.qty||0)*(+t.price||0);
+  // 1 레버리지
+  c.lev=!buy?null:!(t.lev||isLev(t.name));
+  why.lev=!buy?"매도":(t.lev||isLev(t.name))?"레버리지·인버스 ETF":"일반 종목";
+  // 2 미수
+  c.margin=!buy?null:!t.margin;why.margin=!buy?"매도":t.margin?"미수 사용":"미수 없음";
+  // 3 스윙 손절·목표
+  if(!buy||!t.swing){c.swing=null;why.swing=!buy?"매도":"스윙 아님"}
+  else{const p=+t.price,s=+t.stop,g=+t.target,sp=p&&s?(s/p-1)*100:null;
+    const inR=sp!=null&&sp<=-8+1e-9&&sp>=-10-1e-9;
+    c.swing=!!(s&&g&&g>p&&inR);
+    const gp=p&&g?(g/p-1)*100:null,parts=[];
+    if(!s)parts.push("손절가 없음");else parts.push(`손절 ${sp.toFixed(1)}%`+(inR?"":" (범위 밖)"));
+    if(!g)parts.push("목표가 없음");else parts.push(`목표 ${sgn(gp)}${gp.toFixed(1)}%`+(g>p?"":" (단가 이하)"));
+    why.swing=parts.join(" · ")}
+  // 4 쿨다운: 같은 종목의 가장 최근 매도
+  if(!buy){c.cool=null;why.cool="매도"}
+  else{const ls=hist.filter(h=>h.side==="sell"&&norm(h.name)===norm(t.name)&&h.date<=t.date&&h.id!==t.id).sort((a,b)=>a.date<b.date?1:-1)[0];
+    if(!ls){c.cool=true;why.cool="최근 매도 없음"}
+    else{const n=tdAfter(ls.date,t.date),lim=ls.price*0.95,okD=n>=3,okP=+t.price<=lim+1e-9;
+      c.cool=okD&&okP;
+      why.cool=`${ls.date.slice(5).replace("-",".")} ${nf(ls.price)}원 매도 → ${n}거래일 뒤`+(okD?"":" (3일 안)")+`, ${sgn((t.price/ls.price-1)*100)}${((t.price/ls.price-1)*100).toFixed(1)}%`+(okP?"":" (-5% 이하 아님)")}}
+  // 5 횟수·비중
+  const ym=(t.date||"").slice(0,7),cnt=hist.filter(h=>h.date&&h.date.slice(0,7)===ym&&h.id!==t.id).length+1;
+  const tot=+t.total||0,w=buy&&tot>0?((+t.held||0)+amt)/tot*100:null;
+  const okC=cnt<=10,okW=w==null||w<=40+1e-9;
+  c.freq=okC&&okW;
+  why.freq=`이번 달 ${cnt}회째`+(okC?"":" (10회 초과)")+(w==null?(buy?" · 계좌 총액 없음":""):` · 비중 ${w.toFixed(1)}%`+(okW?"":" (40% 초과)"));
+  return {checks:c,why,amount:amt,count:cnt,weight:w};
+}
+const broke=t=>RID.some(k=>t.checks&&t.checks[k]===false);
+
+/* ---------------- 화면 */
+function render(){
+  $("#app").innerHTML=`<div class="tabs" role="tablist">${[["check","매매 전 체크"],["log","복기 기록"],["stats","복기 통계"]].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div>
+  <div id="v"></div>
+  <div class="foot"><span class="chips"><button id="exp">내보내기</button><button id="imp">가져오기</button><input type="file" id="impf" accept="application/json,.json" hidden></span><button class="link" id="lo">Lock</button></div>
+  <p class="note">기록은 이 브라우저에만 암호화돼 저장돼요. 다른 기기·주소는 내보내기→가져오기.</p>`;
+  $$(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sessionStorage.setItem("chktab",tab);render()});
+  $("#lo").onclick=lock;
+  $("#exp").onclick=exportJson;$("#imp").onclick=()=>$("#impf").click();$("#impf").onchange=importJson;
+  ({check:checkView,log:logView,stats:statsView})[tab]();
+}
+
+function holdingFor(name){const h=(D.stats&&D.stats.holdings)||[];const n=norm(name);return n?h.find(x=>norm(x.name)===n):null}
+function newForm(){
+  const s=D.stats||{};
+  return {id:"",date:today(),name:"",side:"buy",qty:"",price:"",swing:false,stop:"",target:"",lev:false,margin:false,
+    total:s.total?Math.round(s.total):"",held:"",reason:"",emo:"",emoText:"",closed:null};
+}
+function checkView(){
+  if(!F)F=newForm();
+  const s=D.stats||{},hl=(s.holdings||[]).map(h=>h.name);
+  $("#v").innerHTML=`<div class="card"><div class="hd"><h2>${editing?"기록 고치기":"매매 전 체크"}</h2>${editing?`<button class="link" id="cx">취소</button>`:""}</div>
+  <form id="cf" autocomplete="off">
+    <div class="seg" role="group"><button type="button" data-s="buy" aria-pressed="${F.side==="buy"}">매수</button><button type="button" data-s="sell" aria-pressed="${F.side==="sell"}">매도</button></div>
+    <div class="row2"><label>종목<input name="name" list="hl" value="${esc(F.name)}" required></label><label>날짜<input type="date" name="date" value="${esc(F.date)}" required></label></div>
+    <datalist id="hl">${hl.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    <div class="row2"><label>수량<input name="qty" inputmode="decimal" value="${esc(F.qty)}" required></label><label>단가(원)<input name="price" inputmode="decimal" value="${esc(F.price)}" required></label></div>
+    <p class="amt" id="amt"></p>
+    <div class="row2"><label>계좌 총액(원)<input name="total" inputmode="numeric" value="${esc(F.total)}"></label><label>이미 가진 금액(원)<input name="held" inputmode="numeric" value="${esc(F.held)}" placeholder="0"></label></div>
+    ${s.total?`<p class="note">계좌 총액 기본값: Records ${esc(s.as_of||"")} 기준 ${kwon(s.total)}</p>`:""}
+    <div id="buyOnly" ${F.side==="buy"?"":"hidden"}>
+      <label class="ck"><input type="checkbox" name="lev" ${F.lev?"checked":""}>레버리지·인버스 ETF</label>
+      <label class="ck"><input type="checkbox" name="margin" ${F.margin?"checked":""}>미수(마이너스 예수금)로 산다</label>
+      <label class="ck"><input type="checkbox" name="swing" ${F.swing?"checked":""}>2주~3개월 스윙</label>
+      <div class="row2" id="sw" ${F.swing?"":"hidden"}><label>손절가(원)<input name="stop" inputmode="decimal" value="${esc(F.stop)}"></label><label>목표가(원)<input name="target" inputmode="decimal" value="${esc(F.target)}"></label></div>
+      <p class="note" id="swh" ${F.swing?"":"hidden"}></p>
+    </div>
+    <div id="res"></div>
+    <label>이유 한 줄<input name="reason" value="${esc(F.reason)}" maxlength="200"></label>
+    <div><div class="note" style="margin-bottom:4px">감정</div><div class="chips" id="emo">${EMO.map(e=>`<button type="button" class="chip" data-e="${esc(e)}" aria-pressed="${F.emo===e}">${esc(e)}</button>`).join("")}</div></div>
+    <input name="emoText" value="${esc(F.emoText)}" placeholder="감정 직접 쓰기 (선택)" maxlength="100">
+    <p class="err" id="ce"></p>
+    <button class="pri" id="save">저장</button>
+  </form></div>`;
+  const f=$("#cf");
+  $$(".seg button").forEach(b=>b.onclick=()=>{F.side=b.dataset.s;$$(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#buyOnly").hidden=F.side!=="buy";upd()});
+  $$("#emo .chip").forEach(b=>b.onclick=()=>{F.emo=F.emo===b.dataset.e?"":b.dataset.e;$$("#emo .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.e===F.emo))});
+  $("#cx")&&($("#cx").onclick=()=>{editing=null;F=null;tab="log";render()});
+  let heldAuto=!F.held;
+  f.addEventListener("input",ev=>{
+    const n=ev.target.name;
+    if(n==="held")heldAuto=!ev.target.value;
+    if(n==="name"){if(isLev(f.name.value))f.lev.checked=true;
+      const h=holdingFor(f.name.value);if(heldAuto)f.held.value=h?Math.round(h.value):""}
+    if(n==="swing"){$("#sw").hidden=$("#swh").hidden=!f.swing.checked}
+    upd()});
+  f.onsubmit=async ev=>{ev.preventDefault();const r=upd();
+    if(!F.name||!(F.qty>0)||!(F.price>0)){$("#ce").textContent="종목·수량·단가를 넣어 주세요.";return}
+    if(F.side==="buy"&&F.swing&&(!F.stop||!F.target)&&!confirm("스윙인데 손절가·목표가가 비어 있어요. 그래도 저장할까요?"))return;
+    if(broke(r)&&!confirm("규칙을 어긴 매매예요. 그래도 기록할까요?"))return;
+    const rec={...F,amount:r.amount,checks:r.checks,why:r.why,id:editing||("t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),savedAt:new Date().toISOString()};
+    if(editing){const i=ST.trades.findIndex(t=>t.id===editing);if(i>=0){rec.closed=ST.trades[i].closed;ST.trades[i]=rec}}
+    else ST.trades.push(rec);
+    await persist();editing=null;F=null;tab="log";sessionStorage.setItem("chktab",tab);render()};
+  upd();
+  function upd(){
+    const g=k=>f[k]?f[k].value.trim():"",num=k=>{const v=g(k).replace(/,/g,"");return v===""?"":Number(v)};
+    Object.assign(F,{name:g("name"),date:g("date"),qty:num("qty"),price:num("price"),total:num("total"),held:num("held"),
+      stop:num("stop"),target:num("target"),lev:f.lev.checked,margin:f.margin.checked,swing:f.swing.checked,reason:g("reason"),emoText:g("emoText")});
+    const r=evaluate(F,real());
+    $("#amt").innerHTML=`금액 <b class="num">${nf(r.amount)}원</b> · ${kwon(r.amount)}`;
+    if(F.swing&&F.price>0){const lo=Math.round(F.price*0.9),hi=Math.round(F.price*0.92);
+      $("#swh").textContent=`손절 범위 ${nf(lo)} ~ ${nf(hi)}원 (-10% ~ -8%)`+(F.stop?` · 지금 ${sgn((F.stop/F.price-1)*100)}${((F.stop/F.price-1)*100).toFixed(1)}%`:"")}
+    const bad=RID.filter(k=>r.checks[k]===false);
+    $("#res").innerHTML=`${bad.length?`<div class="warn" role="alert"><h2>규칙 ${bad.length}개 어김</h2>${bad.map(k=>`<p><b>${esc(RSHORT[k])}</b> · ${esc((RULES[k]||{}).why||"")}</p>`).join("")}</div>`
+      :!(F.name&&F.qty>0&&F.price>0)?`<p class="note">종목·수량·단가를 넣으면 판정해요.</p>`:`<div class="okbox">5개 규칙 모두 지킴</div>`}
+      <div class="card" style="margin-top:10px;gap:0">${RID.map((k,i)=>{const v=r.checks[k];
+        return `<div class="rl"><span class="yn ${v===true?"y":v===false?"n":"na"}">${v===true?"예":v===false?"아니오":"해당 없음"}</span><span>${i+1}. ${esc((RULES[k]||{}).title||RSHORT[k])}</span><span class="s">${esc(r.why[k])}</span></div>`}).join("")}</div>`;
+    $("#save").textContent=editing?"고친 내용 저장":bad.length?"어긴 채로 기록":"기록";
+    $("#save").className=bad.length?"danger":"pri";
+    return r;
+  }
+}
+
+function dots(t){return `<span class="dots">${RID.map((k,i)=>{const v=t.checks&&t.checks[k];return `<i class="${v===true?"y":v===false?"n":"na"}" title="${esc(RSHORT[k])}">${i+1}</i>`}).join("")}</span>`}
+function tradeCard(t){
+  const c=t.closed,emo=[t.emo,t.emoText].filter(Boolean).join(" · ");
+  return `<div class="card ${t.ex?"exc":""}" data-id="${esc(t.id)}">
+  <div class="hd"><b>${t.ex?`<span class="ex">예시</span> `:""}${esc(t.name)}</b><span class="badge ${t.side==="buy"?"":"muted"}">${t.side==="buy"?"매수":"매도"}</span></div>
+  <div class="small muted num">${esc(t.date)} · ${nf(t.qty,4)}주 × ${nf(t.price,2)}원 = ${kwon(t.amount)}</div>
+  ${t.reason?`<div class="small">${esc(t.reason)}</div>`:""}
+  <div class="hd small"><span class="muted">${esc(emo)}</span>${dots(t)}</div>
+  ${broke(t)?`<div class="small down">어김: ${RID.filter(k=>t.checks[k]===false).map(k=>RSHORT[k]).join(", ")}</div>`:""}
+  ${c?`<div class="hd small"><span>결과 <b class="num ${c.pct>0?"up":c.pct<0?"down":""}">${sgn(c.pct)}${nf(c.pct,2)}%</b> · <span class="num ${c.pnl>0?"up":c.pnl<0?"down":""}">${sgn(c.pnl)}${kwon(c.pnl)}</span></span><span class="muted">${esc(c.at||"")} 마감</span></div>`:""}
+  ${t.ex?"":`<details><summary>${c?"결과 고치기":"결과 적고 마감"}</summary>
+    <form class="cl"><div class="row2"><label>수익률 %<input name="pct" inputmode="decimal" value="${c?esc(c.pct):""}" required></label><label>손익(원)<input name="pnl" inputmode="decimal" value="${c?esc(c.pnl):""}"></label></div>
+    <label>마감일<input type="date" name="at" value="${esc(c?c.at:today())}"></label>
+    <div class="chips"><button class="pri">마감 저장</button>${c?`<button type="button" class="reopen">마감 취소</button>`:""}</div></form></details>
+  <div class="chips"><button type="button" class="ed">수정</button><button type="button" class="del">삭제</button></div>`}
+  </div>`;
+}
+function logView(){
+  const rs=real().slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.savedAt<b.savedAt?1:-1)),ex=shownEx();
+  const open=rs.filter(t=>!t.closed).length;
+  $("#v").innerHTML=`<div class="hd"><h2>복기 기록 <span class="muted small">${rs.length}건${open?` · 마감 전 ${open}`:""}</span></h2><button id="nw">+ 새 체크</button></div>
+  ${rs.length?rs.map(tradeCard).join(""):`<p class="note">아직 기록이 없어요. 매매 전 체크에서 기록하면 여기에 쌓여요.</p>`}
+  ${ex.length?`<div class="hd"><h2><span class="ex">예시</span> 보기용</h2><button id="exoff" class="link">예시 모두 지우기</button></div>${ex.map(tradeCard).join("")}`
+    :`<button id="exon" class="link">예시 다시 보기</button>`}`;
+  $("#nw").onclick=()=>{editing=null;F=null;tab="check";render()};
+  $("#exoff")&&($("#exoff").onclick=async()=>{ST.exOff=true;await persist();render()});
+  $("#exon")&&($("#exon").onclick=async()=>{ST.exOff=false;await persist();render()});
+  $$("#v .card[data-id]").forEach(card=>{
+    const t=ST.trades.find(x=>x.id===card.dataset.id);if(!t)return;
+    const fm=card.querySelector("form.cl");
+    fm&&(fm.onsubmit=async ev=>{ev.preventDefault();const p=Number(String(fm.pct.value).replace(/,/g,"")),q=fm.pnl.value===""?null:Number(String(fm.pnl.value).replace(/,/g,""));
+      if(isNaN(p)){return}
+      t.closed={pct:p,pnl:q==null||isNaN(q)?Math.round(t.amount*p/100):q,at:fm.at.value||today()};await persist();render()});
+    const ro=card.querySelector(".reopen");ro&&(ro.onclick=async()=>{t.closed=null;await persist();render()});
+    card.querySelector(".ed").onclick=()=>{editing=t.id;F={...t};tab="check";render()};
+    card.querySelector(".del").onclick=async()=>{if(!confirm(`${t.date} ${t.name} 기록을 지울까요?`))return;ST.trades=ST.trades.filter(x=>x.id!==t.id);await persist();render()};
+  });
+}
+
+function groupStats(list){
+  const g=k=>{const a=list.filter(t=>k?broke(t):!broke(t)),c=a.filter(t=>t.closed);
+    return {n:a.length,closed:c.length,avg:c.length?c.reduce((s,t)=>s+(+t.closed.pct||0),0)/c.length:null,
+      pnl:c.reduce((s,t)=>s+(+t.closed.pnl||0),0),win:c.length?c.filter(t=>t.closed.pct>0).length/c.length*100:null}};
+  const rank=RID.map(k=>({k,n:list.filter(t=>t.checks&&t.checks[k]===false).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  return {keep:g(false),brk:g(true),rank};
+}
+function statBlock(s,total){
+  const tile=(lab,x,tone)=>`<div class="tile" style="border-left:3px solid var(--${tone})"><span class="k">${lab}</span>
+    <span class="v num ${x.avg>0?"up":x.avg<0?"down":""}">${x.avg==null?"–":sgn(x.avg)+x.avg.toFixed(1)+"%"}</span>
+    <span class="d">평균 수익률 · 마감 ${x.closed}/${x.n}건</span>
+    <span class="d">손익 합계 <b class="num ${x.pnl>0?"up":x.pnl<0?"down":""}">${x.closed?sgn(x.pnl)+kwon(x.pnl):"–"}</b></span>
+    <span class="d">승률 ${x.win==null?"–":x.win.toFixed(0)+"%"}</span></div>`;
+  const mx=s.rank.length?s.rank[0].n:1;
+  return `<div class="tiles">${tile("다 지킨 거래",s.keep,"up")}${tile("하나라도 어긴 거래",s.brk,"down")}</div>
+  <div class="card"><h2>자주 어긴 규칙</h2>${s.rank.length?s.rank.map((r,i)=>`<div class="small"><div class="hd"><span>${i+1}위 · 규칙 ${RID.indexOf(r.k)+1} ${esc(RSHORT[r.k])}</span><b class="num" style="white-space:nowrap">${r.n}회</b></div><div class="bar"><i style="width:${r.n/mx*100}%"></i></div></div>`).join("")
+    :`<p class="note">어긴 규칙 없음</p>`}<p class="note">전체 ${total}건 중</p></div>`;
+}
+function statsView(){
+  const rs=real(),ex=shownEx();
+  $("#v").innerHTML=`<h2>복기 통계 <span class="muted small">내 기록 ${rs.length}건</span></h2>
+  ${rs.length?statBlock(groupStats(rs),rs.length):`<p class="note">내 기록이 쌓이면 여기에 나와요. 예시는 아래에 따로.</p>`}
+  ${ex.length?`<div class="card exc"><div class="hd"><span class="ex">예시</span><span class="note">예시 ${ex.length}건만 계산 · 내 통계엔 안 들어감</span></div>${statBlock(groupStats(ex),ex.length)}</div>`:""}`;
+}
+
+/* ---------------- 내보내기 / 가져오기 */
+function exportJson(){
+  if(!confirm("암호화 안 된 파일로 저장돼요. 계속할까요?"))return;
+  const b=new Blob([JSON.stringify({kind:"ia-checklist",v:1,at:new Date().toISOString(),trades:real()},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`ia-checklist-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+async function importJson(ev){
+  const file=ev.target.files[0];if(!file)return;
+  try{const j=JSON.parse(await file.text());if(j.kind!=="ia-checklist"||!Array.isArray(j.trades))throw 0;
+    const have=new Map(ST.trades.map(t=>[t.id,t]));let add=0,upd=0;
+    j.trades.filter(t=>t&&t.id&&!t.ex).forEach(t=>{have.has(t.id)?upd++:add++;have.set(t.id,t)});
+    if(!confirm(`새 기록 ${add}건, 덮어쓸 기록 ${upd}건. 가져올까요?`))return;
+    ST.trades=[...have.values()];await persist();render();
+  }catch(e){alert("이 파일은 체크리스트 내보내기 파일이 아니에요.")}
+}
+
+boot();
+</script></body></html>
