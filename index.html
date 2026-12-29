@@ -659,7 +659,18 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
 .tabs .vrec{grid-row:2;grid-column:1;border-top:1px solid var(--line)!important}
 .tabs .vchk{grid-row:2;grid-column:2;border-top:1px solid var(--line)!important}
 .vpan iframe{width:100%;border:0;display:block;min-height:420px;background:transparent}
+#iachip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;font-size:13px}
+#iachip .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#iachip .ch b{font-size:15px;font-weight:600}
+#iachip .cg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#iachip .ci{border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:6px 8px;min-width:0;display:flex;flex-direction:column}
+#iachip .ci .k{font-size:11.5px;color:var(--muted)} #iachip .ci .v{font-family:var(--mono);font-size:15px;font-weight:500}
+#iachip .ci .s{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#iachip .ok{border-left-color:var(--up)} #iachip .warn{border-left-color:var(--btc)} #iachip .bad{border-left-color:var(--down)}
+#iachip .t-ok{color:var(--up)} #iachip .t-warn{color:var(--btc)} #iachip .t-bad{color:var(--down)}
+#iachip .cn{font-size:11px;color:var(--muted);line-height:1.4}
 </style>
+<script src="disc.js"></script>
 <script>
 (()=>{
   const h1=document.querySelector('header h1'),tabs=document.querySelector('.tabs');
@@ -687,8 +698,33 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
       b.textContent=t.label;b.setAttribute('aria-selected','false');b.addEventListener('click',()=>open(t));tabs.appendChild(b)});shown=true}
     if(!show&&shown){if(cur){close();const x=tabs.querySelector('button:not(.vrec):not(.vchk)');x&&x.click()}
       T.forEach(t=>{t.btn.remove();t.btn=null});shown=false}
-    try{show?sessionStorage.setItem('vrec','1'):sessionStorage.removeItem('vrec')}catch(e){}
+    try{show?sessionStorage.setItem('vrec','1'):sessionStorage.removeItem('vrec');if(show)localStorage.setItem('iachip','1')}catch(e){}
+    chipRefresh();
   }
+  /* 규율 칩: 잠금이 풀려 있을 때만 실제 값 (disc.js 공통 계산). 이 기기에서 한 번도 안 열었으면 안 보임 */
+  const MODE='r.html'.startsWith('/vault')?'srv':'pw';
+  const chipEl=document.createElement('div');chipEl.id='iachip';chipEl.hidden=true;chipEl.setAttribute('role','button');
+  (document.querySelector('header')||h1).after(chipEl);
+  chipEl.addEventListener('click',()=>{reveal(true);open(T[1])});
+  const e2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let busy=false,again=false;
+  async function chipRefresh(){
+    if(!window.IADisc)return;if(busy){again=true;return}busy=true;
+    try{
+      let seen=false;try{seen=!!localStorage.getItem('iachip')}catch(e){}
+      const u=await IADisc.quietUnlock(MODE,'r.enc.json');
+      if(!u){chipEl.hidden=!seen;chipEl.innerHTML='<div class="ch"><span>지금 매수 가능한가</span><b class="t-warn">잠김</b></div><div class="cn">눌러서 Checklist 열기 · 같은 비밀번호</div>';return}
+      try{localStorage.setItem('iachip','1')}catch(e){}
+      let st={trades:[]};try{st=await IADisc.readStore(u.KEY,MODE)}catch(e){}
+      const c=IADisc.chip(u.D,st.trades);
+      chipEl.innerHTML='<div class="ch"><span>지금 매수 가능한가</span><b class="t-'+c.tone+'">'+e2(c.head)+'</b></div><div class="cg">'+
+        c.items.map(i=>'<div class="ci '+i.tone+'"><span class="k">'+e2(i.k)+'</span><span class="v t-'+i.tone+'">'+e2(i.v)+'</span><span class="s">'+e2(i.s)+'</span></div>').join('')+
+        '</div><div class="cn">기준: 대신증권 거래내역 CSV + Checklist 기록 · 같은 날·종목·방향 = 1회 · 쿨다운은 매도 다음 거래일부터 3거래일 뒤</div>';
+      chipEl.hidden=false;
+    }finally{busy=false;if(again){again=false;chipRefresh()}}
+  }
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.ia==='disc')chipRefresh()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chipRefresh()});
   tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!T.some(t=>t.btn===b))close()},true);
   {const nl=document.getElementById('nwl');nl&&nl.addEventListener('click',e=>{if(e.target.closest('button'))close()},true)}
   let tm=null,x0=0,y0=0;
@@ -699,6 +735,7 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
   ['pointerup','pointercancel','pointerleave'].forEach(k=>h1.addEventListener(k,stop));
   h1.addEventListener('contextmenu',e=>e.preventDefault());
   try{if(sessionStorage.getItem('vrec'))reveal(true)}catch(e){}
+  chipRefresh();
 })();
 </script>
 </body></html>
