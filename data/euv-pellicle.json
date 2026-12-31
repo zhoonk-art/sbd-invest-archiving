@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0",
+  "archive_type": "euv_pellicle",
+  "research_id": "yoon-euv-2026-12-31",
+  "timezone": "Asia/Seoul",
+  "updated_at": "2026-12-31T11:25:00+09:00",
+  "scope": {
+    "yoon_window": "2026-12-15 ~ 2026-12-31",
+    "euv_window": "2026-10-01 ~ 2026-12-31"
+  },
+  "countries": [
+    "KR",
+    "JP",
+    "US",
+    "TW",
+    "CN",
+    "NL",
+    "FI"
+  ],
+  "country_labels": {
+    "KR": "한국",
+    "JP": "일본",
+    "US": "미국",
+    "TW": "대만",
+    "CN": "중국",
+    "NL": "네덜란드",
+    "FI": "핀란드"
+  },
+  "countries_with_new_dec": [
+    "KR",
+    "JP",
+    "US",
+    "TW",
+    "NL",
+    "FI"
+  ],
+  "countries_no_new_dec": [
+    "CN"
+  ],
+  "news": [
+    {
+      "country": "KR",
+      "published_at": "2026-12-07",
+      "outlet": "뉴스핌",
+      "title_original": "[모닝 리포트] 에프에스티, EUV 공급처 확대에 실적 도약 기대…'매수' 유지",
+      "title_ko": null,
+      "url": "https://www.newspim.com/news/view/20261207000046",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "유안타, 목표 4.8만 원·Buy. 2027 매출 4,630억·영업익 501억, 펠리클 1,580억(+22.3%), 2세대 CNT 펠리클 퀄 막바지, 리액터 3·4호기 기대.",
+      "implication": "FST 2027 실적·CNT 퀄 기대의 핵심 리포트."
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-12-07",
+      "outlet": "경제타임스",
+      "title_original": "내년 영업익 438% 급등…에프에스티, 최대실적 예고",
+      "url": "https://www.ket.kr/news/article.html?no=42584",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "같은 유안타 리포트. 4Q26 일회성 비용(자사주 출연 40억·재고 충당금 50억) 제외 시 하반기 영업익 약 80억, 2027 OPM 10.8% 전망.",
+      "implication": "일회성 비용 정리 후 이익 레버리지 확인이 리레이팅 열쇠."
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-11-26",
+      "outlet": "조선비즈",
+      "title_original": "그래핀스퀘어, 중기부 글로벌 팁스 선정… 그래핀 EUV 펠리클 개발",
+      "url": "https://biz.chosun.com/industry/business_info/2026/11/26/3F6VCP5KPJEXNKBA24AXZK6K3A/",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "그래핀스퀘어, 2026.11~2030.10 정부 R&D 50억 원으로 그래핀 복합 멤브레인 EUV 펠리클 개발.",
+      "implication": "차세대 소재 R&D 다변화, 상용화는 2030년 목표로 중장기."
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-11-25",
+      "outlet": "전자신문",
+      "title_original": "에프에스티, EUV 인프라 장비 첫 해외 출하",
+      "url": "https://www.etnews.com/20261125000147",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "FST, 북미 첨단 공장에 펠리클 마운팅·디마운팅·검사 장비 3·4호기 첫 수출.",
+      "implication": "펠리클 소재 상용화 전에 장비 매출이 해외 진입."
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-12-15",
+      "outlet": "더벨",
+      "title_original": "[thebell interview] 에프에스티 2세 형제가 밝힌 성장 해법 \"EUV와 미국\"",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?key=202612151346338200108212",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "장경빈 대표: EUV 펠리클 상용화가 1순위, 이르면 2027 1분기~상반기 품질 인증이 내부 목표. DUV 신규 메이저 고객 진입.",
+      "implication": "회사가 공개한 CNT 퀄 목표 시점 확인."
+    },
+    {
+      "country": "JP",
+      "published_at": "2026-12-17",
+      "outlet": "EE Times Japan",
+      "title_original": "三井化学、CNT製EUVペリクルの開発加速 「フッ素フリー材料」も初展示：SEMICON Japan 2026",
+      "title_ko": "미쓰이화학, CNT제 EUV 펠리클 개발 가속 — '불소프리 소재'도 첫 전시",
+      "url": "https://eetimes.itmedia.co.jp/ee/articles/2612/17/news049.html",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "SEMICON Japan 2026에서 개발 중 CNT EUV 펠리클 전시. 600W+ 고출력 대응 필요하나 CNT 펠리클 수명이 약점이라고 인정, 개발 가속.",
+      "implication": "미쓰이 CNT도 아직 개발 단계·수명 과제 → FST에 추격 여지."
+    },
+    {
+      "country": "JP",
+      "published_at": "2026-12-17",
+      "outlet": "마이나비 TECH+",
+      "title_original": "半導体材料の供給不足解消には数年かかる見通し、三井化学がJSR買収効果400億円へ投資拡大を計画",
+      "title_ko": "반도체 소재 공급 부족 해소에 수년, 미쓰이화학 JSR 인수 효과 400억 엔 투자 확대 계획",
+      "url": "https://news.mynavi.jp/techplus/article/20261217-5558828/",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "미쓰이, 2026년도 CNT 펠리클 판매 개시에 이어 2027년도 차세대 CNT 펠리클 판매 방침. 고NA용 라지 마스크 대응 주목, EUV 펠리클 판매량 연평균 30% 성장 목표.",
+      "implication": "FST 퀄 목표(2027 상반기)와 정면 충돌하는 미쓰이 판매 일정."
+    },
+    {
+      "country": "JP",
+      "published_at": "2026-12-29",
+      "outlet": "SEMICON.TODAY",
+      "title_original": "光・EUV・電源内蔵、材料大手3社がSEMICON Japanで示したAI半導体の「次の課題」",
+      "title_ko": "빛·EUV·전원 내장, 소재 3사가 SEMICON Japan에서 보여준 '다음 과제'",
+      "url": "https://semicon.today/archives/19058",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "SEMICON Japan 2026 소재 3사 기술 정리. 미쓰이 CNT EUV 펠리클은 600W+ 목표이나 수명 약점 인정, 3사 모두 개발 단계로 양산 시기 미정.",
+      "implication": "CNT 펠리클 상용화 시점은 아직 미확정."
+    },
+    {
+      "country": "JP",
+      "published_at": "2026-10-23",
+      "outlet": "SPIE (Mitsui Chemicals)",
+      "title_original": "Development progress, readiness for HVM, and future perspectives of CNT pellicles",
+      "url": "https://doi.org/10.1117/12.3118265",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "미쓰이 2026년 CNT 펠리클 HVM 라인 가동, 캡핑 CNT로 600W+ 상당 조건 10만 웨이퍼 상당 수명·10㎛ 초과 결함 제로 보고.",
+      "implication": "미쓰이의 수명 해결 주장과 12월 '수명 약점' 발언 간 온도차."
+    },
+    {
+      "country": "JP",
+      "published_at": "2026-11-16",
+      "outlet": "note.com (개인·AI 작성)",
+      "title_original": "특허로 읽는 '미쓰이화학×JSR' - 1.8조 엔 규모의 인수",
+      "url": "https://note.com/anozaki/n/n2706b397875e?hl=ko",
+      "source": "gemini",
+      "verification_status": "verified_reference",
+      "summary_ko": "미쓰이화학이 11/9 DBJ와 JSR을 약 1조 8,400억 엔에 인수 발표. 레지스트(JSR)와 펠리클(미쓰이) 보완.",
+      "implication": "노광 소재 수직 결합 강화. 언론 보도 아닌 개인 분석·AI 글."
+    },
+    {
+      "country": "US",
+      "published_at": "2026-10-23",
+      "outlet": "SPIE Photomask Technology (삼성전자)",
+      "title_original": "Development of CNT-based EUV pellicle for high-power lithography systems",
+      "url": "https://doi.org/10.1117/12.3119196",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "삼성전자 자체 표면처리·캡핑 CNT 펠리클, 투과율 90% 초과·800W급에서 약 3만 장 웨이퍼 상당 조사까지 파손 없음.",
+      "implication": "고객사 삼성의 자체 CNT 역량 → FST에 기회·내재화 리스크 동시."
+    },
+    {
+      "country": "US",
+      "published_at": "2026-12-03",
+      "outlet": "USPTO (TSMC 출원)",
+      "title_original": "US20260386388A1 Pellicle structure for EUV lithography and methods of manufacturing thereof",
+      "url": "https://wikipatents.org/patent/US20260386388A1",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "TSMC, CNT 멤브레인 결정화 열처리 EUV 펠리클 제조법 특허공개(12-03). 반응기 특허 US20260375704A1(11-26)도 공개.",
+      "implication": "TSMC도 CNT 펠리클 IP 축적."
+    },
+    {
+      "country": "TW",
+      "published_at": "2026-09-15",
+      "outlet": "iKnow 科技產業資訊室 (STPI)",
+      "title_original": "台積電、三星加入High-NA EUV布局，12吋光罩成先進製程下一波關鍵變革",
+      "title_ko": "TSMC·삼성, High-NA EUV 구도 합류 — 12인치 포토마스크가 다음 핵심 변화",
+      "url": "https://iknow.stpi.niar.org.tw/article/3/25360",
+      "source": "gemini",
+      "verification_status": "verified_date_corrected",
+      "summary_ko": "TSMC High-NA 2030년 양산·12인치 마스크 시험선 2031·대형 마스크 생산 2033 목표, 삼성·SK하이닉스 2028 DRAM, Intel 100만 장 처리.",
+      "implication": "12인치 마스크 전환이 CNT 펠리클 필요성을 키우는 구조적 동인.",
+      "notes": "제미나이 표기 2026-12-11 → 실제 2026-09-15로 정정."
+    },
+    {
+      "country": "TW",
+      "published_at": "2026-10-26",
+      "outlet": "VLSI.kr 繁中판",
+      "title_original": "High-NA EUV 的下一個瓶頸是光罩：空白光罩日本三廠 86% 與韓國業者的切入路徑",
+      "title_ko": "High-NA EUV의 다음 병목은 포토마스크 — 블랭크 마스크 일본 3사 86%와 한국 업체 진입 경로",
+      "url": "https://www.vlsi.kr/zh-tw/high-na-euv-mask-blank-supply-chain-zh-tw/",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "S&S Tech는 2027년 초 EUV 블랭크 마스크 고객 인증 목표, FST는 CNT EUV 펠리클로 ASML 인증 추진. 2026-12-15 업데이트.",
+      "implication": "FST의 ASML 인증 일정이 핵심 이벤트."
+    },
+    {
+      "country": "TW",
+      "published_at": "2026-11-25",
+      "outlet": "AI Post Hub",
+      "title_original": "台積電聯手ASML 押注12吋大光罩！High-NA EUV 2030量產路線圖與英特爾百萬片實戰對決全解析",
+      "title_ko": "TSMC, ASML과 12인치 대형 마스크에 베팅 — High-NA EUV 2030 양산 로드맵",
+      "url": "https://www.aiposthub.com/tsmc-asml-high-na-euv-12inch-mask-roadmap-20261125/",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "TSMC High-NA 2030(A12/A13), 12인치 마스크 시험선 2031·성숙 2033. High-NA 노광 면적 절반·스티칭 비용 분석.",
+      "implication": "단기는 6인치 Low-NA 교체 수요, 중장기는 12인치 대응 역량."
+    },
+    {
+      "country": "TW",
+      "published_at": "2026-12-07",
+      "outlet": "DIGITIMES 台灣",
+      "title_original": "保泰精密EUV Pellicle關鍵技術 獲半導體大廠訂單",
+      "title_ko": "保泰정밀, EUV Pellicle 핵심기술로 반도체 대형 고객 주문 수주",
+      "url": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000776752_0G98EI4141UKST3S429RG",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "광마스크 POD·캐리어 업체 保泰精密이 EUV Pellicle 관련 기술·제품 검증 후 대형 고객 주문 수주. 고객·물량 비공개.",
+      "implication": "대만 주변부품 업체의 펠리클 공급망 진입 신호(구체 스펙 없음)."
+    },
+    {
+      "country": "CN",
+      "published_at": "2026-09-23",
+      "outlet": "諾拓咨詢",
+      "title_original": "2026-2031年中国EUV光罩保护膜市场分析及投资战略研究报告",
+      "title_ko": "2026~2031년 중국 EUV 포토마스크 보호막 시장 분석·투자 전략 연구보고서",
+      "url": "http://www.ntzxun.com/content/5e3a2441-cddc-40cc-b2be-ff61fcc252b2",
+      "source": "gemini",
+      "verification_status": "verified_reference",
+      "summary_ko": "미쓰이가 ASML 공식 라이선스 상용 공급사, CNT 양산은 2~3년 후. 중국 내 EUV급 CNT 상용 공급사 없음. 세계 시장 2025년 1.06억→2032년 1.85억 달러.",
+      "implication": "중국은 수출통제로 자체 EUV 제한 — FST엔 DUV/ArF 중국향이 단기 동력."
+    },
+    {
+      "country": "CN",
+      "published_at": "2026-12-17",
+      "outlet": "SemiVoice (중문)",
+      "title_original": "三井化学、CNT制EUVペリクルの开发加速 “无氟材料”亦首次展示",
+      "url": "https://semivoice.com/post/029bdc90cc",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "EE Times Japan 기사의 중국어 번역. 중국 본토 자체 뉴스 아님.",
+      "implication": "참고(중문권 재보도)."
+    },
+    {
+      "country": "NL",
+      "published_at": "2026-12-22",
+      "outlet": "ASML IR",
+      "title_original": "ASML Statement on MATCH Act",
+      "url": "https://investor.asml.com/news/press-releases-and-announcements",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "미국 MATCH Act 표결: 중국 서비스 의무 약화·대안 개발 가속 우려. 즉각 운영 변화는 없고 2027년 DUV 이머전 증산 30% 유지.",
+      "implication": "중국 DUV 수요·서비스 불확실성, ASML 로드맵은 펠리클 수요 동인."
+    },
+    {
+      "country": "NL",
+      "published_at": "2026-10-14",
+      "outlet": "ASML IR",
+      "title_original": "ASML reports €11.7 billion total net sales and €5.0 billion net income in Q3 2026",
+      "url": "https://investor.asml.com/news/press-releases-and-announcements",
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary_ko": "Q3 매출 117억·순이익 50억 유로, 2026년 매출 440~450억 유로·GM 약 56% 전망.",
+      "implication": "참고(실적)."
+    },
+    {
+      "country": "FI",
+      "published_at": "2026-12-01",
+      "outlet": "Inderes (Canatu CEO 인터뷰)",
+      "title_original": "Canatu update: Long-term potential is developing beneath the surface",
+      "url": "https://www.inderes.se/en/videos/canatu-update-long-term-potential-is-developing-beneath-the-surface",
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_ko": "Canatu CEO: 12~18개월 내 첫 반복 매출, 2030년대 말 매출 1억 유로 목표. 12×6인치 표준화가 건식 증착 CNT에 유리, 향후 18개월이 분수령. 한국 고객(문맥상 FST) 8월 2차 리액터 주문.",
+      "implication": "FST의 CNT 멤브레인 파트너가 12×6인치·고출력에서 CNT 채택 확신."
+    },
+    {
+      "country": "FI",
+      "published_at": "2026-09-08",
+      "outlet": "Advanced Carbons Council (Canatu 보도자료)",
+      "title_original": "Canatu secures additional CNT reactor order from FST for EUV pellicle production",
+      "url": "https://www.advancedcarbonscouncil.com/news/canatu-secures-additional-cnt-reactor-order-from-fst-for-euv-pellicle-production",
+      "source": "gemini",
+      "verification_status": "verified_reference",
+      "summary_ko": "Canatu, FST로부터 CNT100 SEMI 리액터 추가 수주. 총 계약 500만 유로 초과, 인도 2027년, 매출 대부분 2027년 인식.",
+      "implication": "FST-Canatu 반복 발주가 상용화 단계 진입을 뒷받침."
+    }
+  ],
+  "excluded_or_unverified": [
+    {
+      "item": "Intel의 2026년 10~12월 EUV/CNT 펠리클 직접 발표",
+      "reason": "검색상 확인되지 않음"
+    },
+    {
+      "item": "중국 본토의 2026년 10~12월 EUV 펠리클 신규 보도",
+      "reason": "검색상 확인되지 않음(중문권 번역 보도만)"
+    },
+    {
+      "item": "윤지호 개인 유튜브 채널 라이브",
+      "reason": "검색에서 확인되지 않음"
+    },
+    {
+      "item": "삼프로TV [주말인터뷰] '엇박자 타면 큰일 난다?'",
+      "url": "https://www.youtube.com/watch?v=HxWxJTdomPo",
+      "reason": "업로드 2026-12-05 — 2주 범위 밖(제외, 참고)"
+    },
+    {
+      "item": "인포맥스라이브 261224 (12-24 생방송)",
+      "url": "https://www.youtube.com/watch?v=dg7grM2xogQ",
+      "reason": "출연진에 윤지호 없음(성상현·김민수·이영훈) — 제외"
+    },
+    {
+      "item": "ASML MATCH Act 상세 페이지 직접 열람",
+      "reason": "fetch 403 — 목록 페이지로 제목·날짜 확인, 본문은 외부 인용 보도로 대조"
+    },
+    {
+      "item": "youtube '윤리키_yoon jiho' 채널 Shorts",
+      "reason": "동명이인(스포츠스태킹)으로 판단 — 제외"
+    }
+  ]
+}
