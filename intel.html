@@ -102,17 +102,24 @@ function groups(){
     return {lead,rest:list.filter(v=>v!==lead)};
   }).sort((a,b)=>a.lead.published_at<b.lead.published_at?1:-1);
 }
-const hay=v=>[v.title,v.channel,...(v.summary||[]),...(v.checkpoints||[])].join(" ").toLowerCase();
+const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+const ysum=v=>arr(v.summary_ko).length?arr(v.summary_ko):arr(v.summary);  // summary_ko 우선
+const hay=v=>[v.title,v.title_ko,v.channel,...ysum(v),...arr(v.checkpoints)].join(" ").toLowerCase();
+const yIsToday=v=>{const t=pubMs(v),now=Date.now();return t<=now&&now-t<864e5};  // EUV 와 같은 24시간 규칙
+const yIsNew=v=>{const f=v.found_at?Date.parse(v.found_at):NaN,now=Date.now();  // found_at 이상하면 무시하고 발행 기준
+  return isNaN(f)?yIsToday(v):(f<=now&&now-f<864e5)};
 function inRange(v){if(range==="all")return true;const ref=new Date(day(Y.updated_at)||Date.now()),d=new Date(day(v.published_at));return (ref-d)/864e5<+range}
-function vcard(v,inner){
+function vcard(v,inner,td){
   const rel=v.duplicate_of?"중복 게시":v.full_of?"풀버전":v.derivative_of?"요약 클립":v.is_primary===false?"관련 게시":"";
   const extra=[v.recorded_on&&("녹화 "+md(v.recorded_on)),v.broadcast_on&&("방송 "+md(v.broadcast_on))].filter(Boolean).join(" · ");
-  return `<div class="card">
-    <div class="meta"><span class="num">${esc(md(v.published_at))} ${esc(hm(v.published_at))}</span><span>${esc(v.channel)}</span>${v.duration?`<span class="num">${esc(v.duration)}</span>`:""}${rel?`<span class="badge b-ref">${esc(rel)}</span>`:""}${v.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[v.verification_status]||v.verification_status)}</span>`:""}</div>
-    ${href(v.url)?`<a class="ttl" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>`:`<span class="ttl">${esc(v.title)}</span>`}
+  const tk=v.title_ko||v.title,orig=v.title_ko&&v.title&&v.title!==v.title_ko?v.title:"",sm=ysum(v),cp=arr(v.checkpoints);
+  return `<div class="card${td?" tdc":""}">
+    <div class="meta"><span class="num">${esc(md(v.published_at))} ${esc(hm(v.published_at))}</span><span>${esc(v.channel)}</span>${v.duration?`<span class="num">${esc(v.duration)}</span>`:""}${yIsNew(v)?`<span class="badge b-new">신규</span>`:""}${rel?`<span class="badge b-ref">${esc(rel)}</span>`:""}${v.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[v.verification_status]||v.verification_status)}</span>`:""}</div>
+    ${href(v.url)?`<a class="ttl" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">${esc(tk)}</a>`:`<span class="ttl">${esc(tk)}</span>`}
+    ${orig?`<div class="orig">${esc(orig)}</div>`:""}
     ${extra?`<div class="note">${esc(extra)}</div>`:""}
-    ${(v.summary||[]).length?`<ul class="s">${v.summary.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
-    ${(v.checkpoints||[]).length?`<div class="cp">${v.checkpoints.map(c=>`<span>☐ ${esc(c)}</span>`).join("")}</div>`:""}
+    ${sm.length?`<ul class="s">${sm.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+    ${cp.length?`<div class="cp">${cp.map(c=>`<span>☐ ${esc(c)}</span>`).join("")}</div>`:""}
     <div class="meta">${v.summary_basis?`<span>근거: ${esc(BASIS[v.summary_basis]||v.summary_basis)}</span>`:""}${href(v.url)?`<a class="yt" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`:""}</div>
   </div>`;
 }
@@ -120,21 +127,27 @@ function yoonView(){
   const all=(Y.videos||[]).filter(v=>SHOW.has(v.verification_status));
   const tot=all.length,pri=all.filter(v=>v.is_primary===true).length;  // 화면은 데이터에서 직접 센 값
   $("#v").innerHTML=`<div class="tiles"><div class="tile"><div class="k">기준일</div><div class="v num">${esc(md(Y.updated_at))} ${esc(hm(Y.updated_at))}</div></div>
-    <div class="tile"><div class="k">영상</div><div class="v num">${esc(tot)} <span class="small muted">대표 ${esc(pri)}</span></div></div></div>
+    <div class="tile"><div class="k">영상</div><div class="v num">${esc(tot)} <span class="small muted">대표 ${esc(pri)}</span></div><div class="k">최근 24시간 ${all.filter(yIsToday).length}건</div></div></div>
   <div class="note">범위 ${esc((Y.scope||{}).yoon_window||"")}</div>
   <div class="bar"><input id="q" type="search" placeholder="키워드 (예: LTA, 연준, 바벨)" value="${esc(q)}"><select id="rg" aria-label="날짜">
     ${[["all","전체"],["3","최근 3일"],["7","최근 7일"],["14","최근 14일"],["31","최근 1달"]].map(([k,l])=>`<option value="${k}" ${k===range?"selected":""}>${l}</option>`).join("")}</select></div>
   <div id="list"></div>`;
   const draw=()=>{
-    const t=q.trim().toLowerCase();let n=0;
-    const out=groups().map(g=>{
+    const t=q.trim().toLowerCase(),filt=!!t||range!=="all";
+    // 그룹 단위로 TODAY/지난 브리핑을 나눔 (대표 영상 시각 기준 → 그룹이 쪼개지지 않음)
+    const sec={today:{h:"",n:0},past:{h:"",n:0}};
+    groups().forEach(g=>{
       const items=[g.lead,...g.rest].filter(v=>inRange(v)&&(!t||hay(v).includes(t)));
-      if(!items.length)return "";n+=items.length;
+      if(!items.length)return;
       const lead=items.includes(g.lead)?g.lead:items[0],rest=items.filter(v=>v!==lead);
+      const td=yIsToday(g.lead),S=td?sec.today:sec.past;S.n+=items.length;
       const open=t&&rest.some(v=>hay(v).includes(t));
-      return `<div class="card" style="padding:0;border:0;background:none;gap:0">${vcard(lead)}${rest.length?`<details class="rel" ${open?"open":""} style="margin:0 2px"><summary>관련 영상 더 보기 (${rest.length})</summary>${rest.map(v=>vcard(v,true)).join("")}</details>`:""}</div>`;
-    }).join("");
-    $("#list").innerHTML=out||`<p class="note">맞는 영상이 없어요.</p>`;fit();
+      S.h+=`<div class="card" style="padding:0;border:0;background:none;gap:0">${vcard(lead,false,td)}${rest.length?`<details class="rel" ${open?"open":""} style="margin:0 2px"><summary>관련 영상 더 보기 (${rest.length})</summary>${rest.map(v=>vcard(v,true)).join("")}</details>`:""}</div>`;
+    });
+    $("#list").innerHTML=`<div class="ctry"><h2><span class="today">TODAY</span> 최근 24시간</h2></div>
+      ${sec.today.h||`<p class="note">${filt?"조건에 맞는 최근 24시간 영상 없음":"최근 24시간 새 영상 없음"}</p>`}
+      <div class="ctry"><h2>지난 브리핑 <span class="small muted num">${sec.past.n}</span></h2></div>
+      ${sec.past.h||`<p class="note">맞는 영상이 없어요.</p>`}`;fit();
   };
   $("#q").oninput=e=>{q=e.target.value;draw()};$("#rg").onchange=e=>{range=e.target.value;draw()};
   draw();
