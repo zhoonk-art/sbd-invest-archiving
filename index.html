@@ -163,7 +163,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-tr" data-g="tr" aria-selected="true">Treasury</button>
     <button type="button" role="tab" id="tab-z1" data-g="z1" aria-selected="false">PayPal Mafia</button>
-    <button type="button" role="tab" id="tab-in" aria-selected="false">Intel</button>
+    <button type="button" role="tab" id="tab-in" aria-selected="false">Research</button>
   </div>
 
   <div class="subt" id="sub" role="tablist" aria-label="하위"></div>
@@ -671,7 +671,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   function open(){
     on=true;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));
     P.forEach(p=>p.hidden=true);pan.hidden=false;
-    if(!fr){const m=location.hash.match(/^#intel-(yoon|euv)$/);fr=document.createElement('iframe');fr.title='Intel';fr.src='intel.html'+(m?'#'+m[1]:'');pan.appendChild(fr)}
+    if(!fr){const m=location.hash.match(/^#intel-(yoon|euv)$/);fr=document.createElement('iframe');fr.title='Research';fr.src='intel.html'+(m?'#'+m[1]:'');pan.appendChild(fr)}
     if(!location.hash.startsWith('#intel'))history.replaceState(null,'','#intel');
   }
   function close(){if(!on)return;on=false;pan.hidden=true;btn.setAttribute('aria-selected','false');
