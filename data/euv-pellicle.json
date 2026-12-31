@@ -3,7 +3,7 @@
   "archive_type": "euv_pellicle",
   "research_id": "yoon-euv-2026-12-31",
   "timezone": "Asia/Seoul",
-  "updated_at": "2026-12-31T11:25:00+09:00",
+  "updated_at": "2026-12-31T13:15:00+09:00",
   "scope": {
     "yoon_window": "2026-12-15 ~ 2026-12-31",
     "euv_window": "2026-10-01 ~ 2026-12-31"
@@ -43,7 +43,7 @@
       "published_at": "2026-12-07",
       "outlet": "뉴스핌",
       "title_original": "[모닝 리포트] 에프에스티, EUV 공급처 확대에 실적 도약 기대…'매수' 유지",
-      "title_ko": null,
+      "title_ko": "[모닝 리포트] 에프에스티, EUV 공급처 확대에 실적 도약 기대…'매수' 유지",
       "url": "https://www.newspim.com/news/view/20261207000046",
       "source": "gemini",
       "verification_status": "verified",
@@ -59,7 +59,8 @@
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "같은 유안타 리포트. 4Q26 일회성 비용(자사주 출연 40억·재고 충당금 50억) 제외 시 하반기 영업익 약 80억, 2027 OPM 10.8% 전망.",
-      "implication": "일회성 비용 정리 후 이익 레버리지 확인이 리레이팅 열쇠."
+      "implication": "일회성 비용 정리 후 이익 레버리지 확인이 리레이팅 열쇠.",
+      "title_ko": "내년 영업익 438% 급등…에프에스티, 최대실적 예고"
     },
     {
       "country": "KR",
@@ -70,7 +71,8 @@
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "그래핀스퀘어, 2026.11~2030.10 정부 R&D 50억 원으로 그래핀 복합 멤브레인 EUV 펠리클 개발.",
-      "implication": "차세대 소재 R&D 다변화, 상용화는 2030년 목표로 중장기."
+      "implication": "차세대 소재 R&D 다변화, 상용화는 2030년 목표로 중장기.",
+      "title_ko": "그래핀스퀘어, 중기부 글로벌 팁스 선정… 그래핀 EUV 펠리클 개발"
     },
     {
       "country": "KR",
@@ -81,7 +83,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "FST, 북미 첨단 공장에 펠리클 마운팅·디마운팅·검사 장비 3·4호기 첫 수출.",
-      "implication": "펠리클 소재 상용화 전에 장비 매출이 해외 진입."
+      "implication": "펠리클 소재 상용화 전에 장비 매출이 해외 진입.",
+      "title_ko": "에프에스티, EUV 인프라 장비 첫 해외 출하"
     },
     {
       "country": "KR",
@@ -92,7 +95,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "장경빈 대표: EUV 펠리클 상용화가 1순위, 이르면 2027 1분기~상반기 품질 인증이 내부 목표. DUV 신규 메이저 고객 진입.",
-      "implication": "회사가 공개한 CNT 퀄 목표 시점 확인."
+      "implication": "회사가 공개한 CNT 퀄 목표 시점 확인.",
+      "title_ko": "[thebell interview] 에프에스티 2세 형제가 밝힌 성장 해법 \"EUV와 미국\""
     },
     {
       "country": "JP",
@@ -139,7 +143,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "미쓰이 2026년 CNT 펠리클 HVM 라인 가동, 캡핑 CNT로 600W+ 상당 조건 10만 웨이퍼 상당 수명·10㎛ 초과 결함 제로 보고.",
-      "implication": "미쓰이의 수명 해결 주장과 12월 '수명 약점' 발언 간 온도차."
+      "implication": "미쓰이의 수명 해결 주장과 12월 '수명 약점' 발언 간 온도차.",
+      "title_ko": "CNT 펠리클 개발 현황, HVM 양산 준비와 향후 전망"
     },
     {
       "country": "JP",
@@ -150,7 +155,8 @@
       "source": "gemini",
       "verification_status": "verified_reference",
       "summary_ko": "미쓰이화학이 11/9 DBJ와 JSR을 약 1조 8,400억 엔에 인수 발표. 레지스트(JSR)와 펠리클(미쓰이) 보완.",
-      "implication": "노광 소재 수직 결합 강화. 언론 보도 아닌 개인 분석·AI 글."
+      "implication": "노광 소재 수직 결합 강화. 언론 보도 아닌 개인 분석·AI 글.",
+      "title_ko": "특허로 읽는 '미쓰이화학×JSR' — 1.8조 엔 규모의 인수"
     },
     {
       "country": "US",
@@ -161,7 +167,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "삼성전자 자체 표면처리·캡핑 CNT 펠리클, 투과율 90% 초과·800W급에서 약 3만 장 웨이퍼 상당 조사까지 파손 없음.",
-      "implication": "고객사 삼성의 자체 CNT 역량 → FST에 기회·내재화 리스크 동시."
+      "implication": "고객사 삼성의 자체 CNT 역량 → FST에 기회·내재화 리스크 동시.",
+      "title_ko": "고출력 노광 장비용 CNT 기반 EUV 펠리클 개발"
     },
     {
       "country": "US",
@@ -172,7 +179,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "TSMC, CNT 멤브레인 결정화 열처리 EUV 펠리클 제조법 특허공개(12-03). 반응기 특허 US20260375704A1(11-26)도 공개.",
-      "implication": "TSMC도 CNT 펠리클 IP 축적."
+      "implication": "TSMC도 CNT 펠리클 IP 축적.",
+      "title_ko": "US20260386388A1 EUV 노광용 펠리클 구조 및 그 제조 방법"
     },
     {
       "country": "TW",
@@ -216,7 +224,7 @@
       "published_at": "2026-12-07",
       "outlet": "DIGITIMES 台灣",
       "title_original": "保泰精密EUV Pellicle關鍵技術 獲半導體大廠訂單",
-      "title_ko": "保泰정밀, EUV Pellicle 핵심기술로 반도체 대형 고객 주문 수주",
+      "title_ko": "바오타이정밀(保泰精密), EUV 펠리클 핵심기술로 반도체 대형 고객 주문 수주",
       "url": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000776752_0G98EI4141UKST3S429RG",
       "source": "supplement",
       "verification_status": "verified_supplement",
@@ -244,7 +252,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "EE Times Japan 기사의 중국어 번역. 중국 본토 자체 뉴스 아님.",
-      "implication": "참고(중문권 재보도)."
+      "implication": "참고(중문권 재보도).",
+      "title_ko": "미쓰이화학, CNT제 EUV 펠리클 개발 가속 — '불소 없는 소재'도 첫 전시"
     },
     {
       "country": "NL",
@@ -255,7 +264,8 @@
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "미국 MATCH Act 표결: 중국 서비스 의무 약화·대안 개발 가속 우려. 즉각 운영 변화는 없고 2027년 DUV 이머전 증산 30% 유지.",
-      "implication": "중국 DUV 수요·서비스 불확실성, ASML 로드맵은 펠리클 수요 동인."
+      "implication": "중국 DUV 수요·서비스 불확실성, ASML 로드맵은 펠리클 수요 동인.",
+      "title_ko": "ASML, 미국 MATCH 법안에 대한 성명"
     },
     {
       "country": "NL",
@@ -266,7 +276,8 @@
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "Q3 매출 117억·순이익 50억 유로, 2026년 매출 440~450억 유로·GM 약 56% 전망.",
-      "implication": "참고(실적)."
+      "implication": "참고(실적).",
+      "title_ko": "ASML, 2026년 3분기 총매출 117억 유로·순이익 50억 유로"
     },
     {
       "country": "FI",
@@ -277,7 +288,8 @@
       "source": "supplement",
       "verification_status": "verified_supplement",
       "summary_ko": "Canatu CEO: 12~18개월 내 첫 반복 매출, 2030년대 말 매출 1억 유로 목표. 12×6인치 표준화가 건식 증착 CNT에 유리, 향후 18개월이 분수령. 한국 고객(문맥상 FST) 8월 2차 리액터 주문.",
-      "implication": "FST의 CNT 멤브레인 파트너가 12×6인치·고출력에서 CNT 채택 확신."
+      "implication": "FST의 CNT 멤브레인 파트너가 12×6인치·고출력에서 CNT 채택 확신.",
+      "title_ko": "Canatu 업데이트: 표면 아래에서 장기 잠재력이 자라고 있다"
     },
     {
       "country": "FI",
@@ -288,7 +300,8 @@
       "source": "gemini",
       "verification_status": "verified_reference",
       "summary_ko": "Canatu, FST로부터 CNT100 SEMI 리액터 추가 수주. 총 계약 500만 유로 초과, 인도 2027년, 매출 대부분 2027년 인식.",
-      "implication": "FST-Canatu 반복 발주가 상용화 단계 진입을 뒷받침."
+      "implication": "FST-Canatu 반복 발주가 상용화 단계 진입을 뒷받침.",
+      "title_ko": "Canatu, EUV 펠리클 생산용 CNT 리액터 FST 추가 주문 확보"
     }
   ],
   "excluded_or_unverified": [
