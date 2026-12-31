@@ -3,7 +3,7 @@
   "archive_type": "euv_pellicle",
   "research_id": "yoon-euv-2026-12-31",
   "timezone": "Asia/Seoul",
-  "updated_at": "2026-12-31T13:15:00+09:00",
+  "updated_at": "2027-01-01T01:20:00+09:00",
   "scope": {
     "yoon_window": "2026-12-15 ~ 2026-12-31",
     "euv_window": "2026-10-01 ~ 2026-12-31"
@@ -38,6 +38,45 @@
     "CN"
   ],
   "news": [
+    {
+      "country": "KR",
+      "published_at": "2026-12-31T19:00:30+09:00",
+      "outlet": "튜브레터 (IT의 신 이형수 요약)",
+      "title_original": "삼성 파운드리 이제 무서워진다, 반격의 무기 마련됐다!!",
+      "title_ko": "삼성 파운드리 이제 무서워진다, 반격의 무기 마련됐다!!",
+      "url": "https://tubeletter.whoq.kr/share/My0uON8xjxvPomxN",
+      "source": "web_supplement",
+      "verification_status": "verified_reference",
+      "summary_ko": "IT의 신 이형수 유튜브(12/31) 요약. 엑시노스 확대→삼성 파운드리 2나노 가동률 회복과 HBM 베이스 다이 본격화로 EUV 수요가 늘면, 최근 주가 흐름은 부진하지만 EUV 펠리클 관련 기업 SNS텍과 FST를 관심 있게 볼 만하다고 언급했다(원본 영상 kfvlZFylIn0).",
+      "implication": "FST를 EUV 펠리클 수혜주로 직접 거론한 2차 요약 — 새 정보라기보다 시장 시선 참고용.",
+      "found_at": "2027-01-01T01:20:00+09:00"
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-12-31T15:21:31+09:00",
+      "outlet": "머니터링 (노다지 IR노트 인용)",
+      "title_original": "에스앤에스텍 EUV 퀄, 바이너리에서 PSM으로 진행",
+      "title_ko": "에스앤에스텍 EUV 퀄, 바이너리에서 PSM으로 진행",
+      "url": "https://www.moneytoring.ai/mv/2730969",
+      "source": "web_supplement",
+      "verification_status": "verified_reference",
+      "summary_ko": "에스앤에스텍이 12/31 IR 통화에서 삼성전자 EUV 블랭크마스크 퀄은 바이너리 제품을 먼저 진행한 뒤 PSM으로 확대된다고 설명했다. 기존 DUV 제품도 바이너리→PSM 순서로 진입했다고 밝혔다. 원문 IR노트에는 CNT 펠리클 전환 추세·투과율 92±0.5%·500W 2.5만장 등 펠리클 질문도 포함돼 있으나 유료 본문은 미확인.",
+      "implication": "국내 경쟁사 에스앤에스텍의 EUV 블랭크마스크 퀄은 바이너리 우선 단계 — PSM·양산 일정이 진행 속도 변수. (펠리클 관련 답변은 유료 원문 미확인)",
+      "found_at": "2027-01-01T01:20:00+09:00"
+    },
+    {
+      "country": "KR",
+      "published_at": "2026-12-31T15:17:00+09:00",
+      "outlet": "DART 공시 (Investing.com)",
+      "title_original": "그래핀스퀘어, 제3자배정 유상증자 결정...약 24억 7,000만 원으로 양산 설비 구축",
+      "title_ko": "그래핀스퀘어, 24억7천만 원 제3자배정 유상증자…그래핀 양산 설비 구축",
+      "url": "https://kr.investing.com/news/global-filings/article-93CH-2221491",
+      "source": "web_supplement",
+      "verification_status": "verified",
+      "summary_ko": "그래핀스퀘어가 12/31(15:17 KST) 시설자금 24억6,794만 원 규모 제3자배정 유상증자(보통주 36,835주·주당 67,000원)를 공시했다. 조달 자금은 2027년 1~6월 그래핀 응용제품 양산 설비에 집행하며 납입일은 2027-01-15다. 공시상 EUV 펠리클 명시는 없으나 회사는 그래핀 EUV 펠리클 개발사(2026 글로벌 팁스)로, 올해 7월(20억)·8월(30억)에 이은 세 번째 시설자금 조달이다.",
+      "implication": "국내 그래핀 EUV 펠리클 개발사가 양산 설비 재원을 세 차례에 걸쳐 마련 중 — FST의 경쟁 구도(그래핀 vs CNT) 추적 포인트.",
+      "found_at": "2027-01-01T01:20:00+09:00"
+    },
     {
       "country": "KR",
       "published_at": "2026-12-07",
@@ -124,15 +163,16 @@
     },
     {
       "country": "JP",
-      "published_at": "2026-12-29",
+      "published_at": "2026-12-29T06:00:00+09:00",
       "outlet": "SEMICON.TODAY",
-      "title_original": "光・EUV・電源内蔵、材料大手3社がSEMICON Japanで示したAI半導体の「次の課題」",
-      "title_ko": "빛·EUV·전원 내장, 소재 3사가 SEMICON Japan에서 보여준 '다음 과제'",
+      "title_original": "光・EUV・電源内蔵、材料大手3社がSEMICON Japanで示したAI半導体の「次の課題」-住友化学はKNN光変調器、三井化学はCNT製EUVペリクル、レゾナックは極薄電源ICの内蔵構想「RePLIC」。いずれも量産時期は未定",
+      "title_ko": "광·EUV·전원 내장, 소재 대기업 3사가 SEMICON Japan에서 제시한 AI 반도체의 '다음 과제'",
       "url": "https://semicon.today/archives/19058",
       "source": "supplement",
       "verification_status": "verified_supplement",
-      "summary_ko": "SEMICON Japan 2026 소재 3사 기술 정리. 미쓰이 CNT EUV 펠리클은 600W+ 목표이나 수명 약점 인정, 3사 모두 개발 단계로 양산 시기 미정.",
-      "implication": "CNT 펠리클 상용화 시점은 아직 미확정."
+      "summary_ko": "미쓰이화학이 SEMICON Japan 2026(12/9~11)에서 600W 이상 고출력 EUV 대응 CNT 펠리클을 전시했다. 회사 스스로도 수명에 약점이 있다고 인정했고, 2024년 이와쿠니 오타케 공장 연 5,000장 설비 결정 및 2026년 4월 NEDO 사업 채택을 확인했다. 애널리스트 유노가미 다카시(2025.12.17 EE Times Japan 연재)는 미쓰이화학 성능 기준 수명이 5,000~10,000장 수준으로 선단 업체 요구치 30,000장 이상에 못 미친다고 지적했다.",
+      "implication": "선두 경쟁사 미쓰이화학도 CNT 펠리클 수명(5,000~10,000장 vs 요구치 30,000장 이상)이 아직 병목임을 공식·외부 양쪽에서 재확인했다. FST의 CNT 펠리클 퀄·수명 확보가 상용화 승부처임을 시사한다.",
+      "found_at": "2027-01-01T01:20:00+09:00"
     },
     {
       "country": "JP",
