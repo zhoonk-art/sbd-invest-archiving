@@ -147,6 +147,9 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 .trk i{position:absolute;top:0;bottom:0;border-radius:5px}
 .trk .mid{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.7}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* Intel 탭 (공개 리서치 아카이브, intel.html) */
+#intelp iframe{width:100%;border:0;display:block;min-height:420px;background:transparent}
+.tabs button.vchk{grid-column:2/-1}
 </style>
 
 <main>
@@ -159,9 +162,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-tr" data-g="tr" aria-selected="true">Treasury</button>
     <button type="button" role="tab" id="tab-z1" data-g="z1" aria-selected="false">PayPal Mafia</button>
+    <button type="button" role="tab" id="tab-in" aria-selected="false">Intel</button>
   </div>
 
   <div class="subt" id="sub" role="tablist" aria-label="하위"></div>
+  <div id="intelp" class="vpan" hidden></div>
 
   <div id="coin">
   <div class="tiles" id="ps" hidden></div>
@@ -653,6 +658,30 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
 })();
 </script>
 
+<script>
+/* Intel 탭: intel.html 을 띄우는 공개 탭. 자료는 data/*.json (GitHub 에서 매일 추가·커밋) */
+(()=>{
+  const tabs=document.querySelector('.tabs'),btn=document.getElementById('tab-in'),pan=document.getElementById('intelp');
+  if(!tabs||!btn||!pan)return;
+  const P=['sub','coin','thl','ffp','vnp'].map(i=>document.getElementById(i)).filter(Boolean);
+  let on=false,fr=null;
+  const keep=new MutationObserver(()=>{if(on)P.forEach(p=>{if(!p.hidden)p.hidden=true})});
+  P.forEach(p=>keep.observe(p,{attributes:true,attributeFilter:['hidden']}));
+  function open(){
+    on=true;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));
+    P.forEach(p=>p.hidden=true);pan.hidden=false;
+    if(!fr){const m=location.hash.match(/^#intel-(yoon|euv)$/);fr=document.createElement('iframe');fr.title='Intel';fr.src='intel.html'+(m?'#'+m[1]:'');pan.appendChild(fr)}
+    if(!location.hash.startsWith('#intel'))history.replaceState(null,'','#intel');
+  }
+  function close(){if(!on)return;on=false;pan.hidden=true;btn.setAttribute('aria-selected','false');
+    if(location.hash.startsWith('#intel'))history.replaceState(null,'',location.pathname+location.search)}
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn)close()},true);
+  {const nl=document.getElementById('nwl');nl&&nl.addEventListener('click',e=>{if(e.target.closest('button'))close()},true)}
+  btn.addEventListener('click',open);
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.ia==='intel-h'&&fr)fr.style.height=Math.max(420,+e.data.h||0)+'px'});
+  if(location.hash.startsWith('#intel'))open();
+})();
+</script>
 
 <style>
 h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
