@@ -47,6 +47,10 @@ ul.s{margin:0;padding-left:18px;font-size:14px} ul.s li{margin:2px 0}
 .b-new{color:var(--up);border-color:var(--up)} .b-fix{color:var(--warn);border-color:var(--warn)} .b-ref{color:var(--muted)}
 .imp{font-size:13.5px;border-left:3px solid var(--acc);padding-left:8px}
 .fix{font-size:12px;color:var(--warn)}
+.orig{font-size:12px;color:var(--muted);margin-top:-3px}
+.ctag{border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:11.5px;color:var(--fg)}
+.today{display:inline-block;background:var(--up);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.08em;border-radius:5px;padding:1px 8px;margin-right:4px;vertical-align:1px}
+.card.tdc{border-color:var(--up);border-width:2px}
 details.rel{border-top:1px solid var(--line);padding-top:6px}
 details.rel summary{cursor:pointer;font-size:13px;color:var(--muted)}
 details.rel .card{margin-top:8px;background:var(--bg)}
@@ -81,7 +85,7 @@ async function boot(){
 }
 function fit(){try{parent!==window&&parent.postMessage({ia:"intel-h",h:document.documentElement.scrollHeight},"*")}catch(e){}}
 function render(){
-  $("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" data-v="yoon" aria-selected="${view==="yoon"}">윤지호 브리핑</button><button role="tab" data-v="euv" aria-selected="${view==="euv"}">EUV 펠리클 7개국</button></div><div id="v"></div>`;
+  $("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" data-v="yoon" aria-selected="${view==="yoon"}">윤지호 브리핑</button><button role="tab" data-v="euv" aria-selected="${view==="euv"}">EUV 펠리클</button></div><div id="v"></div>`;
   $$(".seg button").forEach(b=>b.onclick=()=>{view=b.dataset.v;sessionStorage.setItem("intelv",view);render()});
   view==="euv"?euvView():yoonView();
 }
@@ -136,38 +140,41 @@ function yoonView(){
   draw();
 }
 
-/* ---------------- EUV 펠리클 7개국 */
+/* ---------------- EUV 펠리클: 하나의 시간순 목록 (최신 위). 맨 위 TODAY = 지금부터 24시간 안에 발행 */
+const KST_MS=9*36e5;
+function pubMs(x){  // 날짜만 있으면 그날 00:00 KST
+  const s=String(x.published_at||"");if(!s)return NaN;
+  if(/^\d{4}-\d\d-\d\d$/.test(s))return Date.parse(s+"T00:00:00+09:00");
+  const t=Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s)?s:s+"+09:00");return t;
+}
 function euvView(){
-  const news=(E.news||[]).filter(x=>SHOW.has(x.verification_status));
-  const C=E.countries||[...new Set(news.map(x=>x.country))],L=E.country_labels||{};
-  const NEW=new Set(E.countries_with_new_dec||[]),NONE=new Set(E.countries_no_new_dec||[]);
-  const ym=day(E.updated_at).slice(0,7),win=((E.scope||{}).euv_window||"").replace(/(\d{4})-(\d\d)-\d\d\s*~\s*\d{4}-(\d\d)-\d\d/,"$1-$2~$3")||"기간";
-  const isNew=x=>NEW.has(x.country)&&day(x.published_at).slice(0,7)===ym;
-  const cnt=c=>news.filter(x=>x.country===c).length;
+  const news=(E.news||[]).filter(x=>SHOW.has(x.verification_status)).map(x=>({x,t:pubMs(x)}))
+    .sort((a,b)=>(b.t||0)-(a.t||0)||String(b.x.published_at).localeCompare(String(a.x.published_at)));
+  const now=Date.now(),isToday=o=>o.t<=now&&now-o.t<864e5;
+  // 신규 배지: found_at(처음 아카이빙된 시각)이 있으면 그 기준 24시간, 없으면 발행 기준 24시간
+  const isNew=o=>o.x.found_at?(t=>t<=now&&now-t<864e5)(Date.parse(o.x.found_at)):isToday(o);
+  const today=news.filter(isToday),past=news.filter(o=>!isToday(o));
+  const L=E.country_labels||{},none=(E.countries_no_new_dec||[]).map(c=>`${FLAG[c]||""} ${L[c]||c}`).join(", ");
+  const win=((E.scope||{}).euv_window||"").replace(/(\d{4})-(\d\d)-\d\d\s*~\s*\d{4}-(\d\d)-\d\d/,"$1-$2~$3");
   $("#v").innerHTML=`<div class="tiles"><div class="tile"><div class="k">기준일</div><div class="v num">${esc(md(E.updated_at))} ${esc(hm(E.updated_at))}</div></div>
-    <div class="tile"><div class="k">뉴스</div><div class="v num">${news.length} <span class="small muted">${C.length}개국</span></div><div class="k">12월 신규 ${news.filter(isNew).length}건</div></div></div>
-  <div class="note">범위 ${esc((E.scope||{}).euv_window||"")}</div>
-  <div class="chips" id="cc"><button class="chip" data-c="all" aria-pressed="${ctry==="all"}">전체<span class="c">${news.length}</span></button>${C.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${ctry===c}">${FLAG[c]||""} ${esc(L[c]||c)}<span class="c">${cnt(c)}</span></button>`).join("")}</div>
-  <div id="list"></div>`;
-  $$("#cc .chip").forEach(b=>b.onclick=()=>{ctry=b.dataset.c;euvView()});
-  const show=ctry==="all"?C:[ctry];
-  $("#list").innerHTML=show.map(c=>{
-    const xs=news.filter(x=>x.country===c).sort((a,b)=>a.published_at<b.published_at?1:-1);
-    return `<div class="ctry"><h2>${FLAG[c]||""} ${esc(L[c]||c)} <span class="small muted num">${xs.length}</span></h2>${NONE.has(c)?"":NEW.has(c)?`<span class="badge b-new">12월 신규 있음</span>`:""}</div>
-      ${NONE.has(c)?`<div class="nonew">${esc(win)} 신규 미확인</div>`:""}
-      ${xs.map(x=>ncard(x,isNew(x))).join("")||`<p class="note">항목 없음</p>`}`;
-  }).join("");
+    <div class="tile"><div class="k">뉴스</div><div class="v num">${news.length} <span class="small muted">${(E.countries||[]).length}개국</span></div><div class="k">최근 24시간 ${today.length}건</div></div></div>
+  <div class="ctry"><h2><span class="today">TODAY</span> 최근 24시간</h2></div>
+  ${today.length?today.map(o=>ncard(o.x,isNew(o),true)).join(""):`<p class="note">최근 24시간 새 뉴스 없음</p>`}
+  <div class="ctry"><h2>지난 뉴스 <span class="small muted num">${past.length}</span></h2></div>
+  ${past.map(o=>ncard(o.x,isNew(o),false)).join("")}
+  ${none&&win?`<p class="note">${esc(none)}: ${esc(win)} 신규 미확인</p>`:""}`;
   fit();
 }
-function ncard(x,nw){
-  const tk=x.title_ko&&x.title_ko!==x.title_original?x.title_ko:"";
-  return `<div class="card">
-    <div class="meta"><span class="num">${esc(md(x.published_at))}</span>${href(x.url)?`<a class="yt" href="${href(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.outlet)} ↗</a>`:`<span>${esc(x.outlet)}</span>`}
+function ncard(x,nw,td){
+  const L=E.country_labels||{},tk=x.title_ko||x.title_original,orig=x.title_original&&x.title_original!==tk?x.title_original:"";
+  const link=href(x.url);
+  return `<div class="card${td?" tdc":""}">
+    <div class="meta"><span class="num">${esc(md(x.published_at))}</span><span class="ctag">${FLAG[x.country]||""} ${esc(L[x.country]||x.country)}</span>${link?`<a class="yt" href="${link}" target="_blank" rel="noopener noreferrer">${esc(x.outlet)} ↗</a>`:`<span>${esc(x.outlet)}</span>`}
       ${nw?`<span class="badge b-new">신규</span>`:""}${x.verification_status==="verified_date_corrected"?`<span class="badge b-fix">날짜 정정</span>`:x.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[x.verification_status]||x.verification_status)}</span>`:""}</div>
-    ${href(x.url)?`<a class="ttl" href="${href(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title_original)}</a>`:`<span class="ttl">${esc(x.title_original)}</span>`}
-    ${tk?`<div class="sub">${esc(tk)}</div>`:""}
+    ${link?`<a class="ttl" href="${link}" target="_blank" rel="noopener noreferrer">${esc(tk)}</a>`:`<span class="ttl">${esc(tk)}</span>`}
+    ${orig?`<div class="orig">${esc(orig)}</div>`:""}
     ${x.summary_ko?`<div class="small">${esc(x.summary_ko)}</div>`:""}
-    ${x.implication?`<div class="imp">${esc(x.implication)}</div>`:""}
+    ${x.implication?`<div class="imp">FST 영향 · ${esc(x.implication)}</div>`:""}
     ${x.notes?`<div class="fix">${esc(x.notes)}</div>`:""}
   </div>`;
 }
