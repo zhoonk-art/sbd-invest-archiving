@@ -1,0 +1,381 @@
+{
+  "schema_version": "1.0",
+  "archive_type": "korean_gurus",
+  "timezone": "Asia/Seoul",
+  "updated_at": "2027-01-01T16:40:00+09:00",
+  "scope": {
+    "gurus_window": "2026-12-15 ~ 2027-01-01"
+  },
+  "speakers": [
+    {
+      "name": "윤지호",
+      "meta": "전 LS증권 리서치센터장"
+    },
+    {
+      "name": "홍진채",
+      "meta": "라쿤자산운용 대표"
+    },
+    {
+      "name": "농구천재",
+      "meta": "송근용 · 슬기자산운용 CIO"
+    },
+    {
+      "name": "남산주성",
+      "meta": "김태석 · 가치투자연구소"
+    },
+    {
+      "name": "김철광",
+      "meta": "바람의숲"
+    },
+    {
+      "name": "정채진",
+      "meta": "전업 투자자"
+    }
+  ],
+  "items": [
+    {
+      "speaker": "윤지호",
+      "id": "fna1xkfCYB4",
+      "published_at": "2026-12-28T22:23:00+09:00",
+      "channel": "연합뉴스경제TV",
+      "title": "이럴 때일수록 서두르지 말고 흐름을 읽어야 합니다 (윤지호) | 인포맥스라이브 261228",
+      "url": "https://www.youtube.com/watch?v=fna1xkfCYB4",
+      "duration": "43:23",
+      "event_group": "infomax_261228",
+      "is_primary": true,
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary": [
+        "코스피 연 20%↑에도 변동성 극심, 이익 상향 종목 비율 46%·60일선 상회 50%↑로 종목·업종 순환 장세",
+        "PCE 재상승으로 연준 물가 우선, 빠른 피벗 기대는 성급, 역금융 장세이며 10Y-3M 스프레드 아직 플러스라 침체 미확인",
+        "삼성전자·SK하이닉스 저PER은 성장률 둔화 반영, LTA 유지 컨센서스가 상단 제한",
+        "반도체·하이베타 IT 축소 + 바이오시밀러·건설·대기업 SI·엔터·게임·음식료·화장품·원전 50:50 바벨",
+        "리스크: 1월 초 단타, 대형 반도체 쏠림 ETF"
+      ],
+      "checkpoints": [
+        "2027 상반기 LTA 훼손·CAPEX 축소 뉴스",
+        "연준 발언·미국채 10Y-3M 스프레드",
+        "비반도체 이익 상향·60일선 돌파 지속"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "Q6kNJuPTtAw",
+      "published_at": "2026-12-28T18:09:00+09:00",
+      "channel": "뉴스1TV",
+      "title": "[주식잘파] '30만 전자·200만 닉스' 다시 갈까…증시 베테랑 윤지호가 내다본 2027년 증시｜Ep.4",
+      "url": "https://www.youtube.com/watch?v=Q6kNJuPTtAw",
+      "duration": "21:38",
+      "recorded_on": "2026-12-23",
+      "is_primary": true,
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary": [
+        "변동성 진정 시 삼성전자·SK하이닉스 쏠림 완화, '지루한 장' 전개. 2027 1분기 지나 기대치 하향 후 점진 개선",
+        "미국 빅테크 FCF 마이너스 전환 후 부채·보증·리스 투자로 물가 자극, 연준 속도 조절 요구(시스템 붕괴는 아님)",
+        "장기 사이클은 긍정적이나 2027 상반기 LTA 일부 훼손 가능, 마진 30~40% 안정 후 멀티플 재평가",
+        "올해 말~2027 상반기 저평가 우량주 매수 기회, 분산. 3040은 주식 비중↑ 가능(레버리지 금지), 고령층은 과도한 비중 금지"
+      ],
+      "checkpoints": [
+        "빅테크 FCF·AI 투자 속도 조절",
+        "2027 1분기 실적 컨센서스 하향 마무리",
+        "연령·소득별 자산 비중"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "4G5x6pzfkRE",
+      "published_at": "2026-12-18T16:19:00+09:00",
+      "channel": "KBS 1라디오",
+      "title": "경제 뉴스브리핑｜윤지호의 경제쇼｜KBS 261218 방송",
+      "url": "https://www.youtube.com/watch?v=4G5x6pzfkRE",
+      "duration": "9:25",
+      "is_primary": true,
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary": [
+        "나스닥 +4%·필라델피아 반도체 +8.6%에도 국내는 약보합(디커플링), 패널 임종윤",
+        "마이크론 매출 4배·매출총이익률 87%에도 시간외 급락 → 삼성전자·SK하이닉스에도 같은 잣대",
+        "201조 원 미래대응기금 출범(주식 15%, 약 19.6조 원), BOJ 금리 인상에도 닛케이 상승"
+      ],
+      "checkpoints": [
+        "2027년 1월 삼성전자·SK하이닉스 실적·주주환원",
+        "미래대응기금 집행 시점·외국인 수급"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "alUC12oTeKM",
+      "published_at": "2026-12-15T11:45:00+09:00",
+      "channel": "와이스트릿 - 지식과 자산의 복리효과",
+      "title": "\"이 영상 요약하지 마세요\" 두려움을 갖고 투자하라 / 윤지호 경제평론가 (풀버전)",
+      "url": "https://www.youtube.com/watch?v=alUC12oTeKM",
+      "duration": "1:11:38",
+      "recorded_on": "2026-12-14",
+      "is_primary": true,
+      "source": "gemini",
+      "verification_status": "verified",
+      "summary": [
+        "V자 반전·대장주 폭등 없음, 박스권 횡보. 코스피 4,500~5,000 분할매수 고민, 5,500~6,000 상단 막힘",
+        "데이터센터 미개시 리스 1조 달러↑·GPU 담보 보증 2조 달러↑ 순환금융이 AI 투자 속도를 늦춤, 은행 자본비율 12%로 시스템 붕괴는 아님",
+        "낸드 이어 D램 현물가 꺾임, 국내 컨센서스에 LTA·CAPEX 악재 미반영, 엔비디아 5년 CDS 135~140bp",
+        "하워드 막스식 방어적 투자, 하드웨어 축소 + 바이오시밀러·화장품 ODM·음식료·지주·로봇·우주·코스닥150"
+      ],
+      "checkpoints": [
+        "엔비디아 CDS·하이퍼스케일러 FCF",
+        "코스피 4,500~5,000 지지와 2027 1~4월 LTA·CAPEX 컷 뉴스",
+        "가동률 상승이 보이는 비반도체 기업"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "NtCzQdP6UkM",
+      "published_at": "2026-12-15T18:30:00+09:00",
+      "channel": "경제시그널",
+      "title": "단순 저PER·저PBR 공식은 끝났습니다! 2027년 큰돈 벌 '진짜 좋은 기업' 고르는 딱 한 가지 기준",
+      "url": "https://www.youtube.com/watch?v=NtCzQdP6UkM",
+      "duration": "39:43",
+      "event_group": "dec15_interview",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "저PER·저PBR 착시 경계, AI 설비투자·엔비디아 보증 리스크, 감가상각 뚫고 실제 현금 창출 기업 기준, 2027 투자 원칙",
+        "불확실할 때가 기회라는 태도"
+      ],
+      "checkpoints": [
+        "FCF(감가상각·운전자본 반영)",
+        "AI 투자 자금조달 구조"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "lCXyjIQB87w",
+      "published_at": "2026-12-15T22:30:00+09:00",
+      "channel": "채널A News",
+      "title": "급하게 따라가지 마세요! 비추세시장에서 절대 흔들리지 않는 생존 공식 [윤지호 경제평론가]",
+      "url": "https://www.youtube.com/watch?v=lCXyjIQB87w",
+      "duration": "39:43",
+      "event_group": "dec15_interview",
+      "is_primary": false,
+      "duplicate_of": "NtCzQdP6UkM",
+      "source": "supplement",
+      "verification_status": "verified_supplement"
+    },
+    {
+      "speaker": "윤지호",
+      "id": "TWeQoVZAt-g",
+      "published_at": "2026-12-18T16:53:00+09:00",
+      "channel": "이데일리TV",
+      "title": "[경제 대전망] 반도체 저평가의 역설, AI 슈퍼사이클과 연준의 선택…새로운 시장을 읽는 투자전략 | 윤지호 경제평론가(2026.12.17)",
+      "url": "https://www.youtube.com/watch?v=TWeQoVZAt-g",
+      "duration": "30:20",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "title_tags",
+      "summary": [
+        "2027 경제·증시 대전망: 반도체 저평가의 역설, AI 슈퍼사이클과 연준의 선택",
+        "키워드: 케빈 워시, 금리, AI 거품론, HBM·D램, 밸류에이션, 바벨, 주주환원"
+      ],
+      "checkpoints": [
+        "연준 인사·금리 경로",
+        "AI 데이터센터 투자 지속성"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "LlYU_4CVxds",
+      "published_at": "2026-12-18T17:01:00+09:00",
+      "channel": "KBS 1라디오",
+      "title": "오건영 단장이 본 2027년 '글로벌 경제 시그널' (윤지호의 경제쇼 261218)",
+      "url": "https://www.youtube.com/watch?v=LlYU_4CVxds",
+      "duration": "35:40",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "게스트 오건영, 연준 추가 금리 인상 시사 속 2027 금리·인플레이션·K자 양극화·AI 성장 논의"
+      ],
+      "checkpoints": [
+        "연준 추가 인상",
+        "2027 글로벌 금리·달러"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "J4zEKiuin1E",
+      "published_at": "2026-12-19T07:00:00+09:00",
+      "channel": "한국경제TV",
+      "title": "2027년 증시 대전망, 코스피 반등의 결정적 신호는? 삼성전자·SK하이닉스 전망ㅣ윤지호·김학균ㅣ경제전쟁꾼",
+      "url": "https://www.youtube.com/watch?v=J4zEKiuin1E",
+      "duration": "52:58",
+      "broadcast_on": "2026-12-18",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description",
+      "summary": [
+        "윤지호·김학균 토론: 2026 결산, 글로벌 긴축과 반등 조건, AI 투자 열풍과 부채의 역습, 코스피 저평가 논란, 2027 대전망",
+        "반전 변수: 연준 정책 전환, 신용 스프레드, 오픈AI IPO, AI 수요"
+      ],
+      "checkpoints": [
+        "신용 스프레드",
+        "오픈AI IPO·AI 수요",
+        "연준 정책 전환"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "SOREYIUFP8g",
+      "published_at": "2026-12-21T21:05:00+09:00",
+      "channel": "증시각도기TV",
+      "title": "반도체 랠리? 당분간 없습니다. 대신 '이 뉴스' 나올 때가 기회입니다 | 윤지호 경제평론가 #1 [투자Insight]",
+      "url": "https://www.youtube.com/watch?v=SOREYIUFP8g",
+      "duration": "18:38",
+      "event_group": "angle_tv_dec21_22",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "미개시 리스 1조 달러·보증 2조 달러는 버블 붕괴가 아니라 투자 지연",
+        "반도체는 기대가 내려와야 출발, 지루한 장에서 저베타 바벨·소외 대형주"
+      ],
+      "checkpoints": [
+        "NAND·D램 현물가",
+        "AI 투자 지연 vs 붕괴"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "Za5b3Y1Xtvo",
+      "published_at": "2026-12-22T19:30:00+09:00",
+      "channel": "증시각도기TV",
+      "title": "반도체 랠리 끝났다면 뭘 담아야 할까? 2027년엔 '방어적 투자'가 답입니다 | 윤지호 경제평론가 #2 [투자Insight]",
+      "url": "https://www.youtube.com/watch?v=Za5b3Y1Xtvo",
+      "duration": "15:40",
+      "event_group": "angle_tv_dec21_22",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "방어적 투자: 손실 회피 중심, 흔들릴 때 매수, 저베타 자산, 추세 전환기 수용",
+        "Blackwell→Vera Rubin 컴퓨팅 급증, 피지컬 AI 예상보다 빠르게"
+      ],
+      "checkpoints": [
+        "저베타·비반도체 바벨",
+        "피지컬 AI 도입 시점"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "QMWHt7I6YJ4",
+      "published_at": "2026-12-27T12:00:00+09:00",
+      "channel": "증시각도기TV",
+      "title": "[✏️ 복습용 풀버전] 반도체 사이클, 끝난 게 아니라 늦춰지는 겁니다. 2027년 투자 전략 총정리 | 윤지호 경제평론가",
+      "url": "https://www.youtube.com/watch?v=QMWHt7I6YJ4",
+      "duration": "33:34",
+      "event_group": "angle_tv_dec21_22",
+      "is_primary": false,
+      "source": "supplement",
+      "verification_status": "verified_supplement"
+    },
+    {
+      "speaker": "윤지호",
+      "id": "hZhSDtNXdY4",
+      "published_at": "2026-12-25T16:05:00+09:00",
+      "channel": "KBS 1라디오",
+      "title": "2027년, ‘주식의 시대’ 계속될까? with. 신환종 한국투자증권 고문｜윤지호의 경제쇼｜KBS 261225 방송",
+      "url": "https://www.youtube.com/watch?v=hZhSDtNXdY4",
+      "duration": "47:53",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "게스트 신환종, 2027년 자산시장 전망과 투자자가 알아야 할 것"
+      ],
+      "checkpoints": [
+        "2027 주식 시대 지속 여부",
+        "AI 기술 전환·지정학 변수"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "QCvhbh9b9sw",
+      "published_at": "2026-12-28T21:04:00+09:00",
+      "channel": "연합뉴스경제TV",
+      "title": "🔴[19시 생방송] 반도체 수출법 불확실성 & 쿠바 공습...연말 분위기가 좋지 않다...도망가야 할 신호인가 | 인포맥스라이브 261228",
+      "url": "https://www.youtube.com/watch?v=QCvhbh9b9sw",
+      "duration": "1:57:58",
+      "event_group": "infomax_261228",
+      "is_primary": false,
+      "full_of": "fna1xkfCYB4",
+      "source": "supplement",
+      "verification_status": "verified_supplement"
+    },
+    {
+      "speaker": "윤지호",
+      "id": "nxZP9i6Rj9s",
+      "published_at": "2026-12-29T05:15:00+09:00",
+      "channel": "조선일보 머니",
+      "title": "삼전닉스는 빠졌다! 윤지호가 고른 내년 대박 주식 TOP 5 | 윤지호 경제평론가 [취재수첩]",
+      "url": "https://www.youtube.com/watch?v=nxZP9i6Rj9s",
+      "duration": "20:16",
+      "recorded_on": "2026-12-19",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "2027년은 변동성 낮은 지루한 장, CTA·추세추종 한계와 종목 확산",
+        "마이크론 GPM 87% 지속 불가, 낸드·메모리 현물가 꺾임, ROE·주주환원, 탑2 외 기업군"
+      ],
+      "checkpoints": [
+        "메모리 현물가·마진 지속성",
+        "주주환원(ROE)",
+        "반도체 외 확산 종목"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "f2EfOzvtsAc",
+      "published_at": "2026-12-30T17:00:00+09:00",
+      "channel": "매거진동아",
+      "title": "주가 반 토막 났지만 아직 덜 꺾인 게 있다?! | 윤지호 경제평론가",
+      "url": "https://www.youtube.com/watch?v=f2EfOzvtsAc",
+      "duration": "9:41",
+      "is_primary": true,
+      "source": "supplement",
+      "verification_status": "verified_supplement",
+      "summary_basis": "description_transcript_excerpt",
+      "summary": [
+        "이익은 의견, 현금흐름은 가치. 코스피 8,000 향할 때 이미 FCF가 말라가고 있었음",
+        "V자 반등은 어렵지만 4,600이 바닥이었고 3,000 재하락 시나리오엔 반대, 상반기 후 안정"
+      ],
+      "checkpoints": [
+        "반도체·후공정 협력사 FCF",
+        "2027 하반기 회복",
+        "하이퍼스케일러 투자 일정"
+      ]
+    },
+    {
+      "speaker": "윤지호",
+      "id": "ly9LOXp-AEw",
+      "published_at": "2026-12-29T12:00:00+09:00",
+      "channel": "주식방송 10분 정리",
+      "title": "윤지호 \"반도체는 기대가 내려와야 출발한다\" 비중을 줄이고 기대가 낮은 업종과 나눠 담는 바벨 전략 | 인포맥스라이브 12/28",
+      "url": "https://www.youtube.com/watch?v=ly9LOXp-AEw",
+      "duration": "6:06",
+      "event_group": "infomax_261228",
+      "is_primary": false,
+      "derivative_of": "fna1xkfCYB4",
+      "source": "supplement",
+      "verification_status": "verified_supplement"
+    }
+  ]
+}

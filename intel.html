@@ -5,7 +5,7 @@
 <title>IA Research</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 공개 리서치 아카이브. 데이터는 data/yoon-archive.json · data/euv-pellicle.json (항목만 추가·커밋하면 바로 반영) */
+/* 공개 리서치 아카이브. 데이터는 data/korean-gurus.json · data/euv-pellicle.json (항목만 추가·커밋하면 바로 반영) */
 :root{
   --bg:#f6f5f1; --surface:#fff; --fg:#1d1c19; --muted:#6c6a63; --line:#e3e0d8;
   --acc:#2f5d8a; --up:#1f7a4d; --down:#b4372f; --warn:#a8650f;
@@ -32,6 +32,12 @@ h1{font-size:20px;font-weight:600;margin:0} h2{font-size:15px;font-weight:600;ma
 input,select{font:inherit;font-size:16px;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
 select{width:auto}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:1px 2px}
+.chips.sc::-webkit-scrollbar{display:none} .chips.sc .chip{flex:none}
+.qw{position:relative;min-width:0} .qw input{padding-right:34px}
+.qw input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.qx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.b-spk{color:var(--acc);border-color:var(--acc);font-size:11.5px}
 .chip{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chip .c{font-family:var(--mono);font-size:11.5px;opacity:.7;margin-left:3px}
@@ -75,66 +81,76 @@ const day=s=>String(s||"").slice(0,10);
 const md=s=>{const d=day(s);return d?d.slice(2).replace(/-/g,"."):""};
 const hm=s=>{const m=String(s||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
 let Y=null,E=null,view=(location.hash.match(/^#(yoon|euv)/)||[])[1]||sessionStorage.getItem("intelv")||"yoon";
-let q="",range="all",ctry="all";
+let q="",range="all",ctry="all",spk="all";
 
 async function getJSON(u){const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
 async function boot(){
-  try{[Y,E]=await Promise.all([getJSON("data/yoon-archive.json"),getJSON("data/euv-pellicle.json")])}
+  try{[Y,E]=await Promise.all([getJSON("data/korean-gurus.json"),getJSON("data/euv-pellicle.json")])}
   catch(e){$("#app").innerHTML=`<p class="note err">자료를 불러오지 못했어요 (${esc(e.message)}).</p>`;return}
   render();
 }
 function fit(){try{parent!==window&&parent.postMessage({ia:"intel-h",h:document.documentElement.scrollHeight},"*")}catch(e){}}
 function render(){
-  $("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" data-v="yoon" aria-selected="${view==="yoon"}">윤지호 브리핑</button><button role="tab" data-v="euv" aria-selected="${view==="euv"}">EUV 펠리클</button></div><div id="v"></div>`;
+  $("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" data-v="yoon" aria-selected="${view==="yoon"}">한국의 구루</button><button role="tab" data-v="euv" aria-selected="${view==="euv"}">EUV 펠리클</button></div><div id="v"></div>`;
   $$(".seg button").forEach(b=>b.onclick=()=>{view=b.dataset.v;sessionStorage.setItem("intelv",view);render()});
   view==="euv"?euvView():yoonView();
 }
 
-/* ---------------- 윤지호 브리핑 */
+/* ---------------- 한국의 구루: 6인 통합 한 목록 + 검색 + 인물 칩 (view 키·해시는 호환 위해 yoon 유지) */
+const gitems=()=>(Y.items||[]).filter(v=>SHOW.has(v.verification_status));
+const spks=()=>Y.speakers||[];
+const smeta=n=>(spks().find(x=>x.name===n)||{}).meta||"";
 function groups(){
-  const vs=(Y.videos||[]).filter(v=>SHOW.has(v.verification_status));
-  const byId=new Map(vs.map(v=>[v.id,v]));
-  const key=v=>v.event_group||[v.duplicate_of,v.full_of,v.derivative_of].map(r=>r&&byId.get(r)).filter(Boolean).map(r=>r.event_group||r.id)[0]||v.id;
+  const vs=gitems().filter(v=>spk==="all"||v.speaker===spk);
+  const byId=new Map(gitems().map(v=>[v.id,v]));
+  // 같은 사람 + 같은 event_group 끼리만 묶음
+  const key=v=>(v.speaker||"")+"|"+(v.event_group||[v.duplicate_of,v.full_of,v.derivative_of].map(r=>r&&byId.get(r)).filter(Boolean).map(r=>r.event_group||r.id)[0]||v.id);
   const G=new Map();vs.forEach(v=>{const k=key(v);(G.get(k)||G.set(k,[]).get(k)).push(v)});
   return [...G.values()].map(list=>{
-    list.sort((a,b)=>a.published_at<b.published_at?1:-1);
+    list.sort((a,b)=>(pubMs(b)||0)-(pubMs(a)||0));
     const lead=list.find(v=>v.is_primary!==false)||list[0];
     return {lead,rest:list.filter(v=>v!==lead)};
-  }).sort((a,b)=>a.lead.published_at<b.lead.published_at?1:-1);
+  }).sort((a,b)=>(pubMs(b.lead)||0)-(pubMs(a.lead)||0));
 }
 const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
 const ysum=v=>arr(v.summary_ko).length?arr(v.summary_ko):arr(v.summary);  // summary_ko 우선
-const hay=v=>[v.title,v.title_ko,v.channel,...ysum(v),...arr(v.checkpoints)].join(" ").toLowerCase();
+const hay=v=>[v.title,v.title_ko,v.channel,v.speaker,v.speaker_meta||smeta(v.speaker),...arr(v.summary),...arr(v.summary_ko),...arr(v.checkpoints)].join(" ").toLowerCase();
 const yIsToday=v=>{const t=pubMs(v),now=Date.now();return t<=now&&now-t<864e5};  // EUV 와 같은 24시간 규칙
 const yIsNew=v=>{const f=v.found_at?Date.parse(v.found_at):NaN,now=Date.now();  // found_at 이상하면 무시하고 발행 기준
   return isNaN(f)?yIsToday(v):(f<=now&&now-f<864e5)};
 function inRange(v){if(range==="all")return true;const ref=new Date(day(Y.updated_at)||Date.now()),d=new Date(day(v.published_at));return (ref-d)/864e5<+range}
+const isYT=u=>/^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i.test(String(u||""));
 function vcard(v,inner,td){
   const rel=v.duplicate_of?"중복 게시":v.full_of?"풀버전":v.derivative_of?"요약 클립":v.is_primary===false?"관련 게시":"";
   const extra=[v.recorded_on&&("녹화 "+md(v.recorded_on)),v.broadcast_on&&("방송 "+md(v.broadcast_on))].filter(Boolean).join(" · ");
   const tk=v.title_ko||v.title,orig=v.title_ko&&v.title&&v.title!==v.title_ko?v.title:"",sm=ysum(v),cp=arr(v.checkpoints);
   return `<div class="card${td?" tdc":""}">
-    <div class="meta"><span class="num">${esc(md(v.published_at))} ${esc(hm(v.published_at))}</span><span>${esc(v.channel)}</span>${v.duration?`<span class="num">${esc(v.duration)}</span>`:""}${yIsNew(v)?`<span class="badge b-new">신규</span>`:""}${rel?`<span class="badge b-ref">${esc(rel)}</span>`:""}${v.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[v.verification_status]||v.verification_status)}</span>`:""}</div>
+    <div class="meta">${v.speaker?`<span class="badge b-spk" title="${esc(v.speaker_meta||smeta(v.speaker))}">${esc(v.speaker)}</span>`:""}<span class="num">${esc(md(v.published_at))} ${esc(hm(v.published_at))}</span><span>${esc(v.channel)}</span>${v.duration?`<span class="num">${esc(v.duration)}</span>`:""}${v.paywall===true?`<span class="badge b-fix">유료</span>`:""}${yIsNew(v)?`<span class="badge b-new">신규</span>`:""}${rel?`<span class="badge b-ref">${esc(rel)}</span>`:""}${v.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[v.verification_status]||v.verification_status)}</span>`:""}</div>
     ${href(v.url)?`<a class="ttl" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">${esc(tk)}</a>`:`<span class="ttl">${esc(tk)}</span>`}
     ${orig?`<div class="orig">${esc(orig)}</div>`:""}
     ${extra?`<div class="note">${esc(extra)}</div>`:""}
     ${sm.length?`<ul class="s">${sm.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
     ${cp.length?`<div class="cp">${cp.map(c=>`<span>☐ ${esc(c)}</span>`).join("")}</div>`:""}
-    <div class="meta">${v.summary_basis?`<span>근거: ${esc(BASIS[v.summary_basis]||v.summary_basis)}</span>`:""}${href(v.url)?`<a class="yt" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`:""}</div>
+    <div class="meta">${v.summary_basis?`<span>근거: ${esc(BASIS[v.summary_basis]||v.summary_basis)}</span>`:""}${href(v.url)?`<a class="yt" href="${href(v.url)}" target="_blank" rel="noopener noreferrer">${isYT(v.url)?"YouTube ↗":"원문 ↗"}</a>`:""}</div>
   </div>`;
 }
 function yoonView(){
-  const all=(Y.videos||[]).filter(v=>SHOW.has(v.verification_status));
-  const tot=all.length,pri=all.filter(v=>v.is_primary===true).length;  // 화면은 데이터에서 직접 센 값
+  const all=gitems(),tot=all.length,cnt=n=>all.filter(v=>v.speaker===n).length;  // 칩 숫자 = 검색어와 무관한 전체 건수
+  const got=spks().filter(x=>cnt(x.name)>0).length;
+  if(spk!=="all"&&!spks().some(x=>x.name===spk))spk="all";
   $("#v").innerHTML=`<div class="tiles"><div class="tile"><div class="k">기준일</div><div class="v num">${esc(md(Y.updated_at))} ${esc(hm(Y.updated_at))}</div></div>
-    <div class="tile"><div class="k">영상</div><div class="v num">${esc(tot)} <span class="small muted">대표 ${esc(pri)}</span></div><div class="k">최근 24시간 ${all.filter(yIsToday).length}건</div></div></div>
-  <div class="note">범위 ${esc((Y.scope||{}).yoon_window||"")}</div>
-  <div class="bar"><input id="q" type="search" placeholder="키워드 (예: LTA, 연준, 바벨)" value="${esc(q)}"><select id="rg" aria-label="날짜">
+    <div class="tile"><div class="k">글</div><div class="v num">${esc(tot)} <span class="small muted" style="font-family:var(--sans)">${spks().length}명 중 ${got}명 수집</span></div><div class="k">최근 24시간 ${all.filter(yIsToday).length}건</div></div></div>
+  <div class="note">범위 ${esc((Y.scope||{}).gurus_window||"")}</div>
+  <div class="bar"><div class="qw"><input id="q" type="search" placeholder="제목·요약·출처·인물 검색 (예: 반도체, 버핏클럽, 홍진채)" value="${esc(q)}" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="검색어 지우기" ${q?"":"hidden"}>×</button></div><select id="rg" aria-label="날짜">
     ${[["all","전체"],["3","최근 3일"],["7","최근 7일"],["14","최근 14일"],["31","최근 1달"]].map(([k,l])=>`<option value="${k}" ${k===range?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="chips sc" id="sp">${[["all","전체",tot,""],...spks().map(x=>[x.name,x.name,cnt(x.name),x.meta])].map(([k,l,n,m])=>`<button type="button" class="chip" data-s="${esc(k)}" aria-pressed="${k===spk}" ${m?`title="${esc(m)}"`:""}>${esc(l)}<span class="c">${n}</span></button>`).join("")}</div>
+  <p class="note" id="who"></p>
   <div id="list"></div>`;
+  const who=()=>{$("#who").textContent=spk==="all"?spks().map(x=>x.name+" "+x.meta).join(" · "):spk+" — "+smeta(spk)};
   const draw=()=>{
-    const t=q.trim().toLowerCase(),filt=!!t||range!=="all";
-    // 그룹 단위로 TODAY/지난 브리핑을 나눔 (대표 영상 시각 기준 → 그룹이 쪼개지지 않음)
+    if(spk!=="all"&&!cnt(spk)){$("#list").innerHTML=`<p class="note">아직 수집된 글이 없습니다. 매일 새벽 01:00 자동 수집 예정</p>`;fit();return}
+    const t=q.trim().toLowerCase(),filt=!!t||range!=="all"||spk!=="all";
+    // 그룹 단위로 TODAY/아카이브를 나눔 (대표 시각 기준 → 그룹이 쪼개지지 않음)
     const sec={today:{h:"",n:0},past:{h:"",n:0}};
     groups().forEach(g=>{
       const items=[g.lead,...g.rest].filter(v=>inRange(v)&&(!t||hay(v).includes(t)));
@@ -145,12 +161,16 @@ function yoonView(){
       S.h+=`<div class="card" style="padding:0;border:0;background:none;gap:0">${vcard(lead,false,td)}${rest.length?`<details class="rel" ${open?"open":""} style="margin:0 2px"><summary>관련 영상 더 보기 (${rest.length})</summary>${rest.map(v=>vcard(v,true)).join("")}</details>`:""}</div>`;
     });
     $("#list").innerHTML=`<div class="ctry"><h2><span class="today">TODAY</span> 최근 24시간</h2></div>
-      ${sec.today.h||`<p class="note">${filt?"조건에 맞는 최근 24시간 영상 없음":"최근 24시간 새 영상 없음"}</p>`}
-      <div class="ctry"><h2>지난 브리핑 <span class="small muted num">${sec.past.n}</span></h2></div>
-      ${sec.past.h||`<p class="note">맞는 영상이 없어요.</p>`}`;fit();
+      ${sec.today.h||`<p class="note">${filt?"조건에 맞는 최근 24시간 글 없음":"최근 24시간 새 글 없음"}</p>`}
+      <div class="ctry"><h2>아카이브 <span class="small muted num">${sec.past.n}</span></h2></div>
+      ${sec.past.h||`<p class="note">맞는 글이 없어요.</p>`}`;fit();
   };
-  $("#q").oninput=e=>{q=e.target.value;draw()};$("#rg").onchange=e=>{range=e.target.value;draw()};
-  draw();
+  let tm=0;const qi=$("#q"),qx=$("#qx");
+  qi.oninput=e=>{q=e.target.value;qx.hidden=!q;clearTimeout(tm);tm=setTimeout(draw,120)};
+  qx.onclick=()=>{clearTimeout(tm);q="";qi.value="";qx.hidden=true;draw();qi.focus()};
+  $("#rg").onchange=e=>{range=e.target.value;draw()};
+  $$("#sp .chip").forEach(c=>c.onclick=()=>{spk=c.dataset.s;$$("#sp .chip").forEach(x=>x.setAttribute("aria-pressed",x===c));who();draw()});
+  who();draw();
 }
 
 /* ---------------- EUV 펠리클: 하나의 시간순 목록 (최신 위). 맨 위 TODAY = 지금부터 24시간 안에 발행 */
