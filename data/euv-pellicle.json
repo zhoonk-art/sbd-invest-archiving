@@ -3,7 +3,7 @@
   "archive_type": "euv_pellicle",
   "research_id": "yoon-euv-2026-12-31",
   "timezone": "Asia/Seoul",
-  "updated_at": "2027-01-01T01:20:00+09:00",
+  "updated_at": "2027-01-02T01:20:00+09:00",
   "scope": {
     "yoon_window": "2026-12-15 ~ 2026-12-31",
     "euv_window": "2026-10-01 ~ 2026-12-31"
@@ -38,6 +38,19 @@
     "CN"
   ],
   "news": [
+    {
+      "country": "KR",
+      "published_at": "2027-01-01T15:24:38+09:00",
+      "outlet": "VLSI Korea Research",
+      "title_original": "Samsung CNT pellicle, High-NA EUV scanner 안정성과 transmittance를 SPIE 2027에서 발표",
+      "title_ko": "삼성 CNT 펠리클, High-NA EUV 스캐너 안정성·투과율을 SPIE 2027에서 발표",
+      "url": "https://www.vlsi.kr/ko/spie-samsung-cnt-pellicle-high-na-euv-ko/",
+      "source": "web_supplement",
+      "verification_status": "verified",
+      "summary_ko": "VLSI Korea Research가 SPIE Advanced Lithography + Patterning 2027(2/21~25, 산호세) 공식 프로그램을 사전 분석한 기사. 삼성전자 Sukjong Bae가 2/23 Session 3(Mask and Pellicle)에서 CNT 펠리클 논문 14532-14 \"Stability and transmission characteristics of carbon nanotube pellicle in high-NA EUV scanner\"를 단독 발표한다. 초록은 High-NA의 hydrogen plasma에 따른 transmittance drift와 높은 가속도에 의한 rupture·sagging 위험을 평가한다고 주장하지만 투과율·drift·가속도·수명 수치는 비공개다. 같은 세션 오전에는 미쓰이화학 14532-11(1,000W급 대응 non-capped·capped CNT 펠리클 로드맵 — 2026년 양산 라인 가동, 투과율 95% 초과 목표), 삼성전자 14532-12(저자 21명, \"Adoption of CNT pellicles for EUV lithography in high-volume manufacturing\"), 14532-13(capping 최적화·dual-density)이 연이어 배치됐고, 2/24 포스터에는 삼성전자 14534-65(CNT EUV 펠리클 전기 임피던스 토모그래피 결함 검출)가 있다.",
+      "implication": "삼성전자가 '양산 채택'(14532-12)에 이어 High-NA 안정성(14532-14)·결함 검출(14534-65)까지 CNT 펠리클 논문을 연속 제출 — FST·미쓰이의 CNT 펠리클 경쟁이 2/23 SPIE 발표에서 수치 공개 단계로 넘어가는 신호. 미쓰이는 초록에 양산 라인 2026년 가동·투과율 95% 초과 목표를 명시한 반면 삼성은 수치 미공개.",
+      "found_at": "2027-01-02T01:20:00+09:00"
+    },
     {
       "country": "KR",
       "published_at": "2026-12-31T19:00:30+09:00",
