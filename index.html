@@ -160,6 +160,20 @@ select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line)
     <div class="nwl" id="nwl" hidden></div>
   </header>
 
+  <section id="consti" aria-labelledby="consti-h">
+    <h2 id="consti-h">나의 투자 헌법</h2>
+    <p class="cc">2026-12-28 대신증권 6년 거래 분석 기반 · Checklist 탭 규칙과 같은 원칙</p>
+    <ol class="cl">
+      <li><span class="cn">1</span><div><b>레버리지 ETF 전면 금지</b><p>KODEX SK하이닉스단일종목레버리지 · KODEX 삼성전자단일종목레버리지 2종에서 <span class="am">−1억 5,210만 원</span>. 이 둘만 뺐으면 <span class="am">+1억 3,640만 원</span>.</p></div></li>
+      <li><span class="cn">2</span><div><b>미수 거래 전면 금지</b><p>최대 <span class="am">−2억 840만 원</span>. 고점 추격매수 금지.</p></div></li>
+      <li><span class="cn">3</span><div><b>8~90일 애매한 스윙 차단</b><p>1년 초과 보유 30건 승률 93% · <span class="am">+1억 7,500만 원</span> vs 8~90일 92건 <span class="am">−2억 4,600만 원</span>.</p></div></li>
+      <li><span class="cn">4</span><div><b>매도 후 3거래일 쿨다운</b><p>3일 내 재매수 60회 중 22회 비싸게 재진입.</p></div></li>
+      <li><span class="cn">5</span><div><b>월 신규 체결 10회 이하 · 단일 종목 비중 40% 이하</b><p>몰빵 스위칭 차단.</p></div></li>
+    </ol>
+    <p class="cq">오늘 안 사면 정말 문제인가?</p>
+    <button type="button" id="consti-ck">Checklist 열기</button>
+  </section>
+
   <div class="tabs" role="tablist" aria-label="종목">
     <button type="button" role="tab" id="tab-tr" data-g="tr" aria-selected="true">Treasury</button>
     <button type="button" role="tab" id="tab-z1" data-g="z1" aria-selected="false">PayPal Mafia</button>
@@ -699,6 +713,19 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
 #iachip .ok{border-left-color:var(--up)} #iachip .warn{border-left-color:var(--btc)} #iachip .bad{border-left-color:var(--down)}
 #iachip .t-ok{color:var(--up)} #iachip .t-warn{color:var(--btc)} #iachip .t-bad{color:var(--down)}
 #iachip .cn{font-size:11px;color:var(--muted);line-height:1.4}
+#consti{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--fg);border-radius:12px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+#consti h2{font-size:22px;font-weight:600;margin:0;line-height:1.3}
+#consti .cc{font-size:12.5px;color:var(--muted);margin:-8px 0 0}
+#consti .cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#consti .cl li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+#consti .cl li:first-child{border-top:0;padding-top:2px}
+#consti .cn{width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font:600 14px/26px var(--mono);text-align:center}
+#consti .cl b{display:block;font-size:16px;font-weight:600;line-height:1.4}
+#consti .cl p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+#consti .cl p .am{color:var(--fg);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#consti .cq{margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:19px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance}
+#consti-ck{font:inherit;font-size:16px;font-weight:600;min-height:48px;width:100%;border:0;border-radius:10px;background:var(--fg);color:var(--bg);cursor:pointer;touch-action:manipulation}
+#consti-ck:active{opacity:.85}
 </style>
 <script src="disc.js"></script>
 <script>
@@ -736,6 +763,9 @@ h1.vlp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touc
   const chipEl=document.createElement('div');chipEl.id='iachip';chipEl.hidden=true;chipEl.setAttribute('role','button');
   (document.querySelector('header')||h1).after(chipEl);
   chipEl.addEventListener('click',()=>{reveal(true);open(T[1])});
+  /* 첫 화면 「나의 투자 헌법」의 Checklist 열기: 탭 버튼을 누른 것과 같은 흐름 (Research 등 열린 탭은 닫힘) */
+  {const ck=document.getElementById('consti-ck');ck&&ck.addEventListener('click',()=>{reveal(true);T[1].btn?T[1].btn.click():open(T[1]);
+    try{tabs.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
   const e2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let busy=false,again=false;
   async function chipRefresh(){
