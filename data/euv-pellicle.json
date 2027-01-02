@@ -3,7 +3,7 @@
   "archive_type": "euv_pellicle",
   "research_id": "yoon-euv-2026-12-31",
   "timezone": "Asia/Seoul",
-  "updated_at": "2027-01-02T01:20:00+09:00",
+  "updated_at": "2027-01-02T13:04:00+09:00",
   "scope": {
     "yoon_window": "2026-12-15 ~ 2026-12-31",
     "euv_window": "2026-10-01 ~ 2026-12-31"
@@ -60,7 +60,7 @@
       "url": "https://tubeletter.whoq.kr/share/My0uON8xjxvPomxN",
       "source": "web_supplement",
       "verification_status": "verified_reference",
-      "summary_ko": "IT의 신 이형수 유튜브(12/31) 요약. 엑시노스 확대→삼성 파운드리 2나노 가동률 회복과 HBM 베이스 다이 본격화로 EUV 수요가 늘면, 최근 주가 흐름은 부진하지만 EUV 펠리클 관련 기업 SNS텍과 FST를 관심 있게 볼 만하다고 언급했다(원본 영상 kfvlZFylIn0).",
+      "summary_ko": "IT의 신 이형수 유튜브(12/31) 요약. 엑시노스 확대→삼성 파운드리 2나노 가동률 회복과 HBM 베이스 다이 본격화로 EUV 수요가 늘면, 최근 주가 흐름은 부진하지만 EUV 펠리클 관련 기업 에스앤에스텍(S&S Tech)과 FST를 관심 있게 볼 만하다고 언급했다(원본 영상 kfvlZFylIn0).",
       "implication": "FST를 EUV 펠리클 수혜주로 직접 거론한 2차 요약 — 새 정보라기보다 시장 시선 참고용.",
       "found_at": "2027-01-01T01:20:00+09:00"
     },
@@ -195,7 +195,7 @@
       "url": "https://doi.org/10.1117/12.3118265",
       "source": "supplement",
       "verification_status": "verified_supplement",
-      "summary_ko": "미쓰이 2026년 CNT 펠리클 HVM 라인 가동, 캡핑 CNT로 600W+ 상당 조건 10만 웨이퍼 상당 수명·10㎛ 초과 결함 제로 보고.",
+      "summary_ko": "미쓰이화학이 2026년 CNT 펠리클 HVM 라인 가동을 보고. 비캡핑 풀사이즈 필름은 10㎛ 초과 입자 결함 제로, 캡핑 CNT 필름은 오프라인 수소(H₂) 플라스마 시험(600W 이상 상당 조건)에서 10만 웨이퍼 상당 초과 수명·거의 0 식각률. 투과율 수치는 초록에 없음(미확인).",
       "implication": "미쓰이의 수명 해결 주장과 12월 '수명 약점' 발언 간 온도차.",
       "title_ko": "CNT 펠리클 개발 현황, HVM 양산 준비와 향후 전망"
     },
@@ -214,14 +214,15 @@
     {
       "country": "US",
       "published_at": "2026-10-23",
-      "outlet": "SPIE Photomask Technology (삼성전자)",
+      "outlet": "SPIE Photomask Technology 2026 (S&S Tech)",
       "title_original": "Development of CNT-based EUV pellicle for high-power lithography systems",
       "url": "https://doi.org/10.1117/12.3119196",
       "source": "supplement",
       "verification_status": "verified_supplement",
-      "summary_ko": "삼성전자 자체 표면처리·캡핑 CNT 펠리클, 투과율 90% 초과·800W급에서 약 3만 장 웨이퍼 상당 조사까지 파손 없음.",
-      "implication": "고객사 삼성의 자체 CNT 역량 → FST에 기회·내재화 리스크 동시.",
-      "title_ko": "고출력 노광 장비용 CNT 기반 EUV 펠리클 개발"
+      "summary_ko": "에스앤에스텍(S&S Tech)이 독자 표면처리·전용 캡핑층을 적용한 CNT EUV 펠리클을 보고. EUV 투과율 90% 초과, 800W급 고출력 조건에서 약 3만 장 웨이퍼 상당 조사까지 막 파손 없음.",
+      "implication": "국내 경쟁사 에스앤에스텍이 800W급·3만 장 상당 성능을 공개 — FST의 CNT 펠리클(고객사 스캐너 최대 550W·10,000장)보다 앞선 수치로, FST에 직접 경쟁 압력. 삼성 자체 CNT 논문은 별개(SPIE 2026 14272-29·14273-41).",
+      "title_ko": "고출력 노광 장비용 CNT 기반 EUV 펠리클 개발",
+      "correction_note": "2027-01-02 정정: 학술 검색 DB가 삼성전자로 오귀속 → SPIE DL Author Affiliations·SPIE 2026 공식 프로그램(PUV26, 14273-39) 확인 결과 전원 S&S Tech Co., Ltd.(에스앤에스텍)"
     },
     {
       "country": "US",
@@ -268,7 +269,7 @@
       "title_ko": "TSMC, ASML과 12인치 대형 마스크에 베팅 — High-NA EUV 2030 양산 로드맵",
       "url": "https://www.aiposthub.com/tsmc-asml-high-na-euv-12inch-mask-roadmap-20261125/",
       "source": "gemini",
-      "verification_status": "verified",
+      "verification_status": "verified_reference",
       "summary_ko": "TSMC High-NA 2030(A12/A13), 12인치 마스크 시험선 2031·성숙 2033. High-NA 노광 면적 절반·스티칭 비용 분석.",
       "implication": "단기는 6인치 Low-NA 교체 수요, 중장기는 12인치 대응 역량."
     },
@@ -313,7 +314,7 @@
       "published_at": "2026-12-22",
       "outlet": "ASML IR",
       "title_original": "ASML Statement on MATCH Act",
-      "url": "https://investor.asml.com/news/press-releases-and-announcements",
+      "url": "https://investor.asml.com/news-releases/news-release-details/asml-statement-match-act",
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "미국 MATCH Act 표결: 중국 서비스 의무 약화·대안 개발 가속 우려. 즉각 운영 변화는 없고 2027년 DUV 이머전 증산 30% 유지.",
@@ -325,7 +326,7 @@
       "published_at": "2026-10-14",
       "outlet": "ASML IR",
       "title_original": "ASML reports €11.7 billion total net sales and €5.0 billion net income in Q3 2026",
-      "url": "https://investor.asml.com/news/press-releases-and-announcements",
+      "url": "https://investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026",
       "source": "gemini",
       "verification_status": "verified",
       "summary_ko": "Q3 매출 117억·순이익 50억 유로, 2026년 매출 440~450억 유로·GM 약 56% 전망.",
