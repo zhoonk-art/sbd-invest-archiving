@@ -81,7 +81,14 @@ html.emb body{padding:0 0 24px;background:transparent}
 if(window.self!==window.top)document.documentElement.classList.add('emb');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const won=v=>v==null?"":(Math.abs(v)>=1e6?"₩"+(v/1e6).toLocaleString("en-US",{maximumFractionDigits:1})+"M":"₩"+Math.round(v).toLocaleString("en-US"));
+/* 원화: 1억 이상 "N억 M만 원", 1만~1억 "1,570만 원"(만 원 반올림), 1만 미만 "9,999 원" (c.html kwon과 같은 표기) */
+const kabs=a=>{a=Math.round(Math.abs(a));if(a<1e4)return a.toLocaleString("en-US")+" 원";const mt=Math.round(a/1e4);
+  if(mt<1e4)return mt.toLocaleString("en-US")+"만 원";const e=Math.floor(mt/1e4),m=mt%1e4;return e+"억"+(m?" "+m.toLocaleString("en-US")+"만":"")+" 원"};
+const won=v=>v==null||v===""||isNaN(v)?"":(v<0?"-":"")+kabs(+v);
+/* 화면 표시 전용: 글 안의 원화 "−143.9M" "107M" "50K" → 한글 단위. $·글자·숫자 바로 뒤, M&A·MSTR 같은 단어는 그대로. 저장 데이터는 안 바꿈 */
+const KMK=/(^|[^\w$₩.,])([+\-−]?)₩?(\d+(?:,\d{3})*(?:\.\d+)?)([MK])(?:\s?원)?(?![A-Za-z0-9_&])/g;
+const kr=t=>String(t??"").replace(KMK,(w,pre,sg,n,u)=>pre+sg+kabs(parseFloat(n.replace(/,/g,""))*(u==="M"?1e6:1e3)));
+const et=t=>esc(kr(t));
 const px=v=>v==null||v===""?"–":Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
 const STATIC=!location.pathname.startsWith('/vault');
@@ -214,19 +221,19 @@ function switchView(){
   const S=D.switch;if(!S){$("#v").innerHTML=`<p class="note">–</p>`;return}
   const md=d=>d?d.slice(5).replace("-","."):"";
   const nx=S.steps.findIndex(s=>s.state!=="done");
-  const steps=S.steps.map((s,i)=>`<div class="card stp ${s.state==="done"?"done":i===nx?"next":""}"><span class="nb">${s.state==="done"?"✓":i+1}</span><div class="hd"><b>${esc(s.title)}</b>
+  const steps=S.steps.map((s,i)=>`<div class="card stp ${s.state==="done"?"done":i===nx?"next":""}"><span class="nb">${s.state==="done"?"✓":i+1}</span><div class="hd"><b>${et(s.title)}</b>
      <span class="small ${s.state==="done"?"ok":"muted"}">${s.state==="done"?(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">확인됨 ${esc(md(s.date))}</a>`:`확인됨 ${esc(md(s.date))}`):"대기"}</span></div>
      ${s.state!=="done"&&s.hint?`<div class="small muted">알리미 감지 ${esc(md(s.hint.date))} · 미확인</div>`:""}
      ${s.state!=="done"&&i!==nx?"":`<form class="st w" data-id="${esc(s.id)}">`}${s.state!=="done"&&i!==nx?"":s.state==="done"?`<button type="button" class="link" data-undo>대기로</button>`:`<div class="row2"><input type="date" name="date" value="${D.today}"><input name="url" placeholder="근거 링크"></div><button>확인됨</button>`}${s.state!=="done"&&i!==nx?"":"</form>"}</div>`).join("");
   const r=S.rates||{};
   const td=D.today||new Date().toISOString().slice(0,10),fn=(S.fomc||[]).findIndex(f=>f.d>=td);
   const fomc=(S.fomc||[]).map((f,i)=>`<span class="chip num ${fn>=0&&i<fn?"past":i===fn?"nx":""}">${esc(md(f.d))}${f.sep?" ★":""}</span>`).join("");
-  const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${esc(b.name)}</b><span class="small muted">${esc(b.what)}</span></div>
-     <div class="small muted">${esc(b.done)}</div><div class="small">다음 ${esc(b.next)}</div></div>`).join("");
+  const bills=(S.bills||[]).map(b=>`<div class="card"><div class="hd"><b>${et(b.name)}</b><span class="small muted">${et(b.what)}</span></div>
+     <div class="small muted">${et(b.done)}</div><div class="small">다음 ${et(b.next)}</div></div>`).join("");
   // 이번 주 볼 것: 7일 안에 돌아오는 결정 리뷰, 알리미가 감지만 한 FST 소식, 다음 금리 회의 (있는 것만)
   const td2=D.today||new Date().toISOString().slice(0,10),wk=new Date(new Date(td2).getTime()+7*864e5).toISOString().slice(0,10);const ago=new Date(new Date(td2).getTime()-7*864e5).toISOString().slice(0,10);
   const due=[];(D.decisions||[]).forEach(x=>[30,90].forEach(h=>{if(x["r"+h])return;const d=new Date(x.date);d.setDate(d.getDate()+h);const ds=d.toISOString().slice(0,10);if(ds<=wk&&ds>=ago)due.push([ds,`${esc(x.side)} ${esc(x.ticker)} ${h}D`])}));
-  const hints=S.steps.filter(s=>s.state!=="done"&&s.hint).map(s=>[s.hint.date,`${esc(s.title)} <span class="muted">미확인</span>`]);
+  const hints=S.steps.filter(s=>s.state!=="done"&&s.hint).map(s=>[s.hint.date,`${et(s.title)} <span class="muted">미확인</span>`]);
   const nf=(S.fomc||[]).find(f=>f.d>=td2);if(nf&&nf.d<=wk)hints.push([nf.d,`FOMC${nf.sep?" ★":""}`]);
   const wkl=[...due,...hints].sort((a,b)=>a[0]<b[0]?-1:1);
   const week=wkl.length?`<div class="card wk"><b>This week</b>${wkl.map(([d,t])=>`<div class="hd small"><span>${t}</span><span class="num muted">${esc(md(d))}</span></div>`).join("")}</div>`:"";
@@ -259,7 +266,7 @@ function rulesView(){
       ${r.param!=null?`<label>Limit (${esc(r.unit||"")})<input name="param" type="number" min="1" max="100" value="${esc(r.param)}"></label>`:""}
       <div class="hd"><button class="pri">Save</button><button type="button" class="link" data-cancel>Cancel</button></div></form></div>`;
     const dot=r.auto?`<span class="dot" style="background:${x.ok===undefined?"var(--line)":x.ok?"var(--up)":"var(--down)"}"></span>`:"";
-    return `<div class="card"><b>${dot}${i+1}. ${esc(r.title)}</b>${r.detail?`<div class="small muted">${esc(r.detail)}</div>`:""}
+    return `<div class="card"><b>${dot}${i+1}. ${et(r.title)}</b>${r.detail?`<div class="small muted">${et(r.detail)}</div>`:""}
       <div class="hd w"><button class="link" data-edit="${esc(r.id)}">Edit</button></div></div>`;
   }).join("");
   const cf=(D.rules.find(r=>r.confirmed_at)||{}).confirmed_at;
@@ -286,9 +293,9 @@ function dayBar(x){const td=D.today||new Date().toISOString().slice(0,10),n=Math
   return `<div class="rvb"><i style="width:${Math.min(100,n/90*100)}%"></i><span style="left:33.3%"></span><span style="left:calc(100% - 2px)"></span></div><div class="small muted num">Day ${n} / 90</div>`}
 function decView(){
   const today=D.today;
-  const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date.replaceAll("-","."))}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${esc(x.size)}</span>`:""}</div>
-    ${x.why?`<div class="small"><span class="muted">Why</span> ${esc(x.why)}</div>`:""}
-    <div class="small"><span class="muted">Wrong if</span> ${x.wrong_if?esc(x.wrong_if):`<span class="muted">아직 안 정함</span>`}</div>
+  const list=D.decisions.map(x=>`<div class="card"><div class="hd"><b><span class="num">${esc(x.date.replaceAll("-","."))}</span> · ${esc(x.side)} ${esc(x.ticker)}</b>${x.size?`<span class="chip">${et(x.size)}</span>`:""}</div>
+    ${x.why?`<div class="small"><span class="muted">Why</span> ${et(x.why)}</div>`:""}
+    <div class="small"><span class="muted">Wrong if</span> ${x.wrong_if?et(x.wrong_if):`<span class="muted">아직 안 정함</span>`}</div>
     <div class="chips">${x.target!=null?`<span class="chip num">Target ${px(x.target)}</span>`:""}${x.sym?resChip(x,30)+resChip(x,90):""}</div>${dayBar(x)}
     <details><summary>Review</summary><form class="rv" data-id="${esc(x.id)}"><textarea name="t" maxlength="600" >${esc(x.review||"")}</textarea>
     <div class="hd"><button>Save</button><button type="button" class="link" data-del="${esc(x.id)}">Delete</button></div></form></details></div>`).join("");
@@ -316,13 +323,13 @@ function decView(){
 /* 새 결정을 적기 전에: 규칙 상태 + 관련 Lessons (티커가 나오는 카드, 없으면 규칙을 어긴 실수 카드) */
 function preCheck(t){
   const st=(D.stats&&D.stats.status)||{},q=t.trim().toLowerCase();
-  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small">${r.auto?`<span class="dot" style="background:${x.ok===undefined?"var(--line)":x.ok?"var(--up)":"var(--down)"}"></span>`:`<span class="dot" style="background:var(--line)"></span>`}${esc(r.title)}</div>`}).join("");
+  const rules=D.rules.map(r=>{const x=st[r.id]||{};return `<div class="small">${r.auto?`<span class="dot" style="background:${x.ok===undefined?"var(--line)":x.ok?"var(--up)":"var(--down)"}"></span>`:`<span class="dot" style="background:var(--line)"></span>`}${et(r.title)}</div>`}).join("");
   const hit=c=>q&&[c.title,c.result,c.lesson,JSON.stringify(c.facts||"")].join(" ").toLowerCase().includes(q);
   let ls=D.lessons.filter(hit);
   if(!ls.length){const bad=new Set(D.rules.filter(r=>r.auto&&!(st[r.id]||{}).ok).map(r=>r.id));
     ls=D.lessons.filter(c=>c.tone!=="good"&&(c.rules||[]).some(id=>bad.has(id)));if(!ls.length)ls=D.lessons.filter(c=>c.tone!=="good")}
   ls=ls.slice(0,3);
-  $("#pre").innerHTML=`<div class="card" style="gap:4px">${rules}${ls.map(c=>`<div class="small tone-${c.tone==="good"?"good":"bad"}" style="padding-left:8px"><b>${esc(c.title)}</b>${c.lesson?` <span class="muted">${esc(c.lesson)}</span>`:""}</div>`).join("")}</div>`;
+  $("#pre").innerHTML=`<div class="card" style="gap:4px">${rules}${ls.map(c=>`<div class="small tone-${c.tone==="good"?"good":"bad"}" style="padding-left:8px"><b>${et(c.title)}</b>${c.lesson?` <span class="muted">${et(c.lesson)}</span>`:""}</div>`).join("")}</div>`;
 }
 
 /* ---------------- Lessons */
@@ -330,23 +337,23 @@ function minutesView(){
   const col={CEO:"var(--acc)",CFO:"var(--up)",COO:"var(--warn)"};
   const ms=D.meetings||[];
   if(!ms.length){$("#v").innerHTML=`<p class="note">아직 회의록이 없어요.</p>`;return}
-  $("#v").innerHTML=ms.map((m,i)=>`<details class="card"${i===0?" open":""}><summary><b>${esc(m.title||m.topic||"회의")}</b>
+  $("#v").innerHTML=ms.map((m,i)=>`<details class="card"${i===0?" open":""}><summary><b>${et(m.title||m.topic||"회의")}</b>
    <span class="small muted num"> · ${esc((m.date||"").slice(2).replaceAll("-","."))} ${esc(m.start||"")}${m.end?"~"+esc(m.end):""}</span></summary>
-   ${m.title&&m.topic?`<div class="small"><span class="muted">안건</span> ${esc(m.topic)}</div>`:""}
+   ${m.title&&m.topic?`<div class="small"><span class="muted">안건</span> ${et(m.topic)}</div>`:""}
    ${m.attendees?`<div class="small muted">참석 ${esc(m.attendees)}</div>`:""}
-   <div class="chat">${(m.lines||[]).map(l=>{const me=l.who==="의장";return `<div class="msg${me?" me":""}"><span class="who" style="color:${col[l.who]||"var(--muted)"}">${esc(l.who)}</span><div class="bub">${esc(l.text)}</div></div>`}).join("")}</div>
-   ${(m.agreed||[]).length?`<div class="agree"><b>합의</b>${m.agreed.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
-   ${(m.decided||[]).length?`<div class="agree"><b>결정</b>${m.decided.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
-   ${(m.open||[]).length?`<div class="agree"><b style="color:var(--warn)">합의 안 된 것</b>${m.open.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`:""}
-   ${(m.next||[]).length?`<div class="agree"><b>다음 회의까지 볼 것</b>${m.next.map(a=>`<div class="small">${esc(a)}</div>`).join("")}</div>`:""}
+   <div class="chat">${(m.lines||[]).map(l=>{const me=l.who==="의장";return `<div class="msg${me?" me":""}"><span class="who" style="color:${col[l.who]||"var(--muted)"}">${esc(l.who)}</span><div class="bub">${et(l.text)}</div></div>`}).join("")}</div>
+   ${(m.agreed||[]).length?`<div class="agree"><b>합의</b>${m.agreed.map(a=>`<div>${et(a)}</div>`).join("")}</div>`:""}
+   ${(m.decided||[]).length?`<div class="agree"><b>결정</b>${m.decided.map(a=>`<div>${et(a)}</div>`).join("")}</div>`:""}
+   ${(m.open||[]).length?`<div class="agree"><b style="color:var(--warn)">합의 안 된 것</b>${m.open.map(a=>`<div>${et(a)}</div>`).join("")}</div>`:""}
+   ${(m.next||[]).length?`<div class="agree"><b>다음 회의까지 볼 것</b>${m.next.map(a=>`<div class="small">${et(a)}</div>`).join("")}</div>`:""}
   </details>`).join("");
 }
 function lessonView(){
   const rt=Object.fromEntries(D.rules.map(r=>[r.id,r.title]));
   const list=D.lessons.map(c=>`<div class="card tone-${c.tone==="good"?"good":"bad"}">
-   <div class="hd"><b>${esc(c.title)}</b><span class="small muted num" style="white-space:nowrap">${esc(c.period)}</span></div>
-   ${c.result?`<div class="small"><b>${esc(c.result)}</b></div>`:""}
-   ${c.lesson?`<div class="small muted">${esc(c.lesson)}</div>`:""}
+   <div class="hd"><b>${et(c.title)}</b><span class="small muted num" style="white-space:nowrap">${esc(c.period)}</span></div>
+   ${c.result?`<div class="small"><b>${et(c.result)}</b></div>`:""}
+   ${c.lesson?`<div class="small muted">${et(c.lesson)}</div>`:""}
    ${c.user?`<button class="link" data-del="${esc(c.id)}">Delete</button>`:""}</div>`).join("");
   $("#v").innerHTML=`${list}<details class="card"><summary><b>+ New lesson</b></summary><form id="nl">
    <label>Title<input name="title" required maxlength="100"></label>
