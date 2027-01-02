@@ -203,12 +203,13 @@ function ncard(x,nw,td){
   const link=href(x.url);
   return `<div class="card${td?" tdc":""}">
     <div class="meta"><span class="num">${esc(md(x.published_at))}</span><span class="ctag">${FLAG[x.country]||""} ${esc(L[x.country]||x.country)}</span>${link?`<a class="yt" href="${link}" target="_blank" rel="noopener noreferrer">${esc(x.outlet)} ↗</a>`:`<span>${esc(x.outlet)}</span>`}
-      ${nw?`<span class="badge b-new">신규</span>`:""}${x.verification_status==="verified_date_corrected"?`<span class="badge b-fix">날짜 정정</span>`:x.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[x.verification_status]||x.verification_status)}</span>`:""}</div>
+      ${nw?`<span class="badge b-new">신규</span>`:""}${x.verification_status==="verified_date_corrected"?`<span class="badge b-fix">날짜 정정</span>`:x.verification_status!=="verified"?`<span class="badge b-ref">${esc(VS[x.verification_status]||x.verification_status)}</span>`:""}${x.correction_note?`<span class="badge b-fix">정정됨</span>`:""}</div>
     ${link?`<a class="ttl" href="${link}" target="_blank" rel="noopener noreferrer">${esc(tk)}</a>`:`<span class="ttl">${esc(tk)}</span>`}
     ${orig?`<div class="orig">${esc(orig)}</div>`:""}
     ${x.summary_ko?`<div class="small">${esc(x.summary_ko)}</div>`:""}
     ${x.implication?`<div class="imp">FST 영향 · ${esc(x.implication)}</div>`:""}
     ${x.notes?`<div class="fix">${esc(x.notes)}</div>`:""}
+    ${x.correction_note?`<div class="fix">${esc(x.correction_note)}</div>`:""}
   </div>`;
 }
 window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#(yoon|euv)/);if(m&&m[1]!==view){view=m[1];render()}});
