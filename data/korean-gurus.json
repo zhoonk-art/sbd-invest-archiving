@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "archive_type": "korean_gurus",
   "timezone": "Asia/Seoul",
-  "updated_at": "2027-01-02T01:20:00+09:00",
+  "updated_at": "2027-01-03T01:20:00+09:00",
   "scope": {
-    "gurus_window": "2026-12-02 ~ 2027-01-02"
+    "gurus_window": "2026-12-02 ~ 2027-01-03"
   },
   "speakers": [
     {
@@ -33,6 +33,32 @@
     }
   ],
   "items": [
+    {
+      "speaker": "윤지호",
+      "id": "4tEHVKepvs8",
+      "published_at": "2027-01-02T20:25:25+09:00",
+      "channel": "JTBC News (JTBC 뉴스룸)",
+      "title": "[인터뷰] 이란전 불확실성 커지는데…\"오히려 기회\" 전문가가 본 전망 / JTBC 뉴스룸",
+      "title_ko": "[인터뷰] 이란전 불확실성 커지는데…\"오히려 기회\" 전문가가 본 전망 / JTBC 뉴스룸",
+      "url": "https://www.youtube.com/watch?v=4tEHVKepvs8",
+      "duration": "6:29",
+      "broadcast_on": "2027-01-02",
+      "is_primary": true,
+      "verification_status": "verified",
+      "summary_basis": "transcript",
+      "checkpoints": [
+        "이란 전쟁 재개→유가·비용 인플레·금리 경로",
+        "2027년 '지루한 장'(매물·저가매수 교차)",
+        "삼성전자·하이닉스 편중→공격·방어 균형 포트폴리오"
+      ],
+      "source": "YouTube 자막 전문 확인 (기사 전문: https://news.jtbc.co.kr/article/NB12335948)",
+      "found_at": "2027-01-03T01:15:00+09:00",
+      "summary": [
+        "지난해 급등락은 반도체 판매가가 거의 10배 오른 이익 급증과 5~6월 76조 원 이상 유입이 배경이며, 확실해 보일 때가 가장 위험하고 불확실해 보일 때가 기회다.",
+        "이란 전쟁 재개는 유가 상승→비용 인플레이션→금리 부담으로 번지면 부정적이나, 더 빠른 종전의 길목일 수 있고 긴 흐름에선 좋은 기업을 좋은 가격에 살 기회이기도 하다.",
+        "2027년은 작년만큼 이익 성장이 어렵고 매수 물량이 남아 올라가면 매물·내려가면 매수가 나오는 '지루한 장' 전망 — 삼성전자·하이닉스 편중이면 공격·방어 균형으로 분산하고, 큰 수익보다 손실을 피하는 상반기 구간에 주목."
+      ]
+    },
     {
       "speaker": "윤지호",
       "id": "PM1lng6Mtpk",

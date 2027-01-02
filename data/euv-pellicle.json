@@ -3,7 +3,7 @@
   "archive_type": "euv_pellicle",
   "research_id": "yoon-euv-2026-12-31",
   "timezone": "Asia/Seoul",
-  "updated_at": "2027-01-02T13:04:00+09:00",
+  "updated_at": "2027-01-03T01:20:00+09:00",
   "scope": {
     "yoon_window": "2026-12-15 ~ 2026-12-31",
     "euv_window": "2026-10-01 ~ 2026-12-31"
@@ -38,6 +38,19 @@
     "CN"
   ],
   "news": [
+    {
+      "country": "CN",
+      "published_at": "2027-01-02T03:28:00+09:00",
+      "outlet": "B910化工 (일본 화학공업일보 인용)",
+      "title_original": "AI需求广泛波及日本化学材料业：大塞尔、ADEKA、电化等十余家公司扩产半导体材料",
+      "title_ko": "AI 수요, 일본 화학·소재 업계 전반 확산…다이셀·ADEKA·덴카·린텍 등 10여 개사 반도체 소재 증설",
+      "url": "https://www.b910.cn/N/12504.html",
+      "source": "web_supplement",
+      "verification_status": "verified_reference",
+      "summary_ko": "일본 화학공업일보 신년 특집을 인용해 AI 수요발 반도체 소재 증설을 정리했다. 린텍(LINTEC)이 EUV 노광 공정용 CNT 펠리클 양산을 추진 중(최종 목표 연 1만 장)이며, 2028년 후쿠오카현 이토시마시에 200억 엔을 투자해 반도체 재료 전략개발 거점을 세울 계획이다.",
+      "implication": "경쟁사 린텍의 CNT 펠리클 연 1만 장 목표와 일본 거점 투자가 재확인됐다. 단 2차 인용 기사라 원문(화학공업일보·린텍 공식 발표) 확인 전까지 참고용.",
+      "found_at": "2027-01-03T01:15:00+09:00"
+    },
     {
       "country": "KR",
       "published_at": "2027-01-01T15:24:38+09:00",
